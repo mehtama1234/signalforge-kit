@@ -22,6 +22,7 @@ from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
 from signalforge.keys import KeyRing
 from signalforge.mcp import serve_mcp_stdio
+from signalforge.outbox import EventOutbox
 from signalforge.packs import list_domain_packs
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
@@ -381,6 +382,28 @@ def cmd_retention(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_outbox(args: argparse.Namespace) -> int:
+    ob = EventOutbox(Path(args.db_path))
+    try:
+        if args.action == "status":
+            res = ob.metrics()
+        elif args.action == "enqueue":
+            payload = json.loads(args.payload)
+            res = ob.enqueue(args.tenant, args.event_type, args.url, payload, idempotency_key=args.idempotency_key or None, max_attempts=int(args.max_attempts))
+        elif args.action == "process":
+            res = ob.process_batch(limit=int(args.limit))
+        elif args.action == "replay":
+            if not args.event_id:
+                raise SystemExit("--event-id is required for replay")
+            res = ob.replay_dead_letter(args.event_id)
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        ob.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -455,6 +478,19 @@ def main(argv: list[str] | None = None) -> int:
     p_ret.add_argument("--days", type=float, default=2555.0, help="Max age in days before cold archival")
     p_ret.add_argument("--archive-dir", default="./retention_archives")
     p_ret.set_defaults(func=cmd_retention)
+
+    p_ob = sub.add_parser("outbox", help="Transactional event outbox & dead-letter queue (DLQ) replay")
+    p_ob.add_argument("action", choices=["status", "enqueue", "process", "replay"])
+    p_ob.add_argument("db_path", help="Path to .sqlite3 database")
+    p_ob.add_argument("--tenant", default="default_tenant")
+    p_ob.add_argument("--event-type", default="run.completed")
+    p_ob.add_argument("--url", default="http://127.0.0.1:9999/webhook")
+    p_ob.add_argument("--payload", default="{}")
+    p_ob.add_argument("--idempotency-key", default="")
+    p_ob.add_argument("--max-attempts", type=int, default=3)
+    p_ob.add_argument("--limit", type=int, default=25)
+    p_ob.add_argument("--event-id", default="")
+    p_ob.set_defaults(func=cmd_outbox)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

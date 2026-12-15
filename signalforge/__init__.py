@@ -6,6 +6,7 @@ from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, m
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
 from signalforge.keys import KeyRing
 from signalforge.orchestrator import MultiAppMCPOrchestrator
+from signalforge.outbox import EventOutbox
 from signalforge.packs import install_domain_pack, list_domain_packs
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
@@ -22,6 +23,7 @@ __all__ = [
     "SignalForgeClient",
     "MultiAppMCPOrchestrator",
     "KeyRing",
+    "EventOutbox",
     "install_domain_pack",
     "list_domain_packs",
     "build_branded_pdf",
