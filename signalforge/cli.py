@@ -20,6 +20,7 @@ from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
+from signalforge.flags import FeatureFlagStore
 from signalforge.gtm import build_gtm_bundle
 from signalforge.keys import KeyRing
 from signalforge.mcp import serve_mcp_stdio
@@ -443,6 +444,36 @@ def cmd_onboard(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_flags(args: argparse.Namespace) -> int:
+    ff = FeatureFlagStore(Path(args.db_path))
+    try:
+        if args.action == "list":
+            res: Any = {"ok": True, "flags": ff.list_flags(), "audit_log": ff.audit_log(limit=20)}
+        elif args.action == "set":
+            allow = [x.strip() for x in args.allow.split(",") if x.strip()] if args.allow else []
+            deny = [x.strip() for x in args.deny.split(",") if x.strip()] if args.deny else []
+            res = ff.set_flag(
+                args.flag_key,
+                enabled=not bool(args.disabled),
+                rollout_pct=int(args.rollout),
+                allow_tenants=allow,
+                deny_tenants=deny,
+                kill_switch=False,
+                actor=args.actor,
+                reason=args.reason,
+            )
+        elif args.action == "kill":
+            res = ff.trip_kill_switch(args.flag_key, actor=args.actor, reason=args.reason)
+        elif args.action == "eval":
+            res = ff.evaluate(args.flag_key, args.tenant) if args.flag_key else ff.evaluate_all(args.tenant)
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        ff.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -554,6 +585,19 @@ def main(argv: list[str] | None = None) -> int:
     p_onb.add_argument("--legal-hold", action="store_true")
     p_onb.add_argument("--out-zip", default="", help="Optional path for signed welcome kit ZIP")
     p_onb.set_defaults(func=cmd_onboard)
+
+    p_flg = sub.add_parser("flags", help="Deterministic feature flags, canary rollouts & emergency kill-switches")
+    p_flg.add_argument("action", choices=["list", "set", "eval", "kill"])
+    p_flg.add_argument("db_path", help="Path to .sqlite3 database")
+    p_flg.add_argument("--flag-key", default="")
+    p_flg.add_argument("--tenant", default="default_tenant")
+    p_flg.add_argument("--rollout", type=int, default=100)
+    p_flg.add_argument("--allow", default="", help="Comma-separated allowlist tenant IDs")
+    p_flg.add_argument("--deny", default="", help="Comma-separated denylist tenant IDs")
+    p_flg.add_argument("--disabled", action="store_true")
+    p_flg.add_argument("--actor", default="cli_ops")
+    p_flg.add_argument("--reason", default="cli_flag_update")
+    p_flg.set_defaults(func=cmd_flags)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
