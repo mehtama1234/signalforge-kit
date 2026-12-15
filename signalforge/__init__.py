@@ -7,6 +7,7 @@ from signalforge.orchestrator import MultiAppMCPOrchestrator
 from signalforge.packs import install_domain_pack, list_domain_packs
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
+from signalforge.sso import issue_sso_assertion, verify_sso_assertion
 
 __version__ = "1.0.0"
 

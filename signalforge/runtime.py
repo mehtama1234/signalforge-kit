@@ -18,6 +18,7 @@ from signalforge.entitlements import check_entitlements, is_admin_role, resolve_
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import handle_mcp_jsonrpc
+from signalforge.sso import verify_sso_assertion
 from signalforge.studio import build_studio_app_zip
 
 UI_DIR = Path(__file__).resolve().parent / "ui"
@@ -307,6 +308,17 @@ class SaaSApp:
                         self._json(400, {"ok": False, "error": str(exc)}, req_id)
                     return
 
+                if method == "POST" and path == "/api/auth/sso/exchange":
+                    assertion = str(body.get("assertion", "")).strip()
+                    sso_claims = verify_sso_assertion(assertion)
+                    if not sso_claims:
+                        self._json(401, {"ok": False, "error": "invalid_sso_assertion"}, req_id)
+                        return
+                    usr = store.provision_sso_user(str(sso_claims["email"]), str(sso_claims["tenant_id"]), str(sso_claims.get("role", "clinician")), "enterprise")
+                    issued = guard.issue_token(usr["tenant_id"], usr["email"], usr["role"], usr["tier"])
+                    self._json(200, {"ok": True, "sso_issuer": sso_claims.get("iss", ""), "user": usr, **issued}, req_id)
+                    return
+
                 if method == "POST" and path == "/api/auth/token":
                     try:
                         issued = guard.issue_token(str(body.get("tenant_id", f"{app_ref.slug}_demo")), str(body.get("actor", f"founder@{app_ref.slug}.io")), str(body.get("role", "founder")), str(body.get("tier", "pro")))
@@ -403,6 +415,10 @@ class SaaSApp:
                 if method == "GET" and path == "/api/runs/history":
                     runs = store.list_runs(tid)
                     self._json(200, {"ok": True, "tenant_id": tid, "count": len(runs), "runs": runs}, req_id)
+                    return
+                if method == "GET" and path == "/api/runs/verify-chain":
+                    chain = store.verify_audit_chain(tid)
+                    self._json(200, {"ok": True, **chain}, req_id)
                     return
                 if method == "GET" and path.startswith("/api/runs/") and path.endswith("/verify"):
                     rid = path[len("/api/runs/"):-len("/verify")].strip("/")

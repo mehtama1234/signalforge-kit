@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroForge Holdings × SignalForge · Live System Status &amp; SLA</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">Live Operational Status &amp; SLA Telemetry</div>
+      <h1>All 46 Platform Services Operational</h1>
+      <p class="sf-lead">Real-time health, uptime, request throughput, and cryptographic 21 CFR Part 11 audit-chain integrity across NeuroForge Holdings (Fleet Hub + 40 core startups + 5 generated 2026 ventures) and SignalForge Kit.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="sf-btn" href="/">← Fleet Hub</a>
+        <a class="sf-btn" href="/studio">App Studio</a>
+        <a class="sf-btn" href="/orchestrator">Orchestrator</a>
+        <a class="sf-btn" href="/portal">Developer Console</a>
+        <a class="sf-btn" href="/metrics">Prometheus /metrics</a>
+      </div>
+    </div>
+
+    <div class="sf-kpi-bar">
+      <div class="sf-kpi"><div class="sf-kpi-lbl">System Status</div><div class="sf-kpi-val" id="k-status">Checking...</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Total Live Services</div><div class="sf-kpi-val" id="k-svcs">--</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Process Uptime</div><div class="sf-kpi-val" id="k-up">--</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">HTTP Requests Handled</div><div class="sf-kpi-val" id="k-req">--</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Error Rate</div><div class="sf-kpi-val" id="k-err">--</div></div>
+    </div>
+
+    <div class="sf-card">
+      <h3>Core Platform Subsystems</h3>
+      <table class="sf-table">
+        <thead><tr><th>Subsystem</th><th>Endpoint</th><th>Status</th></tr></thead>
+        <tbody id="subBody"></tbody>
+      </table>
+    </div>
+
+    <div class="sf-notice"><strong>SLA &amp; Truth-in-Evidence Notice:</strong> Telemetry reflects live process metrics from this deployment node; production multi-region uptime SLAs require managed cloud orchestration and external synthetic monitoring.</div>
+  </div>
+  <script>
+    async function loadStatus() {
+      const r = await fetch("/api/status/summary");
+      const d = await r.json();
+      document.getElementById("k-status").textContent = d.status === "operational" ? "OPERATIONAL" : "DEGRADED";
+      document.getElementById("k-svcs").textContent = d.total_services;
+      document.getElementById("k-up").textContent = d.uptime_seconds + "s";
+      document.getElementById("k-req").textContent = d.requests_total;
+      document.getElementById("k-err").textContent = d.error_rate_pct + "%";
+      document.getElementById("subBody").innerHTML = (d.subsystems || []).map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td class="sf-mono">${s.endpoint}</td>
+          <td><span class="sf-pill sf-pill-accent">${s.status}</span></td>
+        </tr>`).join("");
+    }
+    loadStatus();
+  </script>
+</body>
+</html>

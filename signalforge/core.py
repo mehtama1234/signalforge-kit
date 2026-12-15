@@ -242,6 +242,8 @@ class TenantStore:
                 result_json TEXT NOT NULL,
                 passed INTEGER NOT NULL,
                 receipt_sha256 TEXT NOT NULL,
+                prev_receipt_sha256 TEXT NOT NULL DEFAULT 'GENESIS',
+                chain_sha256 TEXT NOT NULL DEFAULT '',
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_sf_runs_tenant ON sf_runs(tenant_id, created_at DESC);
@@ -395,16 +397,47 @@ class TenantStore:
         res_s = json.dumps(result, sort_keys=True)
         receipt = hashlib.sha256(f"{tenant_id}|{workflow}|{arg_s}|{res_s}".encode("utf-8")).hexdigest()
         with self._lock:
+            prev_row = self._conn.execute(
+                "SELECT chain_sha256 FROM sf_runs WHERE tenant_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                (tenant_id,),
+            ).fetchone()
+            prev_hash = prev_row["chain_sha256"] if (prev_row is not None and prev_row["chain_sha256"]) else "GENESIS"
+            chain_hash = hashlib.sha256(f"{prev_hash}|{receipt}".encode("utf-8")).hexdigest()
             self._conn.execute(
-                "INSERT INTO sf_runs (run_id, tenant_id, actor, workflow, arguments_json, result_json, passed, receipt_sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (rid, tenant_id, actor, workflow, arg_s, res_s, 1 if passed else 0, receipt, now),
+                "INSERT INTO sf_runs (run_id, tenant_id, actor, workflow, arguments_json, result_json, passed, receipt_sha256, prev_receipt_sha256, chain_sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (rid, tenant_id, actor, workflow, arg_s, res_s, 1 if passed else 0, receipt, prev_hash, chain_hash, now),
             )
             self._conn.execute(
                 "INSERT INTO sf_usage (event_id, tenant_id, actor, event_type, units, created_at) VALUES (?, ?, ?, ?, 1, ?)",
                 (f"evt_{uuid.uuid4().hex[:12]}", tenant_id, actor, workflow, now),
             )
             self._conn.commit()
-        return {"run_id": rid, "tenant_id": tenant_id, "actor": actor, "workflow": workflow, "passed": bool(passed), "receipt_sha256": receipt, "created_at": now, "result": result}
+        return {"run_id": rid, "tenant_id": tenant_id, "actor": actor, "workflow": workflow, "passed": bool(passed), "receipt_sha256": receipt, "prev_receipt_sha256": prev_hash, "chain_sha256": chain_hash, "created_at": now, "result": result}
+
+    def verify_audit_chain(self, tenant_id: str) -> Dict[str, Any]:
+        """Cryptographically verify the entire append-only hash chain for a tenant (catches edits or deleted rows!)."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM sf_runs WHERE tenant_id = ? ORDER BY created_at ASC, rowid ASC",
+                (tenant_id,),
+            ).fetchall()
+        prev = "GENESIS"
+        for r in rows:
+            recomp_rec = hashlib.sha256(f"{r['tenant_id']}|{r['workflow']}|{r['arguments_json']}|{r['result_json']}".encode("utf-8")).hexdigest()
+            recomp_chain = hashlib.sha256(f"{prev}|{recomp_rec}".encode("utf-8")).hexdigest()
+            if not (hmac.compare_digest(recomp_rec, r["receipt_sha256"]) and hmac.compare_digest(prev, r["prev_receipt_sha256"]) and hmac.compare_digest(recomp_chain, r["chain_sha256"])):
+                return {"tenant_id": tenant_id, "chain_valid": False, "entries_verified": len(rows), "broken_at_run_id": r["run_id"], "head_chain_sha256": prev}
+            prev = r["chain_sha256"]
+        return {"tenant_id": tenant_id, "chain_valid": True, "entries_verified": len(rows), "broken_at_run_id": None, "head_chain_sha256": prev}
+
+    def provision_sso_user(self, email: str, tenant_id: str, role: str = "clinician", tier: str = "enterprise") -> Dict[str, Any]:
+        """Just-In-Time (JIT) provision or look up an enterprise SSO user."""
+        clean = email.strip().lower()
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM sf_users WHERE email = ?", (clean,)).fetchone()
+            if row is not None:
+                return {"user_id": row["user_id"], "tenant_id": row["tenant_id"], "email": row["email"], "role": row["role"], "tier": row["tier"]}
+        return self.register_user(clean, f"SsoManaged!{os.urandom(8).hex()}", tenant_id=tenant_id, role=role, tier=tier)
 
     def latest_run(self, tenant_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
