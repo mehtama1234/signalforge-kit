@@ -16,10 +16,12 @@ from signalforge.onboarding import build_onboarding_welcome_zip, provision_enter
 from signalforge.orchestrator import MultiAppMCPOrchestrator
 from signalforge.outbox import EventOutbox
 from signalforge.packs import install_domain_pack, list_domain_packs
+from signalforge.registry import build_registry_pack_zip, install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
+from signalforge.sentinel import run_sentinel_cycle
 from signalforge.sso import issue_sso_assertion, verify_sso_assertion
 
 __version__ = "1.0.0"
@@ -42,6 +44,10 @@ __all__ = [
     "verify_signed_zip",
     "verify_signed_zip_bytes",
     "generate_master_attestation",
+    "run_sentinel_cycle",
+    "list_registry_packs",
+    "install_registry_pack",
+    "build_registry_pack_zip",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

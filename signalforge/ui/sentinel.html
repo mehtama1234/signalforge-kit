@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Autonomous Regulatory Sentinel</title>
+  <style>
+    :root { --bg:#f3ede2; --paper:#fbf7f0; --ink:#2b2622; --muted:#6b5f54; --accent:#9a4a22; --accent-soft:#efe3d2; --line:#d9cebe; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.5; }
+    .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 64px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
+    .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    h1 { font-family:Georgia,serif; font-size:32px; margin:6px 0 8px; }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; font-weight:600; }
+    input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fffdf9; color:var(--ink); }
+    pre { background:#f2eadc; border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:12px; max-height:320px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · Autonomous Closed-Loop Watchdog</div>
+        <h1>Regulatory Sentinel &amp; Auto-Containment</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/control-plane">Control Plane</a>
+        <a class="btn" href="/incidents">Incidents</a>
+        <a class="btn" href="/flags">Flags</a>
+        <a class="btn" href="/approvals">Approvals</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Affected Feature Flag Key (optional kill-switch target)</label>
+      <input id="flagKey" value="strict_sbom_cve_gate_v2" />
+      <label>Simulated Critical Finding Title (leave empty for clean sweep)</label>
+      <input id="findingTitle" value="Critical CISA KEV CVE-2021-36476 detected in mbedTLS 2.16.0" />
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="runCycle(true)">Run Autonomous Containment Drill</button>
+        <button class="btn" onclick="runCycle(false)">Run Clean Readiness Sweep</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Closed-Loop Sentinel Cycle Receipt</div>
+      <pre id="out">Click above to execute a closed-loop Sentinel cycle (Doctor -> SEV-1 CAPA -> Kill-Switch -> Four-Eyes Approval).</pre>
+    </div>
+  </div>
+  <script>
+    async function runCycle(withFinding) {
+      const title = document.getElementById('findingTitle').value.trim();
+      const findings = (withFinding && title) ? [{severity: 'CRITICAL', title}] : [];
+      const r = await fetch('/api/sentinel/run', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          tenant_id: 'org_enterprise_pilot',
+          affected_flag_key: document.getElementById('flagKey').value.trim(),
+          findings
+        })
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+  </script>
+</body>
+</html>

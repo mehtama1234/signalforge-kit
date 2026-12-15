@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Certified Compliance Pack Registry</title>
+  <style>
+    :root { --bg:#f3ede2; --paper:#fbf7f0; --ink:#2b2622; --muted:#6b5f54; --accent:#9a4a22; --accent-soft:#efe3d2; --line:#d9cebe; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.5; }
+    .wrap { max-width:1120px; margin:0 auto; padding:28px 20px 64px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
+    .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    h1 { font-family:Georgia,serif; font-size:32px; margin:6px 0 8px; }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; }
+    .card h2 { font-family:Georgia,serif; font-size:18px; margin:4px 0 8px; }
+    .meta { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · Signed Regulatory Plugin Marketplace</div>
+        <h1>Certified Compliance Pack Registry</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/control-plane">Control Plane</a>
+        <a class="btn" href="/attestation">Verifier</a>
+        <a class="btn" href="/compliance">Compliance</a>
+        <a class="btn" href="/">Fleet Hub</a>
+      </div>
+    </div>
+
+    <div id="packsGrid" class="grid">Loading certified compliance packs...</div>
+  </div>
+  <script>
+    async function loadPacks() {
+      const r = await fetch('/api/registry/packs');
+      const d = await r.json();
+      document.getElementById('packsGrid').innerHTML = (d.packs || []).map(p => `
+        <div class="card">
+          <div class="eyebrow">${p.pack_id} · ${p.controls_count} Controls</div>
+          <h2>${p.name}</h2>
+          <div class="meta">${p.regulation}</div>
+          <button class="btn btn-primary" onclick="downloadPack('${p.pack_id}')">Download Signed Pack (.zip)</button>
+        </div>
+      `).join('');
+    }
+    async function downloadPack(packId) {
+      const r = await fetch('/api/registry/install.zip', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({pack_id: packId})
+      });
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${packId}_certified_pack.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    loadPacks();
+  </script>
+</body>
+</html>

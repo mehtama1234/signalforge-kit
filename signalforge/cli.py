@@ -32,10 +32,12 @@ from signalforge.mcp import serve_mcp_stdio
 from signalforge.onboarding import provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
 from signalforge.packs import list_domain_packs
+from signalforge.registry import install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
+from signalforge.sentinel import run_sentinel_cycle
 
 SF_DIR = Path(__file__).resolve().parent
 
@@ -625,6 +627,30 @@ def cmd_attest(args: argparse.Namespace) -> int:
     raise SystemExit(f"unknown action: {args.action}")
 
 
+def cmd_sentinel(args: argparse.Namespace) -> int:
+    findings = [{"severity": "CRITICAL", "title": args.finding}] if args.finding else []
+    res = run_sentinel_cycle(
+        Path(args.data_dir),
+        tenant_id=args.tenant,
+        findings=findings,
+        affected_flag_key=args.flag_key,
+        webhook_url=args.webhook_url,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_registry(args: argparse.Namespace) -> int:
+    if args.action == "list":
+        res = list_registry_packs()
+    elif args.action == "install":
+        res = install_registry_pack(args.pack_id, Path(args.out))
+    else:
+        raise SystemExit(f"unknown action: {args.action}")
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -819,6 +845,21 @@ def main(argv: list[str] | None = None) -> int:
     p_att.add_argument("target", help="Path to .zip archive (verify-zip) or .data directory (snapshot)")
     p_att.add_argument("--tenant", default="default_tenant")
     p_att.set_defaults(func=cmd_attest)
+
+    p_sen = sub.add_parser("sentinel", help="Run autonomous closed-loop regulatory sentinel cycle")
+    p_sen.add_argument("action", choices=["run"])
+    p_sen.add_argument("data_dir", help="Path to deployment .data directory")
+    p_sen.add_argument("--tenant", default="default_tenant")
+    p_sen.add_argument("--finding", default="", help="Optional critical finding title to trigger containment")
+    p_sen.add_argument("--flag-key", default="", help="Optional feature flag key to kill-switch on containment")
+    p_sen.add_argument("--webhook-url", default="", help="Optional webhook URL for outbox alert")
+    p_sen.set_defaults(func=cmd_sentinel)
+
+    p_reg = sub.add_parser("registry", help="List or install certified signed compliance packs")
+    p_reg.add_argument("action", choices=["list", "install"])
+    p_reg.add_argument("--pack-id", default="eu-ai-act")
+    p_reg.add_argument("--out", default="./compliance_pack")
+    p_reg.set_defaults(func=cmd_registry)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
