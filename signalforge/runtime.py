@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 from signalforge.adapters import create_stripe_checkout_session
 from signalforge.core import SecurityGuard, SlidingWindowRateLimiter, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
 from signalforge.delivery import deliver_signed_webhook, send_transactional_email
+from signalforge.entitlements import check_entitlements, is_admin_role, resolve_effective_tier
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import handle_mcp_jsonrpc
@@ -294,6 +295,18 @@ class SaaSApp:
                         self._json(400, {"ok": False, "error": str(exc)}, req_id)
                     return
 
+                if method == "POST" and path == "/api/org/invites/accept":
+                    try:
+                        usr = store.accept_org_invite(str(body.get("invite_token", "")), str(body.get("password", "")))
+                        if usr is None:
+                            self._json(400, {"ok": False, "error": "invalid_or_expired_invite"}, req_id)
+                            return
+                        issued = guard.issue_token(usr["tenant_id"], usr["email"], usr["role"], usr["tier"])
+                        self._json(201, {"ok": True, "user": usr, **issued}, req_id)
+                    except ValueError as exc:
+                        self._json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
+
                 if method == "POST" and path == "/api/auth/token":
                     try:
                         issued = guard.issue_token(str(body.get("tenant_id", f"{app_ref.slug}_demo")), str(body.get("actor", f"founder@{app_ref.slug}.io")), str(body.get("role", "founder")), str(body.get("tier", "pro")))
@@ -330,6 +343,29 @@ class SaaSApp:
                     return
 
                 tid, actor = str(claims["tenant_id"]), str(claims["sub"])
+                actor_role = str(claims.get("role", "founder"))
+                eff_tier = resolve_effective_tier(store.get_subscription(tid), str(claims.get("tier", "free")))
+                active_keys_n = sum(1 for k in store.list_api_keys(tid) if not k["revoked"])
+                active_wh_n = len(store.list_webhooks(tid))
+                total_runs_n = len(store.list_runs(tid, limit=5000))
+                ent = check_entitlements(eff_tier, active_keys_n, active_wh_n, total_runs_n)
+
+                if method == "GET" and path == "/api/org/members":
+                    self._json(200, {"ok": True, "tenant_id": tid, "members": store.list_org_members(tid)}, req_id)
+                    return
+                if method == "GET" and path == "/api/org/entitlements":
+                    self._json(200, {"ok": True, "tenant_id": tid, "entitlements": ent}, req_id)
+                    return
+                if method == "POST" and path == "/api/org/invites":
+                    if not is_admin_role(actor_role):
+                        self._json(403, {"ok": False, "error": "forbidden_admin_role_required"}, req_id)
+                        return
+                    try:
+                        inv = store.create_org_invite(tid, actor, str(body.get("email", "")), str(body.get("role", "viewer")))
+                        self._json(201, {"ok": True, "invite": inv}, req_id)
+                    except ValueError as exc:
+                        self._json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
                 if method == "GET" and path == "/api/usage":
                     self._json(200, {"ok": True, "usage": store.usage_summary(tid)}, req_id)
                     return
@@ -337,15 +373,27 @@ class SaaSApp:
                     self._json(200, {"ok": True, "subscription": store.get_subscription(tid)}, req_id)
                     return
                 if method == "DELETE" and path == "/api/tenant/purge":
+                    if not is_admin_role(actor_role):
+                        self._json(403, {"ok": False, "error": "forbidden_admin_role_required"}, req_id)
+                        return
                     self._json(200, {"ok": True, **store.purge_tenant_data(tid)}, req_id)
                     return
                 if method == "POST" and path == "/api/keys":
-                    self._json(201, {"ok": True, "key": store.create_api_key(tid, actor, str(body.get("label", "API Key")), str(claims.get("role", "founder")), str(claims.get("tier", "pro")))}, req_id)
+                    if not is_admin_role(actor_role):
+                        self._json(403, {"ok": False, "error": "forbidden_admin_role_required"}, req_id)
+                        return
+                    if not ent["can_create_api_key"]:
+                        self._json(402, {"ok": False, "error": "plan_api_key_quota_exceeded", "entitlements": ent}, req_id)
+                        return
+                    self._json(201, {"ok": True, "key": store.create_api_key(tid, actor, str(body.get("label", "API Key")), actor_role, eff_tier)}, req_id)
                     return
                 if method == "GET" and path == "/api/keys":
                     self._json(200, {"ok": True, "keys": store.list_api_keys(tid)}, req_id)
                     return
                 if method == "DELETE" and path.startswith("/api/keys/"):
+                    if not is_admin_role(actor_role):
+                        self._json(403, {"ok": False, "error": "forbidden_admin_role_required"}, req_id)
+                        return
                     kid = path[len("/api/keys/"):].strip("/")
                     if not store.revoke_api_key(tid, kid):
                         self._json(404, {"ok": False, "error": "api_key_not_found"}, req_id)

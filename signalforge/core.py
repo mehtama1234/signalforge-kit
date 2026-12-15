@@ -288,6 +288,16 @@ class TenantStore:
                 error TEXT NOT NULL DEFAULT '',
                 created_at REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS sf_org_invites (
+                invite_hash TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                invited_email TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'viewer',
+                invited_by TEXT NOT NULL,
+                expires_at REAL NOT NULL,
+                accepted INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL
+            );
             """
         )
         self._conn.commit()
@@ -573,3 +583,48 @@ class TenantStore:
         if r is None:
             return None
         return {"webhook_id": r["webhook_id"], "url": r["url"], "secret": r["secret"], "events": json.loads(r["events_json"])}
+
+    def list_org_members(self, tenant_id: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT user_id, tenant_id, email, role, tier, created_at FROM sf_users WHERE tenant_id = ? ORDER BY created_at ASC",
+                (tenant_id,),
+            ).fetchall()
+        return [
+            {"user_id": r["user_id"], "tenant_id": r["tenant_id"], "email": r["email"], "role": r["role"], "tier": r["tier"], "created_at": r["created_at"]}
+            for r in rows
+        ]
+
+    def create_org_invite(self, tenant_id: str, invited_by: str, invited_email: str, role: str = "viewer", ttl_seconds: int = 86_400) -> Dict[str, Any]:
+        clean = invited_email.strip().lower()
+        if "@" not in clean or len(clean) < 5:
+            raise ValueError("invalid_email")
+        if role not in SecurityGuard.VALID_ROLES:
+            raise ValueError(f"invalid_role: {role}")
+        raw_tok = f"inv_{os.urandom(18).hex()}"
+        ih = hashlib.sha256(raw_tok.encode("utf-8")).hexdigest()
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO sf_org_invites (invite_hash, tenant_id, invited_email, role, invited_by, expires_at, accepted, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
+                (ih, tenant_id, clean, role, invited_by, now + ttl_seconds, now),
+            )
+            self._conn.commit()
+        return {"tenant_id": tenant_id, "invited_email": clean, "role": role, "invite_token": raw_tok, "expires_at": now + ttl_seconds}
+
+    def accept_org_invite(self, invite_token: str, password: str) -> Optional[Dict[str, Any]]:
+        if len(password) < 8:
+            raise ValueError("password_too_short_min_8")
+        ih = hashlib.sha256(invite_token.strip().encode("utf-8")).hexdigest()
+        now = time.time()
+        with self._lock:
+            inv = self._conn.execute(
+                "SELECT * FROM sf_org_invites WHERE invite_hash = ? AND accepted = 0 AND expires_at >= ?",
+                (ih, now),
+            ).fetchone()
+            if inv is None:
+                return None
+            usr = self.register_user(inv["invited_email"], password, tenant_id=inv["tenant_id"], role=inv["role"], tier="pro")
+            self._conn.execute("UPDATE sf_org_invites SET accepted = 1 WHERE invite_hash = ?", (ih,))
+            self._conn.commit()
+            return usr
