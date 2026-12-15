@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from signalforge.adapters import run_deploy_preflight
+from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
@@ -334,6 +335,18 @@ def cmd_compliance_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_backup(args: argparse.Namespace) -> int:
+    res = create_verified_backup(Path(args.db_path), Path(args.out))
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_restore(args: argparse.Namespace) -> int:
+    res = restore_verified_backup(Path(args.backup_zip), Path(args.to))
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -380,6 +393,16 @@ def main(argv: list[str] | None = None) -> int:
     p_comp.add_argument("app_file", help="Path to app.py")
     p_comp.add_argument("--out", required=True, help="Output directory")
     p_comp.set_defaults(func=cmd_compliance_export)
+
+    p_bak = sub.add_parser("backup", help="Create a hot SHA-256 verified SQLite WAL backup archive")
+    p_bak.add_argument("db_path", help="Path to .sqlite3 database")
+    p_bak.add_argument("--out", required=True, help="Output .zip path")
+    p_bak.set_defaults(func=cmd_backup)
+
+    p_rst = sub.add_parser("restore", help="Verify SHA-256 integrity & restore a backup archive")
+    p_rst.add_argument("backup_zip", help="Path to backup .zip")
+    p_rst.add_argument("--to", required=True, help="Target .sqlite3 path")
+    p_rst.set_defaults(func=cmd_restore)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
