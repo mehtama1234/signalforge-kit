@@ -1,6 +1,7 @@
 """SignalForge Kit — Zero-Dependency, Modular, Scalable Regulated SaaS Framework & Signal Desk UI Kit."""
 from __future__ import annotations
 
+from signalforge.approvals import ApprovalGateStore
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
@@ -30,6 +31,7 @@ __all__ = [
     "EventOutbox",
     "FeatureFlagStore",
     "IncidentStore",
+    "ApprovalGateStore",
     "install_domain_pack",
     "list_domain_packs",
     "build_branded_pdf",

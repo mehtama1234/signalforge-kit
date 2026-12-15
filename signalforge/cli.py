@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from signalforge.adapters import run_deploy_preflight
+from signalforge.approvals import ApprovalGateStore
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
@@ -502,6 +503,38 @@ def cmd_incidents(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_approvals(args: argparse.Namespace) -> int:
+    ag = ApprovalGateStore(Path(args.db_path))
+    try:
+        if args.action == "list":
+            res: Any = ag.list_requests()
+        elif args.action == "request":
+            res = ag.request_approval(
+                args.tenant,
+                args.action_type,
+                args.target,
+                args.actor,
+                required_approvers=int(args.quorum),
+                rationale=args.comment,
+            )
+        elif args.action == "vote":
+            res = ag.cast_vote(args.request_id, args.actor, decision=args.decision, role=args.role, comment=args.comment)
+        elif args.action == "verify":
+            res = ag.verify_certificate(args.request_id)
+        elif args.action == "export-pdf":
+            pdf = ag.export_approval_pdf(args.request_id)
+            out_p = Path(args.out_pdf).resolve()
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pdf)
+            res = {"ok": True, "request_id": args.request_id, "pdf_path": str(out_p), "bytes": len(pdf)}
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        ag.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -641,6 +674,21 @@ def main(argv: list[str] | None = None) -> int:
     p_inc.add_argument("--due-date", default="2026-12-31")
     p_inc.add_argument("--out-pdf", default="./postmortem.pdf")
     p_inc.set_defaults(func=cmd_incidents)
+
+    p_apr = sub.add_parser("approvals", help="Four-eyes dual-control approval gates & SHA-256 change certificates")
+    p_apr.add_argument("action", choices=["list", "request", "vote", "verify", "export-pdf"])
+    p_apr.add_argument("db_path", help="Path to .sqlite3 database")
+    p_apr.add_argument("--request-id", default="")
+    p_apr.add_argument("--tenant", default="default_tenant")
+    p_apr.add_argument("--action-type", default="release_legal_hold")
+    p_apr.add_argument("--target", default="resource")
+    p_apr.add_argument("--actor", default="ops_engineer")
+    p_apr.add_argument("--role", default="qa_director")
+    p_apr.add_argument("--decision", default="approve", choices=["approve", "reject"])
+    p_apr.add_argument("--quorum", type=int, default=2)
+    p_apr.add_argument("--comment", default="")
+    p_apr.add_argument("--out-pdf", default="./approval_certificate.pdf")
+    p_apr.set_defaults(func=cmd_approvals)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
