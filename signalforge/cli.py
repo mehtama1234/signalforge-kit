@@ -20,8 +20,10 @@ from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
+from signalforge.keys import KeyRing
 from signalforge.mcp import serve_mcp_stdio
 from signalforge.packs import list_domain_packs
+from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 
@@ -347,6 +349,38 @@ def cmd_restore(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_keys(args: argparse.Namespace) -> int:
+    kr = KeyRing(Path(args.db_path))
+    try:
+        if args.action == "list":
+            res = kr.public_jwks_metadata()
+        elif args.action == "rotate":
+            res = kr.rotate_key(purpose=args.purpose)
+        elif args.action == "revoke":
+            if not args.kid:
+                raise SystemExit("--kid is required for revoke")
+            res = kr.revoke_key(args.kid)
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        kr.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_retention(args: argparse.Namespace) -> int:
+    if args.action == "hold":
+        res = set_legal_hold(Path(args.db_path), args.tenant, enabled=(args.state == "enable"), reason=args.reason, actor=args.actor)
+    elif args.action == "status":
+        res = get_legal_hold(Path(args.db_path), args.tenant)
+    elif args.action == "sweep":
+        res = run_retention_sweep(Path(args.db_path), args.tenant, max_age_days=float(args.days), archive_dir=Path(args.archive_dir))
+    else:
+        raise SystemExit(f"unknown action: {args.action}")
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -403,6 +437,24 @@ def main(argv: list[str] | None = None) -> int:
     p_rst.add_argument("backup_zip", help="Path to backup .zip")
     p_rst.add_argument("--to", required=True, help="Target .sqlite3 path")
     p_rst.set_defaults(func=cmd_restore)
+
+    p_keys = sub.add_parser("keys", help="Zero-downtime JWT & webhook signing key rotation ring")
+    p_keys.add_argument("action", choices=["list", "rotate", "revoke"])
+    p_keys.add_argument("db_path", help="Path to .sqlite3 database")
+    p_keys.add_argument("--purpose", default="jwt", choices=["jwt", "webhook"])
+    p_keys.add_argument("--kid", default="", help="Key ID for revoke")
+    p_keys.set_defaults(func=cmd_keys)
+
+    p_ret = sub.add_parser("retention", help="Cryptographic legal-hold & retention archive sweep")
+    p_ret.add_argument("action", choices=["hold", "status", "sweep"])
+    p_ret.add_argument("db_path", help="Path to .sqlite3 database")
+    p_ret.add_argument("--tenant", required=True, help="Tenant ID")
+    p_ret.add_argument("--state", default="enable", choices=["enable", "disable"])
+    p_ret.add_argument("--reason", default="Regulatory audit hold")
+    p_ret.add_argument("--actor", default="compliance_officer")
+    p_ret.add_argument("--days", type=float, default=2555.0, help="Max age in days before cold archival")
+    p_ret.add_argument("--archive-dir", default="./retention_archives")
+    p_ret.set_defaults(func=cmd_retention)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

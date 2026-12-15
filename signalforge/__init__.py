@@ -4,8 +4,10 @@ from __future__ import annotations
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
+from signalforge.keys import KeyRing
 from signalforge.orchestrator import MultiAppMCPOrchestrator
 from signalforge.packs import install_domain_pack, list_domain_packs
+from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 from signalforge.sso import issue_sso_assertion, verify_sso_assertion
@@ -19,6 +21,7 @@ __all__ = [
     "TenantStore",
     "SignalForgeClient",
     "MultiAppMCPOrchestrator",
+    "KeyRing",
     "install_domain_pack",
     "list_domain_packs",
     "build_branded_pdf",
@@ -29,6 +32,9 @@ __all__ = [
     "verify_stripe_webhook",
     "create_verified_backup",
     "restore_verified_backup",
+    "set_legal_hold",
+    "get_legal_hold",
+    "run_retention_sweep",
     "issue_sso_assertion",
     "verify_sso_assertion",
 ]
