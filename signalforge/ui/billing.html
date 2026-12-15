@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Usage Metering &amp; Enterprise Billing Console</title>
+  <style>
+    :root {
+      --bg: #f3ede2;
+      --paper: #fbf7f0;
+      --ink: #2b2622;
+      --muted: #6b5f54;
+      --accent: #9a4a22;
+      --accent-soft: #efe3d2;
+      --line: #d9cebe;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; }
+    .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 6px 0 8px; font-weight: 600; }
+    .lead { color: var(--muted); max-width: 780px; margin: 0 0 20px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--accent-soft); }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    .card h2 { font-family: var(--serif); font-size: 19px; margin: 0 0 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf9; color: var(--ink); font-size: 13px; }
+    pre { background: #f2eadc; border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; max-height: 300px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · Enterprise Billing &amp; Usage Reconciliation</div>
+        <h1>Cryptographic Usage Metering &amp; Invoicing</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/">Fleet Hub</a>
+        <a class="btn" href="/trust">Trust Center</a>
+        <a class="btn" href="/compliance">Compliance</a>
+        <a class="btn" href="/status">Status</a>
+      </div>
+    </div>
+
+    <p class="lead">Integer-cent metered usage accounting, automated plan overage calculation, SHA-256 signed monthly statements, and one-click PDF 1.4 enterprise invoice export.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Record Metered Usage</h2>
+        <label>Tenant ID</label>
+        <input id="tenantId" value="org_enterprise_pilot" />
+        <label>Metric Name</label>
+        <input id="metric" value="audit_run" />
+        <label>Units</label>
+        <input id="units" type="number" value="125" />
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="recordUsage()">Record Metered Units</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Generate Signed Statement &amp; PDF</h2>
+        <label>Plan Tier</label>
+        <select id="planId">
+          <option value="starter">Starter ($199/mo · 100 units · $0.50 overage)</option>
+          <option value="pro" selected>Pro ($499/mo · 1,000 units · $0.35 overage)</option>
+          <option value="enterprise">Enterprise ($2,499/mo · 10,000 units · $0.20 overage)</option>
+        </select>
+        <label>Billing Period (YYYY-MM)</label>
+        <input id="periodYm" value="2026-12" />
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="genStatement()">Generate Statement</button>
+          <button class="btn" onclick="downloadPdf()">Download PDF 1.4 Invoice</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Signed Billing Statement Output</h2>
+      <pre id="out">Ready to meter usage and generate SHA-256 signed monthly statements.</pre>
+    </div>
+  </div>
+
+  <script>
+    async function recordUsage() {
+      const r = await fetch('/api/billing/record', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          tenant_id: document.getElementById('tenantId').value,
+          metric: document.getElementById('metric').value,
+          units: parseInt(document.getElementById('units').value || '1', 10),
+          period_ym: document.getElementById('periodYm').value
+        })
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function genStatement() {
+      const r = await fetch('/api/billing/statement', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          tenant_id: document.getElementById('tenantId').value,
+          plan_id: document.getElementById('planId').value,
+          period_ym: document.getElementById('periodYm').value
+        })
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function downloadPdf() {
+      const r = await fetch('/api/billing/invoice.pdf', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          tenant_id: document.getElementById('tenantId').value,
+          plan_id: document.getElementById('planId').value,
+          period_ym: document.getElementById('periodYm').value
+        })
+      });
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'enterprise_invoice.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

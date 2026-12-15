@@ -17,6 +17,7 @@ from typing import Any, Dict
 
 from signalforge.adapters import run_deploy_preflight
 from signalforge.backup import create_verified_backup, restore_verified_backup
+from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
@@ -404,6 +405,29 @@ def cmd_outbox(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_billing(args: argparse.Namespace) -> int:
+    if args.action == "record":
+        res = record_billable_usage(
+            Path(args.db_path),
+            args.tenant,
+            args.metric,
+            int(args.units),
+            actor=args.actor,
+            period_ym=args.period or None,
+            idempotency_key=args.idempotency_key or None,
+        )
+    elif args.action == "statement":
+        res = generate_monthly_statement(Path(args.db_path), args.tenant, period_ym=args.period or None, plan_id=args.plan)
+    elif args.action == "mark-paid":
+        if not args.invoice_id:
+            raise SystemExit("--invoice-id is required for mark-paid")
+        res = mark_invoice_paid(Path(args.db_path), args.invoice_id, args.payment_ref)
+    else:
+        raise SystemExit(f"unknown action: {args.action}")
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -491,6 +515,20 @@ def main(argv: list[str] | None = None) -> int:
     p_ob.add_argument("--limit", type=int, default=25)
     p_ob.add_argument("--event-id", default="")
     p_ob.set_defaults(func=cmd_outbox)
+
+    p_bil = sub.add_parser("billing", help="Integer-cent usage metering, monthly overage statements & invoice reconciliation")
+    p_bil.add_argument("action", choices=["record", "statement", "mark-paid"])
+    p_bil.add_argument("db_path", help="Path to .sqlite3 database")
+    p_bil.add_argument("--tenant", default="default_tenant")
+    p_bil.add_argument("--metric", default="audit_run")
+    p_bil.add_argument("--units", type=int, default=1)
+    p_bil.add_argument("--actor", default="cli_billing")
+    p_bil.add_argument("--period", default="", help="YYYY-MM period")
+    p_bil.add_argument("--plan", default="pro", choices=["starter", "pro", "enterprise"])
+    p_bil.add_argument("--idempotency-key", default="")
+    p_bil.add_argument("--invoice-id", default="")
+    p_bil.add_argument("--payment-ref", default="ach_settled")
+    p_bil.set_defaults(func=cmd_billing)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

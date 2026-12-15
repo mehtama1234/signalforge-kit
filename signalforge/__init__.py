@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from signalforge.backup import create_verified_backup, restore_verified_backup
+from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
 from signalforge.keys import KeyRing
@@ -34,6 +35,10 @@ __all__ = [
     "verify_stripe_webhook",
     "create_verified_backup",
     "restore_verified_backup",
+    "record_billable_usage",
+    "generate_monthly_statement",
+    "mark_invoice_paid",
+    "export_invoice_pdf",
     "set_legal_hold",
     "get_legal_hold",
     "run_retention_sweep",
