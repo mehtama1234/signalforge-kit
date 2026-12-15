@@ -20,6 +20,7 @@ from signalforge.approvals import ApprovalGateStore
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
+from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
 from signalforge.core import TenantStore
 from signalforge.flags import FeatureFlagStore
 from signalforge.gtm import build_gtm_bundle
@@ -535,6 +536,18 @@ def cmd_approvals(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_doctor(args: argparse.Namespace) -> int:
+    report = evaluate_control_plane_readiness(Path(args.data_dir), audit_tenant=args.tenant)
+    if args.out_pdf:
+        pdf_bytes = export_readiness_pdf(report)
+        out_p = Path(args.out_pdf).resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_bytes(pdf_bytes)
+        report["pdf_path"] = str(out_p)
+    print(json.dumps(report, indent=2))
+    return 0 if int(report["readiness_score_100"]) >= int(args.min_score) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -689,6 +702,13 @@ def main(argv: list[str] | None = None) -> int:
     p_apr.add_argument("--comment", default="")
     p_apr.add_argument("--out-pdf", default="./approval_certificate.pdf")
     p_apr.set_defaults(func=cmd_approvals)
+
+    p_doc = sub.add_parser("doctor", help="Run 8-pillar enterprise readiness diagnostic & optional executive PDF 1.4 export")
+    p_doc.add_argument("data_dir", help="Path to deployment .data directory")
+    p_doc.add_argument("--tenant", default="default_tenant")
+    p_doc.add_argument("--min-score", type=int, default=80, help="Minimum passing score (0-100) for CI gate")
+    p_doc.add_argument("--out-pdf", default="", help="Optional path for Executive Readiness PDF 1.4")
+    p_doc.set_defaults(func=cmd_doctor)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

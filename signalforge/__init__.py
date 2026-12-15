@@ -4,6 +4,7 @@ from __future__ import annotations
 from signalforge.approvals import ApprovalGateStore
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
+from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
 from signalforge.flags import FeatureFlagStore
@@ -32,6 +33,8 @@ __all__ = [
     "FeatureFlagStore",
     "IncidentStore",
     "ApprovalGateStore",
+    "evaluate_control_plane_readiness",
+    "export_readiness_pdf",
     "install_domain_pack",
     "list_domain_packs",
     "build_branded_pdf",
