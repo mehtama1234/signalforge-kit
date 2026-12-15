@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MedReg Check — 12-Slide Investor Pitch Deck</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <style>
+    .slide { min-height: 300px; display: none; padding: 34px; margin-bottom: 18px; }
+    .slide.active { display: block; }
+    @media print { .slide { display: block !important; page-break-after: always; } .deck-nav { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero deck-nav" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div class="sf-eyebrow">12-Slide Investor Pitch Deck · medreg-check</div>
+        <h1 style="font-size:26px;">MedReg Check</h1>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="sf-btn" onclick="step(-1)">&larr; Prev</button>
+        <span class="sf-pill sf-pill-accent" id="counter">1 / 12</span>
+        <button class="sf-btn sf-btn-primary" onclick="step(1)">Next &rarr;</button>
+        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
+        <a class="sf-btn" href="/landing">Landing</a>
+        <a class="sf-btn" href="/">Live App</a>
+      </div>
+    </div>
+    <section class="sf-card slide" data-slide="1">
+          <div class="sf-eyebrow">Slide 1 of 12 · 01 / Cover</div>
+          <h2 style="font-size:28px;margin-top:8px;">MedReg Check</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Production-Ready Modular Compliance SaaS built on SignalForge Kit (`medreg-check`).</p>
+        </section>
+<section class="sf-card slide" data-slide="2">
+          <div class="sf-eyebrow">Slide 2 of 12 · 02 / The Pain Point</div>
+          <h2 style="font-size:28px;margin-top:8px;">An Unsolved Operational Bottleneck</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Regulated compliance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
+        </section>
+<section class="sf-card slide" data-slide="3">
+          <div class="sf-eyebrow">Slide 3 of 12 · 03 / Why Now</div>
+          <h2 style="font-size:28px;margin-top:8px;">2026 Regulatory & Market Inflection</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Regulated teams face stricter audit trails (21 CFR Part 11, ISO 13485, FDA MDR, payer VBCs) while still relying on error-prone spreadsheets.</p>
+        </section>
+<section class="sf-card slide" data-slide="4">
+          <div class="sf-eyebrow">Slide 4 of 12 · 04 / Product Solution</div>
+          <h2 style="font-size:28px;margin-top:8px;">Signal Desk Verification Workbench</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Upload real domain CSV artifacts, enforce a deterministic 85% fail-closed gate, and export branded PDF 1.4 + SHA-256 signed ZIP dossiers in one click.</p>
+        </section>
+<section class="sf-card slide" data-slide="5">
+          <div class="sf-eyebrow">Slide 5 of 12 · 05 / Cryptographic Trust</div>
+          <h2 style="font-size:28px;margin-top:8px;">21 CFR Part 11 Audit Ledger</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Every run computes a canonical SHA-256 receipt stored in tenant-isolated SQLite WAL / PostgreSQL RLS and verifiable on demand via GET /api/runs/{id}/verify.</p>
+        </section>
+<section class="sf-card slide" data-slide="6">
+          <div class="sf-eyebrow">Slide 6 of 12 · 06 / Security & Multi-Tenancy</div>
+          <h2 style="font-size:28px;margin-top:8px;">Zero-Dependency Enterprise Core</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Salted 120k-iter PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 X-API-Key authentication with instant revocation, and HMAC-SHA256 signed webhooks.</p>
+        </section>
+<section class="sf-card slide" data-slide="7">
+          <div class="sf-eyebrow">Slide 7 of 12 · 07 / Developer & AI Agent Stack</div>
+          <h2 style="font-size:28px;margin-top:8px;">Auto-MCP + Dual Python & TS SDKs</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Every endpoint auto-publishes to OpenAPI 3.1 (/docs), Model Context Protocol (POST /mcp + stdio), and zero-dep Python & ESM JS/TS client SDKs.</p>
+        </section>
+<section class="sf-card slide" data-slide="8">
+          <div class="sf-eyebrow">Slide 8 of 12 · 08 / Target Buyer & GTM</div>
+          <h2 style="font-size:28px;margin-top:8px;">Built for Enterprise Engineering &amp; QA/RA Teams</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Land with self-serve Pro workspaces ($499/mo) and expand to multi-site Enterprise deployments ($1,999/mo) via signed compliance dossiers.</p>
+        </section>
+<section class="sf-card slide" data-slide="9">
+          <div class="sf-eyebrow">Slide 9 of 12 · 09 / Unit Economics</div>
+          <h2 style="font-size:28px;margin-top:8px;">Illustrative ARR Path: $131,844/yr (13 Accounts)</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">10 Pro accounts ($499/mo) + 3 Enterprise accounts ($1,999/mo) = $131,844/yr simulated ARR with >84% SaaS gross margin.</p>
+        </section>
+<section class="sf-card slide" data-slide="10">
+          <div class="sf-eyebrow">Slide 10 of 12 · 10 / Modular Scalability</div>
+          <h2 style="font-size:28px;margin-top:8px;">Cloud-Native Single Container to K8s</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Non-root Docker (UID 10001), 1-click Render/Fly blueprints, Prometheus /metrics, and PostgreSQL RLS migration SQL included out-of-the-box.</p>
+        </section>
+<section class="sf-card slide" data-slide="11">
+          <div class="sf-eyebrow">Slide 11 of 12 · 11 / Verification Proof</div>
+          <h2 style="font-size:28px;margin-top:8px;">Automated 10/10 Gate Certification</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Verified via `signalforge verify`: auth, API key lifecycle, pass & fail-closed CSV gates, receipt integrity, PDF 1.4, ZIP SHA-256 manifest, MCP, webhooks & deploy preflight.</p>
+        </section>
+<section class="sf-card slide" data-slide="12">
+          <div class="sf-eyebrow">Slide 12 of 12 · 12 / Charter & Next Steps</div>
+          <h2 style="font-size:28px;margin-top:8px;">Truth-in-Evidence & Deployment</h2>
+          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">MedReg Check runs deterministic in-silico compliance verification; formal domain review remains required.</p>
+        </section>
+  </div>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let idx = 0;
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length;
+    }
+    function step(d) { show(idx + d); }
+    document.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+    show(0);
+  </script>
+</body>
+</html>

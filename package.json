@@ -1,0 +1,22 @@
+{
+  "name": "@signalforge/kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
+  "type": "module",
+  "main": "./signalforge/sdk.mjs",
+  "types": "./signalforge/sdk.d.ts",
+  "exports": {
+    ".": {
+      "import": "./signalforge/sdk.mjs",
+      "types": "./signalforge/sdk.d.ts"
+    },
+    "./ui/signal-desk.css": "./signalforge/ui/signal-desk.css",
+    "./ui/signal-desk.js": "./signalforge/ui/signal-desk.js"
+  },
+  "files": [
+    "signalforge/sdk.mjs",
+    "signalforge/sdk.d.ts",
+    "signalforge/ui/"
+  ],
+  "license": "MIT"
+}

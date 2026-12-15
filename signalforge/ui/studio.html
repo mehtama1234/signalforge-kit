@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignalForge App Studio — Visual SaaS Generator</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">SignalForge Kit · Visual App Studio</div>
+      <h1>Build &amp; Export a Regulated SaaS App in 10 Seconds</h1>
+      <p class="sf-lead">Configure your vertical SaaS template, fail-closed threshold, pricing tiers, and Truth-in-Evidence Charter — preview the Signal Desk card live and download a complete production ZIP (<code>app.py</code>, <code>index.html</code>, <code>Dockerfile</code>, <code>render.yaml</code>, <code>openapi.json</code>, Python &amp; TS SDKs, MCP endpoint).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="sf-btn" href="/">← Fleet Hub</a>
+        <a class="sf-btn" href="/portal">Enterprise Developer Console</a>
+        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </div>
+
+    <div class="sf-grid">
+      <div class="sf-card">
+        <h3>1. Configure Your SaaS Blueprint</h3>
+        <div style="display:grid;gap:10px;margin-top:10px;">
+          <label style="font-size:12.5px;font-weight:600;">App Name
+            <input id="appName" class="sf-input" style="width:100%;margin-top:4px;" value="FinAudit Desk" oninput="updatePreview()" />
+          </label>
+          <label style="font-size:12.5px;font-weight:600;">App Slug
+            <input id="appSlug" class="sf-input sf-mono" style="width:100%;margin-top:4px;" value="finaudit-desk" oninput="updatePreview()" />
+          </label>
+          <label style="font-size:12.5px;font-weight:600;">Vertical Template
+            <select id="appTpl" class="sf-input" style="width:100%;margin-top:4px;" onchange="updatePreview()">
+              <option value="compliance">Compliance &amp; Regulatory Audit</option>
+              <option value="telemetry">Hardware &amp; Sensor Telemetry QC</option>
+              <option value="finance" selected>Finance, Claims &amp; Diligence</option>
+            </select>
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <label style="font-size:12px;font-weight:600;">Pass Floor (%)
+              <input id="passFloor" type="number" class="sf-input" style="width:100%;margin-top:4px;" value="85" oninput="updatePreview()" />
+            </label>
+            <label style="font-size:12px;font-weight:600;">Pro ($/mo)
+              <input id="proUsd" type="number" class="sf-input" style="width:100%;margin-top:4px;" value="499" oninput="updatePreview()" />
+            </label>
+            <label style="font-size:12px;font-weight:600;">Ent ($/mo)
+              <input id="entUsd" type="number" class="sf-input" style="width:100%;margin-top:4px;" value="1999" oninput="updatePreview()" />
+            </label>
+          </div>
+          <label style="font-size:12.5px;font-weight:600;">Truth-in-Evidence Charter
+            <input id="charter" class="sf-input" style="width:100%;margin-top:4px;" value="Deterministic in-silico verification; formal domain review remains required." oninput="updatePreview()" />
+          </label>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="sf-btn sf-btn-primary" onclick="downloadZip()">Download Complete SaaS App ZIP</button>
+        </div>
+      </div>
+
+      <div class="sf-card">
+        <h3>2. Live Signal Desk Preview</h3>
+        <div style="border:1px solid var(--sf-border);border-radius:8px;padding:16px;background:var(--sf-bg);margin-top:10px;">
+          <div class="sf-eyebrow" id="pv-eyebrow">SignalForge SaaS · Finance Workspace</div>
+          <h2 id="pv-name" style="margin-top:4px;">FinAudit Desk</h2>
+          <p style="font-size:13px;color:var(--sf-muted);" id="pv-meta">Slug: finaudit-desk · Fail-Closed Floor: 85% · Pro $499/mo · Ent $1,999/mo</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <span class="sf-pill sf-pill-accent">PBKDF2 Auth + JWT</span>
+            <span class="sf-pill sf-pill-accent">X-API-Key</span>
+            <span class="sf-pill">PDF 1.4 + SHA-256 ZIP</span>
+            <span class="sf-pill">POST /mcp</span>
+            <span class="sf-pill">Render + Docker</span>
+          </div>
+          <div class="sf-notice" style="margin-top:10px;" id="pv-charter">Deterministic in-silico verification; formal domain review remains required.</div>
+        </div>
+        <h3 style="margin-top:14px;">Included in Downloaded ZIP</h3>
+        <pre class="sf-pre" id="pv-tree"></pre>
+      </div>
+    </div>
+  </div>
+  <script>
+    function updatePreview() {
+      const name = document.getElementById("appName").value || "Custom SaaS";
+      const slug = (document.getElementById("appSlug").value || "custom-saas").toLowerCase().replace(/[^a-z0-9-]/g, "-");
+      const tpl = document.getElementById("appTpl").value;
+      const floor = document.getElementById("passFloor").value || 85;
+      const pro = document.getElementById("proUsd").value || 499;
+      const ent = document.getElementById("entUsd").value || 1999;
+      const ch = document.getElementById("charter").value;
+      document.getElementById("pv-eyebrow").textContent = "SignalForge SaaS · " + tpl.toUpperCase() + " Workspace";
+      document.getElementById("pv-name").textContent = name;
+      document.getElementById("pv-meta").textContent = `Slug: ${slug} · Fail-Closed Floor: ${floor}% · Pro $${pro}/mo · Ent $${ent}/mo`;
+      document.getElementById("pv-charter").textContent = ch;
+      document.getElementById("pv-tree").textContent = `${slug}/\n  ├── app.py           (SaaSApp + PBKDF2 + X-API-Key + /mcp + PDF/ZIP)\n  ├── index.html       (Signal Desk Live App)\n  ├── landing.html     (Signal Desk Marketing Landing Page)\n  ├── deck.html        (12-Slide Interactive Investor Pitch Deck)\n  ├── whitepaper.html  (Technical White Paper & Architecture Spec)\n  ├── Dockerfile       (Non-root UID 10001)\n  ├── render.yaml      (1-Click Render Blueprint)\n  ├── openapi.json     (OpenAPI 3.1 Spec)\n  ├── README.md\n  └── sdk/\n      ├── client.py    (Zero-dep Python SDK)\n      ├── client.mjs   (Zero-dep ESM JS SDK)\n      └── client.d.ts  (TypeScript Definitions)`;
+    }
+    async function downloadZip() {
+      const payload = {
+        slug: document.getElementById("appSlug").value,
+        name: document.getElementById("appName").value,
+        template: document.getElementById("appTpl").value,
+        pass_floor_pct: Number(document.getElementById("passFloor").value || 85),
+        pro_usd: Number(document.getElementById("proUsd").value || 499),
+        ent_usd: Number(document.getElementById("entUsd").value || 1999),
+        charter_note: document.getElementById("charter").value,
+      };
+      const resp = await fetch("/api/studio/generate-zip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (payload.slug || "signalforge_app") + ".zip";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    updatePreview();
+  </script>
+</body>
+</html>

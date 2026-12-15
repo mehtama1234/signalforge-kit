@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: iot-telemetry-qc
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8400"
+      - key: JWT_SECRET
+        generateValue: true

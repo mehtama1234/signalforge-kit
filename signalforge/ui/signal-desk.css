@@ -1,0 +1,54 @@
+/* SignalForge Kit — Canonical Signal Desk UI Design System (Zero-Build, Warm Archival Paper, Zero Green) */
+:root {
+  --sf-bg: #f3ede2;
+  --sf-surface: #fbf7f0;
+  --sf-surface-2: #efe7d8;
+  --sf-ink: #2b2622;
+  --sf-muted: #5f554c;
+  --sf-accent: #9a4a22;
+  --sf-accent-deep: #7a3817;
+  --sf-danger: #7c2d23;
+  --sf-danger-soft: #f2e4e0;
+  --sf-border: #d8cfc0;
+  --sf-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sf-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sf-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sf-bg); color: var(--sf-ink); font-family: var(--sf-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.sf-wrap { max-width: 1160px; margin: 0 auto; padding: 32px 22px 72px; }
+.sf-hero { border-bottom: 3px double var(--sf-border); padding-bottom: 18px; margin-bottom: 22px; }
+.sf-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sf-accent); }
+h1, h2, h3 { font-family: var(--sf-serif); color: var(--sf-ink); margin: 0 0 8px; }
+h1 { font-size: 36px; line-height: 1.15; margin-top: 4px; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+.sf-lead { color: var(--sf-muted); max-width: 780px; margin: 4px 0 14px; font-size: 15px; }
+
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.sf-kpi-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.sf-card { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 10px; padding: 18px; }
+.sf-kpi { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 10px; padding: 14px; }
+.sf-kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sf-muted); font-weight: 600; }
+.sf-kpi-val { font-family: var(--sf-serif); font-size: 26px; font-weight: 700; color: var(--sf-accent); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.sf-authbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--sf-surface-2); border: 1px solid var(--sf-border); border-radius: 10px; padding: 11px 14px; margin-bottom: 18px; font-size: 13px; }
+.sf-input, select.sf-input { padding: 8px 11px; border: 1px solid var(--sf-border); border-radius: 7px; background: #fff; color: var(--sf-ink); font-family: var(--sf-sans); font-size: 13px; }
+.sf-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--sf-accent); background: #fff; color: var(--sf-accent); font-family: var(--sf-sans); font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background 0.12s ease; }
+.sf-btn:hover { background: var(--sf-surface-2); }
+.sf-btn-primary { background: var(--sf-accent); color: var(--sf-surface); border-color: var(--sf-accent); }
+.sf-btn-primary:hover { background: var(--sf-accent-deep); }
+.sf-btn-danger { border-color: var(--sf-danger); color: var(--sf-danger); }
+.sf-btn-sm { padding: 4px 10px; font-size: 12px; }
+
+.sf-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--sf-surface-2); color: var(--sf-ink); border: 1px solid var(--sf-border); }
+.sf-pill-accent { background: var(--sf-accent); color: var(--sf-surface); border-color: var(--sf-accent); }
+.sf-pill-danger { background: var(--sf-danger-soft); color: var(--sf-danger); border-color: var(--sf-danger); }
+
+.sf-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.sf-table th, .sf-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--sf-border); }
+.sf-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-muted); }
+.sf-mono { font-family: var(--sf-mono); font-size: 12px; }
+pre.sf-pre { background: #231f1c; color: #f3ede2; padding: 14px; border-radius: 8px; overflow: auto; font-family: var(--sf-mono); font-size: 12px; max-height: 360px; margin: 8px 0 0; }
+.sf-notice { border-left: 4px solid var(--sf-danger); background: var(--sf-danger-soft); padding: 12px 15px; border-radius: 8px; font-size: 12.5px; color: var(--sf-ink); margin-top: 18px; }

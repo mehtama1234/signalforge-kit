@@ -1,0 +1,23 @@
+"""SignalForge Kit — Zero-Dependency, Modular, Scalable Regulated SaaS Framework & Signal Desk UI Kit."""
+from __future__ import annotations
+
+from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
+from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
+from signalforge.runtime import SaaSApp
+from signalforge.sdk import SignalForgeClient
+
+__version__ = "1.0.0"
+
+__all__ = [
+    "__version__",
+    "SaaSApp",
+    "SecurityGuard",
+    "TenantStore",
+    "SignalForgeClient",
+    "build_branded_pdf",
+    "build_signed_dossier_zip",
+    "parse_csv_rows",
+    "get_postgres_rls_sql",
+    "make_request_id",
+    "verify_stripe_webhook",
+]

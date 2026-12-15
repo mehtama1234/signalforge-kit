@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignalForge · Enterprise Developer Console</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">SignalForge Kit · Signal Desk Enterprise Developer Console</div>
+      <h1>API Keys, 21 CFR Part 11 Audit Ledger &amp; Webhooks</h1>
+      <p class="sf-lead">Manage scoped SHA-256 API keys (<code>X-API-Key</code>), inspect tenant-isolated audit runs, cryptographically verify SHA-256 receipts, and emit HMAC-SHA256 signed webhook test deliveries across any SignalForge or NeuroForge service.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <a class="sf-btn" href="/">← Home / Fleet Hub</a>
+        <a class="sf-btn" href="/docs">OpenAPI 3.1 Explorer</a>
+        <a class="sf-btn" href="/metrics">Prometheus /metrics</a>
+        <label style="font-size:12.5px;color:var(--sf-muted);margin-left:auto;">Target Service:
+          <select id="svcSelect" class="sf-input" onchange="switchService()">
+            <option value="">Current Service (/)</option>
+            <option value="/p/neuroreg-copilot">NeuroReg Copilot (#1)</option>
+            <option value="/p/signalqc-cloud">SignalQC Cloud (#2)</option>
+            <option value="/p/neurovac-diligence">NeuroVAC Diligence (#3)</option>
+            <option value="/p/venolink-clinical-suite">VenoLink Clinical (#4)</option>
+            <option value="/p/neurotrial-ops">NeuroTrial Ops (#5)</option>
+            <option value="/p/neurosafety-bench">NeuroSafety Bench (#6)</option>
+            <option value="/p/neurodecoder-cloud">NeuroDecoder Cloud (#7)</option>
+            <option value="/p/neurofab-yield">NeuroFab Yield (#8)</option>
+            <option value="/p/neuroreimburse-pro">NeuroReimburse Pro (#9)</option>
+            <option value="/p/neuroethics-shield">NeuroEthics Shield (#10)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div id="authHost"></div>
+
+    <div class="sf-kpi-bar">
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Active API Keys</div><div class="sf-kpi-val" id="k-keys">0</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Audited Runs</div><div class="sf-kpi-val" id="k-runs">0</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Registered Webhooks</div><div class="sf-kpi-val" id="k-wh">0</div></div>
+      <div class="sf-kpi"><div class="sf-kpi-lbl">Metered Usage Units</div><div class="sf-kpi-val" id="k-usage">0</div></div>
+    </div>
+
+    <div class="sf-grid">
+      <div class="sf-card">
+        <h3>1. Scoped Programmatic API Keys</h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="keyLabel" class="sf-input" style="flex:1;" value="GitHub Actions CI" placeholder="Key label" />
+          <button class="sf-btn sf-btn-primary" onclick="mintKey()">Mint Key</button>
+        </div>
+        <div id="newKeyBox" class="sf-mono" style="margin-bottom:10px;color:var(--sf-accent);"></div>
+        <table class="sf-table"><thead><tr><th>Prefix</th><th>Label</th><th>Status</th><th></th></tr></thead><tbody id="keysBody"></tbody></table>
+      </div>
+
+      <div class="sf-card">
+        <h3>2. Outbound HMAC-SHA256 Webhooks</h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="whUrl" class="sf-input" style="flex:1;" value="https://hooks.example.org/signalforge" placeholder="https://..." />
+          <button class="sf-btn sf-btn-primary" onclick="addWebhook()">Register</button>
+        </div>
+        <table class="sf-table"><thead><tr><th>Target URL</th><th>Secret</th><th></th></tr></thead><tbody id="whBody"></tbody></table>
+      </div>
+    </div>
+
+    <div class="sf-card" style="margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">3. Tenant Audit Run History &amp; 21 CFR Part 11 SHA-256 Verifier</h3>
+        <button class="sf-btn sf-btn-sm" onclick="refreshAll()">Refresh Ledger</button>
+      </div>
+      <table class="sf-table">
+        <thead><tr><th>Run ID</th><th>Workflow</th><th>Verdict</th><th>Receipt SHA-256</th><th>Integrity</th></tr></thead>
+        <tbody id="runsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="sf-card">
+      <h3>Live JSON Telemetry &amp; Cryptographic Proofs</h3>
+      <pre class="sf-pre" id="consoleOut">Initializing Signal Desk Developer Console...</pre>
+    </div>
+
+    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> This console verifies cryptographic SHA-256 audit receipts, scoped API keys, and HMAC-SHA256 webhook signatures across deterministic <em>in-silico</em> SaaS workflows.</div>
+  </div>
+
+  <script src="/ui/signal-desk.js"></script>
+  <script>
+    let tok = "";
+    let currentBase = "";
+
+    function logOut(obj) {
+      document.getElementById("consoleOut").textContent = JSON.stringify(obj, null, 2);
+    }
+
+    async function bootstrapDemoToken() {
+      const r = await SignalDesk.apiFetch("/api/auth/token", {
+        method: "POST",
+        body: { tenant_id: "portal_live", actor: "dev@signalforge.io", role: "founder" },
+        base: currentBase,
+      });
+      if (r.ok && r.data.token) {
+        tok = r.data.token;
+        const st = document.querySelector("[data-sf-status]");
+        if (st) st.textContent = "Demo session active";
+        await refreshAll();
+      }
+    }
+
+    function switchService() {
+      currentBase = document.getElementById("svcSelect").value;
+      bootstrapDemoToken();
+    }
+
+    async function refreshAll() {
+      if (!tok) return;
+      const [keys, runs, whs, usage] = await Promise.all([
+        SignalDesk.apiFetch("/api/keys", { token: tok, base: currentBase }),
+        SignalDesk.apiFetch("/api/runs/history", { token: tok, base: currentBase }),
+        SignalDesk.apiFetch("/api/webhooks", { token: tok, base: currentBase }),
+        SignalDesk.apiFetch("/api/usage", { token: tok, base: currentBase }),
+      ]);
+      const kList = (keys.data && keys.data.keys) || [];
+      const rList = (runs.data && runs.data.runs) || [];
+      const wList = (whs.data && whs.data.webhooks) || [];
+      document.getElementById("k-keys").textContent = kList.filter(x => !x.revoked).length;
+      document.getElementById("k-runs").textContent = rList.length;
+      document.getElementById("k-wh").textContent = wList.length;
+      document.getElementById("k-usage").textContent = (usage.data && usage.data.usage && usage.data.usage.total_units) || 0;
+
+      document.getElementById("keysBody").innerHTML = kList.map(k => `
+        <tr>
+          <td class="sf-mono">${k.key_prefix}...</td>
+          <td>${k.label}</td>
+          <td><span class="sf-pill ${k.revoked ? 'sf-pill-danger' : 'sf-pill-accent'}">${k.revoked ? 'Revoked' : 'Active'}</span></td>
+          <td>${k.revoked ? '' : `<button class="sf-btn sf-btn-danger sf-btn-sm" onclick="revokeKey('${k.key_id}')">Revoke</button>`}</td>
+        </tr>`).join("") || "<tr><td colspan='4' style='color:var(--sf-muted);'>No API keys minted yet.</td></tr>";
+
+      document.getElementById("whBody").innerHTML = wList.map(w => `
+        <tr>
+          <td class="sf-mono">${w.url}</td>
+          <td class="sf-mono">${w.secret_prefix}</td>
+          <td><button class="sf-btn sf-btn-sm" onclick="testWh('${w.webhook_id}')">Emit Signed Test</button></td>
+        </tr>`).join("") || "<tr><td colspan='3' style='color:var(--sf-muted);'>No webhooks registered yet.</td></tr>";
+
+      document.getElementById("runsBody").innerHTML = rList.map(r => `
+        <tr>
+          <td class="sf-mono">${r.run_id}</td>
+          <td>${r.tool_name || r.workflow}</td>
+          <td><span class="sf-pill ${r.passed ? 'sf-pill-accent' : 'sf-pill-danger'}">${r.passed ? 'PASS' : 'HOLD'}</span></td>
+          <td class="sf-mono">${String(r.receipt_sha256 || '').slice(0, 16)}...</td>
+          <td><button class="sf-btn sf-btn-sm" onclick="verifyRun('${r.run_id}')">Verify SHA-256</button></td>
+        </tr>`).join("") || "<tr><td colspan='5' style='color:var(--sf-muted);'>No runs recorded for this tenant yet.</td></tr>";
+    }
+
+    async function mintKey() {
+      const r = await SignalDesk.apiFetch("/api/keys", { method: "POST", body: { label: document.getElementById("keyLabel").value }, token: tok, base: currentBase });
+      logOut(r.data);
+      if (r.ok && r.data.key) {
+        document.getElementById("newKeyBox").textContent = "Plaintext Key (save once): " + r.data.key.api_key;
+      }
+      await refreshAll();
+    }
+
+    async function revokeKey(id) {
+      const r = await SignalDesk.apiFetch("/api/keys/" + id, { method: "DELETE", token: tok, base: currentBase });
+      logOut(r.data);
+      await refreshAll();
+    }
+
+    async function addWebhook() {
+      const r = await SignalDesk.apiFetch("/api/webhooks", { method: "POST", body: { url: document.getElementById("whUrl").value, events: ["run.completed"] }, token: tok, base: currentBase });
+      logOut(r.data);
+      await refreshAll();
+    }
+
+    async function testWh(id) {
+      const r = await SignalDesk.apiFetch("/api/webhooks/test", { method: "POST", body: { webhook_id: id, event_type: "run.completed" }, token: tok, base: currentBase });
+      logOut(r.data);
+    }
+
+    async function verifyRun(runId) {
+      const r = await SignalDesk.apiFetch("/api/runs/" + runId + "/verify", { token: tok, base: currentBase });
+      logOut(r.data);
+    }
+
+    SignalDesk.mountAuthBar("#authHost", {
+      base: currentBase,
+      onAuth: (t, _u, raw) => { if (t) { tok = t; refreshAll(); } logOut(raw); }
+    });
+    bootstrapDemoToken();
+  </script>
+</body>
+</html>

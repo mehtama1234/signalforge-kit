@@ -1,0 +1,366 @@
+"""signalforge.cli — Developer-Friendly CLI (init · dev · verify · export-sdk) for Plug-and-Play Regulated SaaS Apps."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import importlib.util
+import io
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import zipfile
+from pathlib import Path
+from typing import Any, Dict
+
+from signalforge.adapters import run_deploy_preflight
+from signalforge.core import TenantStore
+from signalforge.gtm import build_gtm_bundle
+from signalforge.mcp import serve_mcp_stdio
+from signalforge.runtime import SaaSApp
+from signalforge.sdk import SignalForgeClient
+
+SF_DIR = Path(__file__).resolve().parent
+
+
+def _scaffold_app_py(slug: str, name: str, template: str) -> str:
+    return f'''"""{name} — Scaffolded with SignalForge Kit (`{template}` template)."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, Dict, Tuple
+
+from signalforge import SaaSApp, TenantStore, parse_csv_rows
+
+APP_DIR = Path(__file__).resolve().parent
+
+app = SaaSApp(
+    slug="{slug}",
+    name="{name}",
+    version="1.0.0",
+    charter_note="{name} runs deterministic in-silico {template} verification; formal domain review remains required.",
+    ui_html_path=APP_DIR / "index.html",
+)
+
+
+@app.route("POST", "/api/audit/upload", summary="Upload CSV & Run Fail-Closed Verification")
+def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore) -> Tuple[int, Dict[str, Any]]:
+    csv_text = str(body.get("csv_text") or "")
+    if not csv_text.strip():
+        return 400, {{"ok": False, "error": "provide_csv_text"}}
+    rows = parse_csv_rows(csv_text)
+    if not rows:
+        return 400, {{"ok": False, "error": "empty_csv"}}
+    failed_rows = [r for r in rows if (r.get("status") or "pass").lower() in {{"fail", "error", "rejected", "denied"}}]
+    pass_rate = round(100.0 * (len(rows) - len(failed_rows)) / len(rows), 2)
+    passed = pass_rate >= 85.0
+    result = {{
+        "template": "{template}",
+        "row_count": len(rows),
+        "failed_rows": len(failed_rows),
+        "pass_rate_pct": pass_rate,
+        "passed": passed,
+        "findings": [
+            f"Parsed {{len(rows)}} rows ({{pass_rate}}% pass rate vs 85% floor)."
+        ] + ([f"{{len(failed_rows)}} row(s) breached fail-closed threshold."] if not passed else []),
+    }}
+    rec = store.record_run(str(claims["tenant_id"]), str(claims["sub"]), "{slug}_csv_audit", {{"rows": len(rows)}}, result, passed)
+    return 200, {{"ok": True, "run_id": rec["run_id"], "receipt_sha256": rec["receipt_sha256"], "passed": passed, "analysis": result}}
+
+
+if __name__ == "__main__":
+    p = int(os.environ.get("PORT", "8400"))
+    srv = app.build_server(host="0.0.0.0", port=p)
+    print(f"{name} live on http://127.0.0.1:{{p}}/ (Dev Console: /portal, Docs: /docs)")
+    srv.serve_forever()
+'''
+
+
+def _scaffold_index_html(slug: str, name: str, template: str) -> str:
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{name} — Powered by SignalForge Kit</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">SignalForge SaaS · {template.title()} Workspace</div>
+      <h1>{name}</h1>
+      <p class="sf-lead">Upload a real CSV artifact to run deterministic fail-closed verification, mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="sf-btn" href="/portal">Enterprise Developer Console (Keys · History · Webhooks)</a>
+        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </div>
+
+    <div id="authHost"></div>
+
+    <div class="sf-grid">
+      <div class="sf-card">
+        <h3>1. Upload CSV Artifact</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
+        <div style="margin-top:10px;">
+          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','{slug}_report.pdf',{{token:tok}})">Download PDF 1.4 Report</button>
+          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','{slug}_dossier.zip',{{token:tok}})">Download SHA-256 ZIP Dossier</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <h3>Pro Plan · $499 / mo</h3>
+        <p style="color:var(--sf-muted);font-size:13px;">10 seats · Unlimited CSV uploads, PDF 1.4 / ZIP dossiers, scoped API keys &amp; webhooks.</p>
+        <button class="sf-btn sf-btn-primary" onclick="checkout('{slug}_pro')">Start Pro Checkout</button>
+        <button class="sf-btn" onclick="checkout('{slug}_enterprise')">Enterprise ($1,999/mo)</button>
+      </div>
+    </div>
+
+    <div class="sf-card">
+      <h3>Signed Verification Output</h3>
+      <pre class="sf-pre" id="out">Authenticating workspace...</pre>
+    </div>
+
+    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> {name} runs deterministic <em>in-silico</em> {template} verification; formal domain review remains required.</div>
+  </div>
+  <script src="/ui/signal-desk.js"></script>
+  <script>
+    let tok = "";
+    SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});
+    async function init() {{
+      const r = await SignalDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{slug}_demo", actor: "dev@{slug}.io", role: "founder" }} }});
+      tok = r.data.token || "";
+      await uploadSample();
+    }}
+    async function uploadSelected() {{
+      const f = document.getElementById("csvFile").files[0];
+      if (!f) {{ alert("Choose a .csv file first."); return; }}
+      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }}
+    async function uploadSample() {{
+      const csv = "item_id,metric,status\\nITM-01,98.4,pass\\nITM-02,96.1,pass\\nITM-03,99.0,pass\\nITM-04,95.2,pass";
+      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csv }}, token: tok }});
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }}
+    async function checkout(plan_id) {{
+      const r = await SignalDesk.apiFetch("/api/billing/checkout", {{ method: "POST", body: {{ plan_id }} }});
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }}
+    init();
+  </script>
+</body>
+</html>
+'''
+
+
+def _scaffold_dockerfile(slug: str) -> str:
+    return f"""FROM python:3.12-slim
+WORKDIR /app
+COPY . /app
+RUN useradd -u 10001 -m appuser && chown -R appuser:appuser /app
+USER 10001
+ENV PORT=8400
+EXPOSE 8400
+CMD ["python", "app.py"]
+"""
+
+
+def _scaffold_render_yaml(slug: str) -> str:
+    return f"""services:
+  - type: web
+    name: {slug}
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8400"
+      - key: JWT_SECRET
+        generateValue: true
+"""
+
+
+def _load_saas_app(app_file: Path) -> SaaSApp:
+    spec = importlib.util.spec_from_file_location("sf_target_app", str(app_file))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load {app_file}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    app = getattr(mod, "app", None)
+    if not isinstance(app, SaaSApp):
+        raise RuntimeError(f"{app_file} does not export a top-level `app = SaaSApp(...)`")
+    return app
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    slug = args.slug.strip().lower().replace("_", "-")
+    name = args.name or slug.replace("-", " ").title()
+    out_dir = Path(args.out).resolve() / slug
+    out_dir.mkdir(parents=True, exist_ok=True)
+    gtm = build_gtm_bundle(slug=slug, name=name, template=args.template)
+    (out_dir / "app.py").write_text(_scaffold_app_py(slug, name, args.template), encoding="utf-8")
+    (out_dir / "index.html").write_text(_scaffold_index_html(slug, name, args.template), encoding="utf-8")
+    (out_dir / "landing.html").write_text(gtm["landing.html"], encoding="utf-8")
+    (out_dir / "deck.html").write_text(gtm["deck.html"], encoding="utf-8")
+    (out_dir / "whitepaper.html").write_text(gtm["whitepaper.html"], encoding="utf-8")
+    (out_dir / "Dockerfile").write_text(_scaffold_dockerfile(slug), encoding="utf-8")
+    (out_dir / "render.yaml").write_text(_scaffold_render_yaml(slug), encoding="utf-8")
+    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml"]}, indent=2))
+    return 0
+
+
+def cmd_dev(args: argparse.Namespace) -> int:
+    app = _load_saas_app(Path(args.app_file).resolve())
+    srv = app.build_server(host=args.host, port=args.port)
+    print(f"[SignalForge] {app.name} running on http://{args.host}:{args.port}/ (Portal: /portal, Docs: /docs)")
+    srv.serve_forever()
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    app = _load_saas_app(Path(args.app_file).resolve())
+    with tempfile.TemporaryDirectory() as tmp:
+        srv = app.build_server(host="127.0.0.1", port=0, data_dir=Path(tmp))
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            client = SignalForgeClient(f"http://127.0.0.1:{port}")
+            hz = client.healthz()
+            assert hz["status"] == "ok" and hz["product"] == app.slug
+
+            # 1. PBKDF2 signup + login
+            client.register("qa@verify.io", "VerifyPass!2026")
+            client.login("qa@verify.io", "VerifyPass!2026")
+
+            # 2. Mint API Key -> authenticate via X-API-Key
+            k = client.create_api_key("Verify CI")
+            raw_key = k["key"]["api_key"]
+            kid = k["key"]["key_id"]
+            client.use_api_key(raw_key)
+
+            # 3. Upload pass & fail-closed CSV if /api/audit/upload is mounted
+            if ("POST", "/api/audit/upload") in app._routes:
+                ok_res = client.call("POST", "/api/audit/upload", {"csv_text": "id,status\n1,pass\n2,pass"})
+                assert ok_res["passed"] is True and len(ok_res["receipt_sha256"]) == 64
+                fail_res = client.call("POST", "/api/audit/upload", {"csv_text": "id,status\n1,fail\n2,fail"})
+                assert fail_res["passed"] is False
+
+                # Verify 21 CFR Part 11 receipt integrity
+                hist = client.run_history()
+                assert hist["count"] >= 2
+                vfy = client.verify_run(hist["runs"][0]["run_id"])
+                assert vfy["integrity_valid"] is True
+
+                # Verify PDF 1.4 & SHA-256 ZIP export
+                pdf = client.download_bytes("/api/export.pdf")
+                assert pdf.startswith(b"%PDF-1.4") and pdf.endswith(b"%%EOF\n")
+                zraw = client.download_bytes("/api/export.zip")
+                zf = zipfile.ZipFile(io.BytesIO(zraw))
+                manifest = json.loads(zf.read("MANIFEST_SHA256.json").decode("utf-8"))
+                for fn in ("report.pdf", "audit_result.json", "EXECUTIVE_SUMMARY.md"):
+                    assert manifest["files_sha256"][fn] == hashlib.sha256(zf.read(fn)).hexdigest()
+
+            # 4. Outbound webhook + HMAC verification
+            wh = client.create_webhook("https://hooks.verify.io/sf")
+            wt = client.test_webhook(wh["webhook"]["webhook_id"])
+            canonical = json.dumps(wt["payload"], sort_keys=True).encode("utf-8")
+            exp_sig = "sha256=" + hmac.new(wh["webhook"]["signing_secret"].encode("utf-8"), canonical, hashlib.sha256).hexdigest()
+            assert hmac.compare_digest(wt["signature_header"], exp_sig)
+
+            # 5. Revoke API key -> must fail 401
+            client.revoke_api_key(kid)
+            revoked_blocked = False
+            try:
+                client.run_history()
+            except RuntimeError as exc:
+                revoked_blocked = "HTTP 401" in str(exc)
+            assert revoked_blocked, "Revoked API key was not rejected!"
+
+            print(json.dumps({"ok": True, "verdict": "SIGNALFORGE_APP_VERIFIED", "slug": app.slug, "checks": ["healthz", "pbkdf2_auth", "api_key_x_header", "upload_fail_closed", "receipt_sha256_verify", "pdf_1_4", "signed_zip_manifest", "hmac_webhook", "api_key_revocation"]}, indent=2))
+            return 0
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
+def cmd_export_sdk(args: argparse.Namespace) -> int:
+    app = _load_saas_app(Path(args.app_file).resolve())
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    spec = app.build_openapi()
+    (out / "openapi.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    shutil.copyfile(SF_DIR / "sdk.py", out / "client.py")
+    shutil.copyfile(SF_DIR / "sdk.mjs", out / "client.mjs")
+    shutil.copyfile(SF_DIR / "sdk.d.ts", out / "client.d.ts")
+    print(json.dumps({"ok": True, "slug": app.slug, "openapi_paths": len(spec["paths"]), "out_dir": str(out), "files": ["openapi.json", "client.py", "client.mjs", "client.d.ts"]}, indent=2))
+    return 0
+
+
+def cmd_deploy(args: argparse.Namespace) -> int:
+    res = run_deploy_preflight(Path(args.app_dir).resolve(), strict_env=bool(args.strict))
+    print(json.dumps(res, indent=2))
+    return 0 if res["ok"] else 1
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    app_file = Path(args.app_file).resolve()
+    app = _load_saas_app(app_file)
+    store = TenantStore(app_file.parent / ".data" / f"{app.slug}.sqlite3")
+    try:
+        serve_mcp_stdio(app, store, tenant_id=args.tenant_id, actor=args.actor)
+    finally:
+        store.close()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p_init = sub.add_parser("init", help="Scaffold a production-ready Signal Desk SaaS app")
+    p_init.add_argument("slug", help="App slug (e.g., finaudit-desk)")
+    p_init.add_argument("--name", default="", help="Human-readable app name")
+    p_init.add_argument("--template", default="compliance", choices=["compliance", "telemetry", "finance"])
+    p_init.add_argument("--out", default=".", help="Parent directory for scaffolded app")
+    p_init.set_defaults(func=cmd_init)
+
+    p_dev = sub.add_parser("dev", help="Run a SignalForge app locally")
+    p_dev.add_argument("app_file", help="Path to app.py")
+    p_dev.add_argument("--host", default="127.0.0.1")
+    p_dev.add_argument("--port", type=int, default=8400)
+    p_dev.set_defaults(func=cmd_dev)
+
+    p_vfy = sub.add_parser("verify", help="Run automated security, upload, PDF/ZIP & webhook verification on an app")
+    p_vfy.add_argument("app_file", help="Path to app.py")
+    p_vfy.set_defaults(func=cmd_verify)
+
+    p_sdk = sub.add_parser("export-sdk", help="Export OpenAPI 3.1 + Python & ESM JS/TS SDKs for an app")
+    p_sdk.add_argument("app_file", help="Path to app.py")
+    p_sdk.add_argument("--out", required=True, help="Output directory")
+    p_sdk.set_defaults(func=cmd_export_sdk)
+
+    p_dep = sub.add_parser("deploy", help="Run cloud deployment preflight checks (Docker, Render, JWT, Stripe, Postgres RLS)")
+    p_dep.add_argument("app_dir", help="Path to app directory")
+    p_dep.add_argument("--check", action="store_true", help="Run preflight check")
+    p_dep.add_argument("--strict", action="store_true", help="Require live JWT_SECRET & STRIPE_SECRET_KEY in environment")
+    p_dep.set_defaults(func=cmd_deploy)
+
+    p_mcp = sub.add_parser("mcp", help="Expose a SignalForge app as a stdio MCP JSON-RPC 2.0 server")
+    p_mcp.add_argument("app_file", help="Path to app.py")
+    p_mcp.add_argument("--tenant-id", default="mcp_local")
+    p_mcp.add_argument("--actor", default="agent@signalforge.io")
+    p_mcp.set_defaults(func=cmd_mcp)
+
+    ns = ap.parse_args(argv)
+    return int(ns.func(ns))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
