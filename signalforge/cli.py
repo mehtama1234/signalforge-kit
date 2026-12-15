@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from signalforge.adapters import run_deploy_preflight
+from signalforge.agent_guard import AgentPolicyGuard
 from signalforge.approvals import ApprovalGateStore
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_paid, record_billable_usage
@@ -548,6 +549,37 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if int(report["readiness_score_100"]) >= int(args.min_score) else 1
 
 
+def cmd_agent_guard(args: argparse.Namespace) -> int:
+    ag = AgentPolicyGuard(Path(args.db_path))
+    try:
+        if args.action == "summary":
+            res: Any = ag.summary()
+        elif args.action == "policy":
+            allow = [x.strip() for x in args.allow_tools.split(",") if x.strip()] if args.allow_tools else ["*"]
+            deny = [x.strip() for x in args.deny_tools.split(",") if x.strip()] if args.deny_tools else []
+            res = ag.set_policy(
+                args.agent_id,
+                tenant_id=args.tenant,
+                allowed_tools=allow,
+                denied_tools=deny,
+                max_calls_per_window=int(args.max_calls),
+                max_cost_cents_per_window=int(args.max_cost_cents),
+            )
+        elif args.action == "check":
+            res = ag.authorize_and_record(
+                args.agent_id,
+                args.tool,
+                arguments=json.loads(args.args_json),
+                estimated_cost_cents=int(args.cost_cents),
+            )
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        ag.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -709,6 +741,20 @@ def main(argv: list[str] | None = None) -> int:
     p_doc.add_argument("--min-score", type=int, default=80, help="Minimum passing score (0-100) for CI gate")
     p_doc.add_argument("--out-pdf", default="", help="Optional path for Executive Readiness PDF 1.4")
     p_doc.set_defaults(func=cmd_doctor)
+
+    p_ag = sub.add_parser("agent-guard", help="AI Agent Governance Gateway: tool allowlists, budgets & PII scrubbing")
+    p_ag.add_argument("action", choices=["summary", "policy", "check"])
+    p_ag.add_argument("db_path", help="Path to .sqlite3 database")
+    p_ag.add_argument("--agent-id", default="copilot_agent")
+    p_ag.add_argument("--tenant", default="default_tenant")
+    p_ag.add_argument("--allow-tools", default="*")
+    p_ag.add_argument("--deny-tools", default="")
+    p_ag.add_argument("--max-calls", type=int, default=100)
+    p_ag.add_argument("--max-cost-cents", type=int, default=5000)
+    p_ag.add_argument("--tool", default="status")
+    p_ag.add_argument("--args-json", default="{}")
+    p_ag.add_argument("--cost-cents", type=int, default=10)
+    p_ag.set_defaults(func=cmd_agent_guard)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
