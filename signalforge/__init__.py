@@ -9,6 +9,7 @@ from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_stat
 from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
+from signalforge.federation import FederationLedger
 from signalforge.flags import FeatureFlagStore
 from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
@@ -19,6 +20,7 @@ from signalforge.packs import install_domain_pack, list_domain_packs
 from signalforge.registry import build_registry_pack_zip, install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
+from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 from signalforge.sentinel import run_sentinel_cycle
@@ -48,6 +50,9 @@ __all__ = [
     "list_registry_packs",
     "install_registry_pack",
     "build_registry_pack_zip",
+    "FederationLedger",
+    "generate_enterprise_proposal",
+    "export_proposal_pdf",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

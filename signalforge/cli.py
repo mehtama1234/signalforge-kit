@@ -24,6 +24,7 @@ from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
 from signalforge.core import TenantStore
+from signalforge.federation import FederationLedger
 from signalforge.flags import FeatureFlagStore
 from signalforge.gtm import build_gtm_bundle
 from signalforge.incidents import IncidentStore
@@ -35,6 +36,7 @@ from signalforge.packs import list_domain_packs
 from signalforge.registry import install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
+from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 from signalforge.sentinel import run_sentinel_cycle
@@ -651,6 +653,44 @@ def cmd_registry(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_proposal(args: argparse.Namespace) -> int:
+    fws = [x.strip() for x in args.frameworks.split(",") if x.strip()] if args.frameworks else None
+    prop = generate_enterprise_proposal(
+        args.org,
+        industry=args.industry,
+        engineers_saved=int(args.engineers),
+        frameworks=fws,
+        plan_id=args.plan,
+    )
+    if args.out_pdf:
+        pdf_p = Path(args.out_pdf).resolve()
+        pdf_p.parent.mkdir(parents=True, exist_ok=True)
+        pdf_p.write_bytes(export_proposal_pdf(prop))
+        prop["pdf_path"] = str(pdf_p)
+    print(json.dumps(prop, indent=2))
+    return 0
+
+
+def cmd_federation(args: argparse.Namespace) -> int:
+    fl = FederationLedger(Path(args.db_path))
+    try:
+        if args.action == "summary":
+            res: Any = fl.summary()
+        elif args.action == "register":
+            scopes = [x.strip() for x in args.scopes.split(",") if x.strip()] if args.scopes else ["compliance_receipt"]
+            res = fl.register_peer(args.peer_id, args.org, allowed_scopes=scopes)
+        elif args.action == "revoke":
+            res = fl.revoke_peer(args.peer_id)
+        elif args.action == "issue":
+            res = fl.issue_envelope(args.peer_id, args.org, args.scope, args.artifact_sha256, ttl_seconds=int(args.ttl))
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        fl.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -860,6 +900,26 @@ def main(argv: list[str] | None = None) -> int:
     p_reg.add_argument("--pack-id", default="eu-ai-act")
     p_reg.add_argument("--out", default="./compliance_pack")
     p_reg.set_defaults(func=cmd_registry)
+
+    p_prp = sub.add_parser("proposal", help="Generate modeled Enterprise ROI & branded PDF 1.4 business-case proposal")
+    p_prp.add_argument("--org", required=True)
+    p_prp.add_argument("--industry", default="Regulated MedTech & Healthcare")
+    p_prp.add_argument("--engineers", type=int, default=3)
+    p_prp.add_argument("--plan", default="enterprise", choices=["starter", "pro", "enterprise"])
+    p_prp.add_argument("--frameworks", default="soc2-type2,hipaa-baa,21-cfr-part-11")
+    p_prp.add_argument("--out-pdf", default="")
+    p_prp.set_defaults(func=cmd_proposal)
+
+    p_fed = sub.add_parser("federation", help="Zero-trust cross-org cryptographic evidence exchange")
+    p_fed.add_argument("action", choices=["summary", "register", "revoke", "issue"])
+    p_fed.add_argument("db_path", help="Path to .sqlite3 database")
+    p_fed.add_argument("--peer-id", default="peer_1")
+    p_fed.add_argument("--org", default="Partner Org")
+    p_fed.add_argument("--scopes", default="compliance_receipt,sbom_attestation")
+    p_fed.add_argument("--scope", default="compliance_receipt")
+    p_fed.add_argument("--artifact-sha256", default="0" * 64)
+    p_fed.add_argument("--ttl", type=int, default=3600)
+    p_fed.set_defaults(func=cmd_federation)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

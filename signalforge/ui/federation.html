@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Zero-Trust Federated Evidence Exchange</title>
+  <style>
+    :root { --bg:#f3ede2; --paper:#fbf7f0; --ink:#2b2622; --muted:#6b5f54; --accent:#9a4a22; --accent-soft:#efe3d2; --line:#d9cebe; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.5; }
+    .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 64px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
+    .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    h1 { font-family:Georgia,serif; font-size:32px; margin:6px 0 8px; }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-bottom:18px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; font-weight:600; }
+    input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fffdf9; color:var(--ink); }
+    pre { background:#f2eadc; border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:12px; max-height:320px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · Cross-Org Cryptographic Evidence Exchange</div>
+        <h1>Zero-Trust Federation Ledger</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/control-plane">Control Plane</a>
+        <a class="btn" href="/attestation">Verifier</a>
+        <a class="btn" href="/residency">Residency</a>
+        <a class="btn" href="/">Fleet Hub</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="eyebrow">1. Register Trusted Peer Org</div>
+        <label>Peer ID</label><input id="peerId" value="peer_hospital_network" />
+        <label>Organization Name</label><input id="peerOrg" value="St. Jude Clinical Network" />
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="regPeer()">Register Peer</button></div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">2. Issue &amp; Verify Signed Envelope</div>
+        <label>Artifact SHA-256</label><input id="artSha" value="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" />
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="issueEnv()">Issue Envelope</button>
+          <button class="btn" onclick="verifyLast()">Verify Envelope</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Federation Ledger Output</div>
+      <pre id="out">Loading federation peers...</pre>
+    </div>
+  </div>
+  <script>
+    let lastIssued = null;
+    async function loadSum() {
+      const r = await fetch('/api/federation/summary');
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function regPeer() {
+      const r = await fetch('/api/federation/register', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({peer_id:document.getElementById('peerId').value, org_name:document.getElementById('peerOrg').value, allowed_scopes:['compliance_receipt','sbom_attestation']})
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function issueEnv() {
+      const r = await fetch('/api/federation/issue', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({peer_id:document.getElementById('peerId').value, origin_org:'SignalForge OEM', scope:'sbom_attestation', artifact_sha256:document.getElementById('artSha').value})
+      });
+      lastIssued = await r.json();
+      document.getElementById('out').textContent = JSON.stringify(lastIssued, null, 2);
+    }
+    async function verifyLast() {
+      if (!lastIssued) { alert('Issue an envelope first.'); return; }
+      const r = await fetch('/api/federation/verify', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({envelope:lastIssued.envelope, signature_hmac_sha256:lastIssued.signature_hmac_sha256})
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    loadSum();
+  </script>
+</body>
+</html>
