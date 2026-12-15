@@ -6,6 +6,7 @@ from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_stat
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
 from signalforge.keys import KeyRing
+from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.orchestrator import MultiAppMCPOrchestrator
 from signalforge.outbox import EventOutbox
 from signalforge.packs import install_domain_pack, list_domain_packs
@@ -39,6 +40,8 @@ __all__ = [
     "generate_monthly_statement",
     "mark_invoice_paid",
     "export_invoice_pdf",
+    "provision_enterprise_tenant",
+    "build_onboarding_welcome_zip",
     "set_legal_hold",
     "get_legal_hold",
     "run_retention_sweep",

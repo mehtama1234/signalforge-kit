@@ -23,6 +23,7 @@ from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
 from signalforge.keys import KeyRing
 from signalforge.mcp import serve_mcp_stdio
+from signalforge.onboarding import provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
 from signalforge.packs import list_domain_packs
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
@@ -428,6 +429,20 @@ def cmd_billing(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_onboard(args: argparse.Namespace) -> int:
+    res = provision_enterprise_tenant(
+        Path(args.db_path),
+        org_name=args.org,
+        admin_email=args.email,
+        plan_id=args.plan,
+        webhook_url=args.webhook_url,
+        enable_legal_hold=bool(args.legal_hold),
+        out_zip=Path(args.out_zip) if args.out_zip else None,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -529,6 +544,16 @@ def main(argv: list[str] | None = None) -> int:
     p_bil.add_argument("--invoice-id", default="")
     p_bil.add_argument("--payment-ref", default="ach_settled")
     p_bil.set_defaults(func=cmd_billing)
+
+    p_onb = sub.add_parser("onboard", help="1-command atomic enterprise tenant provisioning & welcome kit generator")
+    p_onb.add_argument("db_path", help="Path to .sqlite3 database")
+    p_onb.add_argument("--org", required=True, help="Organization name")
+    p_onb.add_argument("--email", required=True, help="Admin email")
+    p_onb.add_argument("--plan", default="enterprise", choices=["starter", "pro", "enterprise"])
+    p_onb.add_argument("--webhook-url", default="")
+    p_onb.add_argument("--legal-hold", action="store_true")
+    p_onb.add_argument("--out-zip", default="", help="Optional path for signed welcome kit ZIP")
+    p_onb.set_defaults(func=cmd_onboard)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
