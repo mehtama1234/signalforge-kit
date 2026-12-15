@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignalForge · Multi-App Release Orchestrator &amp; HITL Sign-Off</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">SignalForge Kit · Cross-App Compliance Orchestrator &amp; 21 CFR Part 11 HITL Sign-Off</div>
+      <h1>Multi-App Release Pipeline &amp; Cryptographic HITL Approval</h1>
+      <p class="sf-lead">Execute live cross-product verification gates across <strong>NeuroReg Copilot (#1)</strong>, <strong>SignalQC Cloud (#2)</strong>, <strong>NeuroSafety Bench (#6)</strong>, and <strong>NeuroEthics Shield (#10)</strong>, inspect every 64-char SHA-256 receipt, and seal a Human-in-the-Loop (HITL) Master Approval Certificate.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="sf-btn" href="/">← Fleet Hub</a>
+        <a class="sf-btn" href="/studio">App Studio</a>
+        <a class="sf-btn" href="/portal">Developer Console</a>
+        <a class="sf-btn" href="/docs">OpenAPI 3.1</a>
+      </div>
+    </div>
+
+    <div class="sf-grid">
+      <div class="sf-card">
+        <h3>1. Configure Multi-App Pipeline &amp; HITL Reviewer</h3>
+        <div style="display:grid;gap:10px;margin-top:10px;">
+          <label style="font-size:12.5px;font-weight:600;">Target Device / Release Candidate
+            <input id="deviceName" class="sf-input" style="width:100%;margin-top:4px;" value="VenoLink-Stent-16-RC4" />
+          </label>
+          <label style="font-size:12.5px;font-weight:600;">HITL Reviewer Email
+            <input id="revEmail" class="sf-input" style="width:100%;margin-top:4px;" value="vp_qa@neuroforge.io" />
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <label style="font-size:12.5px;font-weight:600;">Reviewer Role
+              <select id="revRole" class="sf-input" style="width:100%;margin-top:4px;">
+                <option value="qa_director">VP QA / RA Director</option>
+                <option value="clinical_lead">Chief Medical Officer</option>
+                <option value="ciso">CISO / Cyber Lead</option>
+              </select>
+            </label>
+            <label style="font-size:12.5px;font-weight:600;">HITL Decision
+              <select id="revDecision" class="sf-input" style="width:100%;margin-top:4px;">
+                <option value="approve">APPROVE RELEASE</option>
+                <option value="hold">HOLD FOR REVIEW</option>
+              </select>
+            </label>
+          </div>
+          <label style="font-size:12.5px;font-weight:600;">Sign-Off Rationale
+            <input id="revNote" class="sf-input" style="width:100%;margin-top:4px;" value="Verified all 4 cross-app SHA-256 receipts for Pre-IDE freeze." />
+          </label>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="sf-btn sf-btn-primary" onclick="runPipeline()">Execute 4-App Pipeline &amp; Seal HITL Certificate</button>
+        </div>
+      </div>
+
+      <div class="sf-card">
+        <h3>2. Live Cross-App Gate Verdict</h3>
+        <div id="verdictBox" style="margin:10px 0;"><span class="sf-pill">Ready to execute</span></div>
+        <table class="sf-table">
+          <thead><tr><th>Service Gate</th><th>Status</th><th>SHA-256 Receipt</th></tr></thead>
+          <tbody id="gateRows"><tr><td colspan="3" style="color:var(--sf-muted);">Click Execute to run live cross-app gates...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sf-card">
+      <h3>Master Signed Orchestration Certificate (JSON)</h3>
+      <pre class="sf-pre" id="out">Awaiting pipeline execution...</pre>
+    </div>
+
+    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> Cross-app orchestration seals deterministic <em>in-silico</em> receipts with an auditable human-in-the-loop sign-off; formal FDA/IRB/accredited-lab approvals remain required.</div>
+  </div>
+  <script>
+    async function runPipeline() {
+      document.getElementById("verdictBox").innerHTML = `<span class="sf-pill">Running 4-app pipeline...</span>`;
+      const payload = {
+        device_name: document.getElementById("deviceName").value,
+        reviewer_email: document.getElementById("revEmail").value,
+        reviewer_role: document.getElementById("revRole").value,
+        approved: document.getElementById("revDecision").value === "approve",
+        rationale: document.getElementById("revNote").value,
+      };
+      const resp = await fetch("/api/orchestrator/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const d = await resp.json();
+      const ok = d.verdict === "ORCHESTRATION_HITL_APPROVED";
+      document.getElementById("verdictBox").innerHTML = `<span class="sf-pill ${ok ? 'sf-pill-accent' : 'sf-pill-danger'}">${d.verdict}</span> <span class="sf-mono" style="margin-left:8px;">Master SHA-256: ${String(d.master_orchestration_sha256 || '').slice(0, 20)}...</span>`;
+      document.getElementById("gateRows").innerHTML = (d.step_receipts || []).map(s => `
+        <tr>
+          <td>${s.step_name}</td>
+          <td><span class="sf-pill ${s.passed ? 'sf-pill-accent' : 'sf-pill-danger'}">${s.passed ? 'PASS' : 'HOLD'}</span></td>
+          <td class="sf-mono">${String(s.receipt_sha256 || '').slice(0, 18)}...</td>
+        </tr>`).join("");
+      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+    }
+  </script>
+</body>
+</html>

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
+from signalforge.orchestrator import MultiAppMCPOrchestrator
+from signalforge.packs import install_domain_pack, list_domain_packs
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 
@@ -14,6 +16,9 @@ __all__ = [
     "SecurityGuard",
     "TenantStore",
     "SignalForgeClient",
+    "MultiAppMCPOrchestrator",
+    "install_domain_pack",
+    "list_domain_packs",
     "build_branded_pdf",
     "build_signed_dossier_zip",
     "parse_csv_rows",
