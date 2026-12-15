@@ -22,6 +22,7 @@ from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.flags import FeatureFlagStore
 from signalforge.gtm import build_gtm_bundle
+from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
 from signalforge.mcp import serve_mcp_stdio
 from signalforge.onboarding import provision_enterprise_tenant
@@ -474,6 +475,33 @@ def cmd_flags(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_incidents(args: argparse.Namespace) -> int:
+    inc = IncidentStore(Path(args.db_path))
+    try:
+        if args.action == "list":
+            res: Any = inc.list_incidents()
+        elif args.action == "open":
+            res = inc.open_incident(args.title, severity=args.severity, service_slug=args.service, commander=args.actor, summary=args.message)
+        elif args.action == "update":
+            res = inc.append_timeline(args.incident_id, args.message, actor=args.actor, status=args.status or None)
+        elif args.action == "capa":
+            res = inc.add_capa(args.incident_id, owner=args.actor, action_text=args.message, due_date=args.due_date)
+        elif args.action == "close-capa":
+            res = inc.close_capa(args.capa_id)
+        elif args.action == "export-pdf":
+            pdf = inc.export_postmortem_pdf(args.incident_id)
+            out_p = Path(args.out_pdf).resolve()
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pdf)
+            res = {"ok": True, "incident_id": args.incident_id, "pdf_path": str(out_p), "bytes": len(pdf)}
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        inc.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -598,6 +626,21 @@ def main(argv: list[str] | None = None) -> int:
     p_flg.add_argument("--actor", default="cli_ops")
     p_flg.add_argument("--reason", default="cli_flag_update")
     p_flg.set_defaults(func=cmd_flags)
+
+    p_inc = sub.add_parser("incidents", help="Incident command, CAPA tracking & PDF 1.4 postmortem dossiers")
+    p_inc.add_argument("action", choices=["list", "open", "update", "capa", "close-capa", "export-pdf"])
+    p_inc.add_argument("db_path", help="Path to .sqlite3 database")
+    p_inc.add_argument("--incident-id", default="")
+    p_inc.add_argument("--capa-id", default="")
+    p_inc.add_argument("--title", default="Service Incident")
+    p_inc.add_argument("--severity", default="SEV-2")
+    p_inc.add_argument("--service", default="")
+    p_inc.add_argument("--status", default="")
+    p_inc.add_argument("--message", default="Update recorded")
+    p_inc.add_argument("--actor", default="oncall_sre")
+    p_inc.add_argument("--due-date", default="2026-12-31")
+    p_inc.add_argument("--out-pdf", default="./postmortem.pdf")
+    p_inc.set_defaults(func=cmd_incidents)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

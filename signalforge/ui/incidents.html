@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Incident Command &amp; CAPA Postmortem Console</title>
+  <style>
+    :root {
+      --bg: #f3ede2;
+      --paper: #fbf7f0;
+      --ink: #2b2622;
+      --muted: #6b5f54;
+      --accent: #9a4a22;
+      --accent-soft: #efe3d2;
+      --line: #d9cebe;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; }
+    .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 6px 0 8px; font-weight: 600; }
+    .lead { color: var(--muted); max-width: 780px; margin: 0 0 20px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--accent-soft); }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { font-family: var(--serif); font-size: 19px; margin: 0 0 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf9; color: var(--ink); font-size: 13px; }
+    pre { background: #f2eadc; border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; max-height: 300px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · SOC 2 CC7.4 &amp; CAPA Postmortems</div>
+        <h1>Incident Command &amp; CAPA Console</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/">Fleet Hub</a>
+        <a class="btn" href="/flags">Feature Flags</a>
+        <a class="btn" href="/compliance">Compliance</a>
+        <a class="btn" href="/trust">Trust Center</a>
+      </div>
+    </div>
+
+    <p class="lead">Open structured SEV-1/SEV-2 incidents, append SHA-256 timestamped timeline updates, assign Corrective &amp; Preventive Actions (CAPA), and export signed PDF 1.4 postmortem dossiers.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Open Incident</h2>
+        <label>Incident Title</label>
+        <input id="incTitle" value="Elevated 5xx on webhook outbox receiver" />
+        <label>Severity</label>
+        <select id="incSev">
+          <option value="SEV-1">SEV-1 (Critical)</option>
+          <option value="SEV-2" selected>SEV-2 (High)</option>
+          <option value="SEV-3">SEV-3 (Medium)</option>
+        </select>
+        <label>Commander</label>
+        <input id="incCmd" value="sre_lead@acme.io" />
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="openInc()">Open Incident</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. CAPA &amp; Postmortem Export</h2>
+        <label>Active Incident ID</label>
+        <input id="incId" placeholder="inc_..." />
+        <label>CAPA Action</label>
+        <input id="capaText" value="Add circuit-breaker alert when DLQ exceeds 5 events" />
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="addCapa()">Add CAPA</button>
+          <button class="btn" onclick="resolveInc()">Resolve Incident</button>
+          <button class="btn btn-primary" onclick="downloadPdf()">Export PDF 1.4 Postmortem</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Incident Registry &amp; Dossier Output</h2>
+      <pre id="out">Loading incidents...</pre>
+    </div>
+  </div>
+
+  <script>
+    async function loadList() {
+      const r = await fetch('/api/incidents/list');
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function openInc() {
+      const r = await fetch('/api/incidents/open', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          title: document.getElementById('incTitle').value,
+          severity: document.getElementById('incSev').value,
+          commander: document.getElementById('incCmd').value
+        })
+      });
+      const d = await r.json();
+      if (d.incident_id) document.getElementById('incId').value = d.incident_id;
+      document.getElementById('out').textContent = JSON.stringify(d, null, 2);
+    }
+
+    async function addCapa() {
+      const r = await fetch('/api/incidents/capa', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          incident_id: document.getElementById('incId').value,
+          owner: document.getElementById('incCmd').value,
+          action_text: document.getElementById('capaText').value
+        })
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function resolveInc() {
+      const r = await fetch('/api/incidents/update', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          incident_id: document.getElementById('incId').value,
+          status: 'resolved',
+          message: 'Mitigation verified and service restored.'
+        })
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function downloadPdf() {
+      const id = document.getElementById('incId').value;
+      const r = await fetch('/api/incidents/export.pdf', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({incident_id: id})
+      });
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${id || 'incident'}_postmortem.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadList();
+  </script>
+</body>
+</html>

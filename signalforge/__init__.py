@@ -6,6 +6,7 @@ from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_stat
 from signalforge.core import SecurityGuard, TenantStore, get_postgres_rls_sql, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip, parse_csv_rows
 from signalforge.flags import FeatureFlagStore
+from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
 from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.orchestrator import MultiAppMCPOrchestrator
@@ -28,6 +29,7 @@ __all__ = [
     "KeyRing",
     "EventOutbox",
     "FeatureFlagStore",
+    "IncidentStore",
     "install_domain_pack",
     "list_domain_packs",
     "build_branded_pdf",
