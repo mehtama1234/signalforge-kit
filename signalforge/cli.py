@@ -33,6 +33,7 @@ from signalforge.mcp import serve_mcp_stdio
 from signalforge.onboarding import provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
 from signalforge.packs import list_domain_packs
+from signalforge.policy_engine import POLICY_PRESETS, evaluate_policy, list_policy_presets
 from signalforge.registry import install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
@@ -698,6 +699,24 @@ def cmd_sandbox(args: argparse.Namespace) -> int:
     return 0 if res.get("ok") else 1
 
 
+def cmd_policy(args: argparse.Namespace) -> int:
+    if args.action == "presets":
+        print(json.dumps(list_policy_presets(), indent=2))
+        return 0
+    if args.action == "eval":
+        if args.policy_file:
+            pol = json.loads(Path(args.policy_file).read_text(encoding="utf-8"))
+        else:
+            if args.preset not in POLICY_PRESETS:
+                raise SystemExit(f"unknown preset: {args.preset}")
+            pol = POLICY_PRESETS[args.preset]
+        workload = json.loads(Path(args.input_file).read_text(encoding="utf-8")) if args.input_file else json.loads(args.input_json)
+        res = evaluate_policy(pol, workload)
+        print(json.dumps(res, indent=2))
+        return 0 if res.get("allowed") else 1
+    raise SystemExit(f"unknown action: {args.action}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -933,6 +952,14 @@ def main(argv: list[str] | None = None) -> int:
     p_sbx.add_argument("--org", default="Aurora MedTech EU")
     p_sbx.add_argument("--region", default="eu-central-1")
     p_sbx.set_defaults(func=cmd_sandbox)
+
+    p_pol = sub.add_parser("policy", help="Deterministic Compliance Policy-as-Code evaluator (CI gate)")
+    p_pol.add_argument("action", choices=["presets", "eval"])
+    p_pol.add_argument("--preset", default="fda-524b-strict")
+    p_pol.add_argument("--policy-file", default="")
+    p_pol.add_argument("--input-file", default="")
+    p_pol.add_argument("--input-json", default="{}")
+    p_pol.set_defaults(func=cmd_policy)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

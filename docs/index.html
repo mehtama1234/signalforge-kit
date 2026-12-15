@@ -26,10 +26,12 @@
     <pre>pip install -e .
 signalforge init my-regulated-app --name "My Regulated SaaS" --template compliance --out ./apps
 signalforge verify ./apps/my-regulated-app/app.py
+signalforge sandbox run --org "Aurora MedTech EU" --region eu-central-1
+signalforge policy eval --preset fda-524b-strict --input-json '{"critical_cves":0,"cisa_kev_hits":0,"approvers_count":2,"audit_chain_valid":true,"readiness_score_100":100}'
 signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
     <div class="grid">
       <div class="card"><h2>5 Vertical Showcases</h2><p>FinAudit Desk (SOX/AML), MedReg Check (FDA/ISO 13485), IoT Telemetry QC, BioTrial Vault (21 CFR Part 11 Pharma), and RoboSafe Gate (ISO 10218 Robotics).</p></div>
-      <div class="card"><h2>14 Enterprise Modules</h2><p>Auth/SSO, KeyRing Rotation, Legal Hold &amp; Retention, WAL Backup/DR, Event Outbox/DLQ, Billing Ledger, Atomic Onboarding, Canary Flags, Incidents/CAPA, Dual-Control Approvals, Agent Guard, Data Residency, and Control Plane Doctor.</p></div>
+      <div class="card"><h2>20 Enterprise Modules</h2><p>Auth/SSO, KeyRing Rotation, Legal Hold &amp; Retention, WAL Backup/DR, Event Outbox/DLQ, Billing Ledger, Atomic Onboarding, Canary Flags, Incidents/CAPA, Dual-Control Approvals, Agent Guard, Data Residency, Artifact Attestation, Autonomous Sentinel, 5-Pack Registry, ROI Proposals, Zero-Trust Federation, 7-Stage Sandbox &amp; Policy-as-Code.</p></div>
       <div class="card"><h2>Auto-MCP &amp; SDKs</h2><p>Every app auto-exposes OpenAPI 3.1, Python &amp; ESM TypeScript SDKs, and policy-governed MCP JSON-RPC 2.0 endpoints.</p></div>
     </div>
   </div>

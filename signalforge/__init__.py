@@ -17,6 +17,7 @@ from signalforge.onboarding import build_onboarding_welcome_zip, provision_enter
 from signalforge.orchestrator import MultiAppMCPOrchestrator
 from signalforge.outbox import EventOutbox
 from signalforge.packs import install_domain_pack, list_domain_packs
+from signalforge.policy_engine import POLICY_PRESETS, evaluate_policy, list_policy_presets
 from signalforge.registry import build_registry_pack_zip, install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
@@ -55,6 +56,9 @@ __all__ = [
     "generate_enterprise_proposal",
     "export_proposal_pdf",
     "run_ephemeral_sandbox_scenario",
+    "POLICY_PRESETS",
+    "evaluate_policy",
+    "list_policy_presets",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",
