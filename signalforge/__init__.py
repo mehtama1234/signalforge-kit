@@ -15,6 +15,7 @@ from signalforge.onboarding import build_onboarding_welcome_zip, provision_enter
 from signalforge.orchestrator import MultiAppMCPOrchestrator
 from signalforge.outbox import EventOutbox
 from signalforge.packs import install_domain_pack, list_domain_packs
+from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
@@ -36,6 +37,7 @@ __all__ = [
     "ApprovalGateStore",
     "AgentPolicyGuard",
     "scrub_pii_value",
+    "DataResidencyRouter",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

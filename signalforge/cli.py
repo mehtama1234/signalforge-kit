@@ -31,6 +31,7 @@ from signalforge.mcp import serve_mcp_stdio
 from signalforge.onboarding import provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
 from signalforge.packs import list_domain_packs
+from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
@@ -580,6 +581,37 @@ def cmd_agent_guard(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_residency(args: argparse.Namespace) -> int:
+    dr = DataResidencyRouter(Path(args.db_path))
+    try:
+        if args.action == "summary":
+            res: Any = dr.summary()
+        elif args.action == "assign":
+            allowed = [x.strip() for x in args.allowed_regions.split(",") if x.strip()] if args.allowed_regions else []
+            res = dr.assign_tenant_region(
+                args.tenant,
+                args.region,
+                allowed_regions=allowed,
+                cross_border_export_allowed=bool(args.allow_cross_border),
+                framework=args.framework,
+                actor=args.actor,
+            )
+        elif args.action == "validate":
+            res = dr.validate_operation(args.tenant, args.region, operation=args.operation, actor=args.actor)
+        elif args.action == "export-pdf":
+            pdf = dr.export_sovereignty_certificate_pdf(args.tenant)
+            out_p = Path(args.out_pdf).resolve()
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pdf)
+            res = {"ok": True, "tenant_id": args.tenant, "pdf_path": str(out_p), "bytes": len(pdf)}
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        dr.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -755,6 +787,19 @@ def main(argv: list[str] | None = None) -> int:
     p_ag.add_argument("--args-json", default="{}")
     p_ag.add_argument("--cost-cents", type=int, default=10)
     p_ag.set_defaults(func=cmd_agent_guard)
+
+    p_res = sub.add_parser("residency", help="Fail-closed multi-region data sovereignty & residency router")
+    p_res.add_argument("action", choices=["summary", "assign", "validate", "export-pdf"])
+    p_res.add_argument("db_path", help="Path to .sqlite3 database")
+    p_res.add_argument("--tenant", default="default_tenant")
+    p_res.add_argument("--region", default="us-east-1")
+    p_res.add_argument("--allowed-regions", default="")
+    p_res.add_argument("--allow-cross-border", action="store_true")
+    p_res.add_argument("--framework", default="HIPAA")
+    p_res.add_argument("--operation", default="write")
+    p_res.add_argument("--actor", default="cli_ciso")
+    p_res.add_argument("--out-pdf", default="./residency_certificate.pdf")
+    p_res.set_defaults(func=cmd_residency)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
