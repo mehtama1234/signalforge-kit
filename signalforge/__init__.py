@@ -22,6 +22,7 @@ from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.runtime import SaaSApp
+from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sdk import SignalForgeClient
 from signalforge.sentinel import run_sentinel_cycle
 from signalforge.sso import issue_sso_assertion, verify_sso_assertion
@@ -53,6 +54,7 @@ __all__ = [
     "FederationLedger",
     "generate_enterprise_proposal",
     "export_proposal_pdf",
+    "run_ephemeral_sandbox_scenario",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

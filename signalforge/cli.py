@@ -38,6 +38,7 @@ from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.runtime import SaaSApp
+from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sdk import SignalForgeClient
 from signalforge.sentinel import run_sentinel_cycle
 
@@ -691,6 +692,12 @@ def cmd_federation(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sandbox(args: argparse.Namespace) -> int:
+    res = run_ephemeral_sandbox_scenario(org_name=args.org, region=args.region)
+    print(json.dumps(res, indent=2))
+    return 0 if res.get("ok") else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -920,6 +927,12 @@ def main(argv: list[str] | None = None) -> int:
     p_fed.add_argument("--artifact-sha256", default="0" * 64)
     p_fed.add_argument("--ttl", type=int, default=3600)
     p_fed.set_defaults(func=cmd_federation)
+
+    p_sbx = sub.add_parser("sandbox", help="Run a 1-command 7-stage ephemeral end-to-end enterprise scenario proof")
+    p_sbx.add_argument("action", choices=["run"])
+    p_sbx.add_argument("--org", default="Aurora MedTech EU")
+    p_sbx.add_argument("--region", default="eu-central-1")
+    p_sbx.set_defaults(func=cmd_sandbox)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
