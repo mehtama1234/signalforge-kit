@@ -1,4 +1,4 @@
-"""MedReg Check — Scaffolded with SignalForge Kit (`compliance` template)."""
+"""MedReg Check (FDA & ISO 13485) — Scaffolded with SignalForge Kit (`compliance` template)."""
 from __future__ import annotations
 
 import os
@@ -11,9 +11,9 @@ APP_DIR = Path(__file__).resolve().parent
 
 app = SaaSApp(
     slug="medreg-check",
-    name="MedReg Check",
+    name="MedReg Check (FDA & ISO 13485)",
     version="1.0.0",
-    charter_note="MedReg Check runs deterministic in-silico compliance verification; formal domain review remains required.",
+    charter_note="MedReg Check (FDA & ISO 13485) runs deterministic in-silico compliance verification; formal domain review remains required.",
     ui_html_path=APP_DIR / "index.html",
 )
 
@@ -46,5 +46,5 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", "8400"))
     srv = app.build_server(host="0.0.0.0", port=p)
-    print(f"MedReg Check live on http://127.0.0.1:{p}/ (Dev Console: /portal, Docs: /docs)")
+    print(f"MedReg Check (FDA & ISO 13485) live on http://127.0.0.1:{p}/ (Dev Console: /portal, Docs: /docs)")
     srv.serve_forever()

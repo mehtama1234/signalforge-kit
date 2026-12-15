@@ -1,4 +1,4 @@
-"""FinAudit Desk — Scaffolded with SignalForge Kit (`finance` template)."""
+"""FinAudit Desk (SOX & AML) — Scaffolded with SignalForge Kit (`finance` template)."""
 from __future__ import annotations
 
 import os
@@ -11,9 +11,9 @@ APP_DIR = Path(__file__).resolve().parent
 
 app = SaaSApp(
     slug="finaudit-desk",
-    name="FinAudit Desk",
+    name="FinAudit Desk (SOX & AML)",
     version="1.0.0",
-    charter_note="FinAudit Desk runs deterministic in-silico finance verification; formal domain review remains required.",
+    charter_note="FinAudit Desk (SOX & AML) runs deterministic in-silico finance verification; formal domain review remains required.",
     ui_html_path=APP_DIR / "index.html",
 )
 
@@ -46,5 +46,5 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", "8400"))
     srv = app.build_server(host="0.0.0.0", port=p)
-    print(f"FinAudit Desk live on http://127.0.0.1:{p}/ (Dev Console: /portal, Docs: /docs)")
+    print(f"FinAudit Desk (SOX & AML) live on http://127.0.0.1:{p}/ (Dev Console: /portal, Docs: /docs)")
     srv.serve_forever()

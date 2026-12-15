@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoboSafe Gate (ISO 10218 Robotics) — Technical White Paper</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap" style="max-width:880px;">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">Technical White Paper &amp; Architecture Specification · robosafe-gate</div>
+      <h1>RoboSafe Gate (ISO 10218 Robotics): Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
+      <p class="sf-lead">Vertical: Telemetry · Target Stakeholders: Enterprise Engineering &amp; QA/RA Teams</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
+        <a class="sf-btn" href="/landing">Landing Page</a>
+        <a class="sf-btn" href="/deck">12-Slide Deck</a>
+        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <div class="sf-card" style="margin-bottom:16px;">
+      <h2>1. Abstract &amp; Industry Problem</h2>
+      <p>Regulated telemetry teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
+      <p>RoboSafe Gate (ISO 10218 Robotics) addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating (85% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
+    </div>
+
+    <div class="sf-card" style="margin-bottom:16px;">
+      <h2>2. Modular System Architecture</h2>
+      <ul>
+        <li><strong>Identity &amp; Access Control:</strong> Salted 120,000-iteration PBKDF2-HMAC-SHA256 user accounts, HS256 JWT sessions, and SHA-256 hashed programmatic API keys (<code>X-API-Key</code>) with instant revocation.</li>
+        <li><strong>Multi-Tenant Persistence:</strong> SQLite WAL for single-node local/edge deployments with idempotent PostgreSQL Row-Level Security (RLS) migration SQL for multi-replica horizontal cloud scale.</li>
+        <li><strong>Fail-Closed Evidence Pipeline:</strong> Real CSV artifact ingestion computes deterministic pass rates against the 85% threshold, seals a canonical SHA-256 receipt in the audit ledger, and renders branded PDF 1.4 reports plus tamper-evident ZIP dossiers (<code>MANIFEST_SHA256.json</code>).</li>
+        <li><strong>AI Agent &amp; Developer Interop:</strong> Native Model Context Protocol (<code>POST /mcp</code> + stdio), OpenAPI 3.1 explorer (<code>/docs</code>), Prometheus telemetry (<code>/metrics</code>), HMAC-SHA256 outbound webhooks, and dual zero-dep Python &amp; ESM JS/TS SDKs.</li>
+      </ul>
+    </div>
+
+    <div class="sf-card" style="margin-bottom:16px;">
+      <h2>3. Verification &amp; Cloud Deployment Readiness</h2>
+      <p>Every release passes 10 automated end-to-end verification gates via <code>signalforge verify</code> and cloud preflight via <code>signalforge deploy --check</code> (non-root UID 10001 Dockerfile, Render blueprint, secret hygiene, and database backend detection).</p>
+    </div>
+
+    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> RoboSafe Gate (ISO 10218 Robotics) runs deterministic in-silico telemetry verification; formal domain review remains required.</div>
+  </div>
+</body>
+</html>

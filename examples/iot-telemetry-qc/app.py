@@ -1,4 +1,4 @@
-"""IoT Telemetry QC — Scaffolded with SignalForge Kit (`telemetry` template)."""
+"""IoT Telemetry QC (Edge Sensors) — Scaffolded with SignalForge Kit (`telemetry` template)."""
 from __future__ import annotations
 
 import os
@@ -11,9 +11,9 @@ APP_DIR = Path(__file__).resolve().parent
 
 app = SaaSApp(
     slug="iot-telemetry-qc",
-    name="IoT Telemetry QC",
+    name="IoT Telemetry QC (Edge Sensors)",
     version="1.0.0",
-    charter_note="IoT Telemetry QC runs deterministic in-silico telemetry verification; formal domain review remains required.",
+    charter_note="IoT Telemetry QC (Edge Sensors) runs deterministic in-silico telemetry verification; formal domain review remains required.",
     ui_html_path=APP_DIR / "index.html",
 )
 
@@ -46,5 +46,5 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", "8400"))
     srv = app.build_server(host="0.0.0.0", port=p)
-    print(f"IoT Telemetry QC live on http://127.0.0.1:{p}/ (Dev Console: /portal, Docs: /docs)")
+    print(f"IoT Telemetry QC (Edge Sensors) live on http://127.0.0.1:{p}/ (Dev Console: /portal, Docs: /docs)")
     srv.serve_forever()

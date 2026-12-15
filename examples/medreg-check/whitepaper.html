@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MedReg Check — Technical White Paper</title>
+  <title>MedReg Check (FDA &amp; ISO 13485) — Technical White Paper</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
 </head>
 <body>
   <div class="sf-wrap" style="max-width:880px;">
     <div class="sf-hero">
       <div class="sf-eyebrow">Technical White Paper &amp; Architecture Specification · medreg-check</div>
-      <h1>MedReg Check: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
+      <h1>MedReg Check (FDA &amp; ISO 13485): Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
       <p class="sf-lead">Vertical: Compliance · Target Stakeholders: Enterprise Engineering &amp; QA/RA Teams</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
@@ -23,7 +23,7 @@
     <div class="sf-card" style="margin-bottom:16px;">
       <h2>1. Abstract &amp; Industry Problem</h2>
       <p>Regulated compliance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
-      <p>MedReg Check addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating (85% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
+      <p>MedReg Check (FDA &amp; ISO 13485) addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating (85% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
     </div>
 
     <div class="sf-card" style="margin-bottom:16px;">
@@ -41,7 +41,7 @@
       <p>Every release passes 10 automated end-to-end verification gates via <code>signalforge verify</code> and cloud preflight via <code>signalforge deploy --check</code> (non-root UID 10001 Dockerfile, Render blueprint, secret hygiene, and database backend detection).</p>
     </div>
 
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> MedReg Check runs deterministic in-silico compliance verification; formal domain review remains required.</div>
+    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> MedReg Check (FDA &amp; ISO 13485) runs deterministic in-silico compliance verification; formal domain review remains required.</div>
   </div>
 </body>
 </html>
