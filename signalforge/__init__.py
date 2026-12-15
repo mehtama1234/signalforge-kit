@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from signalforge.agent_guard import AgentPolicyGuard, scrub_pii_value
 from signalforge.approvals import ApprovalGateStore
+from signalforge.attestation import generate_master_attestation, verify_signed_zip, verify_signed_zip_bytes
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
@@ -38,6 +39,9 @@ __all__ = [
     "AgentPolicyGuard",
     "scrub_pii_value",
     "DataResidencyRouter",
+    "verify_signed_zip",
+    "verify_signed_zip_bytes",
+    "generate_master_attestation",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

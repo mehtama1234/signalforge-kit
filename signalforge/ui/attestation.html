@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Universal Cryptographic Artifact Verifier</title>
+  <style>
+    :root {
+      --bg: #f3ede2;
+      --paper: #fbf7f0;
+      --ink: #2b2622;
+      --muted: #6b5f54;
+      --accent: #9a4a22;
+      --accent-soft: #efe3d2;
+      --line: #d9cebe;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; }
+    .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 6px 0 8px; font-weight: 600; }
+    .lead { color: var(--muted); max-width: 780px; margin: 0 0 20px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--accent-soft); }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { font-family: var(--serif); font-size: 19px; margin: 0 0 10px; }
+    input[type="file"] { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf9; }
+    pre { background: #f2eadc; border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; max-height: 320px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · Independent Cryptographic Verification</div>
+        <h1>Universal Dossier &amp; Backup Attestation Verifier</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/control-plane">Control Plane</a>
+        <a class="btn" href="/trust">Trust Center</a>
+        <a class="btn" href="/compliance">Compliance</a>
+        <a class="btn" href="/">Fleet Hub</a>
+      </div>
+    </div>
+
+    <p class="lead">Independently verify any SignalForge signed ZIP dossier, compliance pack, enterprise welcome kit, SQLite DR backup, or retention cold archive — failing closed on a single tampered byte.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Verify Signed ZIP Archive</h2>
+        <input id="zipFile" type="file" accept=".zip" />
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="verifyZip()">Verify SHA-256 Integrity</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Master Platform Attestation</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Fetch the live SHA-256 signed master attestation combining all 8 control-plane pillars and active signing keys.</p>
+        <button class="btn btn-primary" onclick="loadMaster()">Generate Master Attestation</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cryptographic Verification Result</h2>
+      <pre id="out">Loading master attestation...</pre>
+    </div>
+  </div>
+
+  <script>
+    async function loadMaster() {
+      const r = await fetch('/api/attestation/master.json');
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function verifyZip() {
+      const f = document.getElementById('zipFile').files[0];
+      if (!f) { alert('Select a .zip archive first.'); return; }
+      const buf = await f.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const b64 = btoa(bin);
+      const r = await fetch('/api/attestation/verify-zip', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({zip_base64: b64})
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    loadMaster();
+  </script>
+</body>
+</html>

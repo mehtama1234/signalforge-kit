@@ -18,6 +18,7 @@ from typing import Any, Dict
 from signalforge.adapters import run_deploy_preflight
 from signalforge.agent_guard import AgentPolicyGuard
 from signalforge.approvals import ApprovalGateStore
+from signalforge.attestation import generate_master_attestation, verify_signed_zip
 from signalforge.backup import create_verified_backup, restore_verified_backup
 from signalforge.billing_ledger import generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
@@ -612,6 +613,18 @@ def cmd_residency(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_attest(args: argparse.Namespace) -> int:
+    if args.action == "verify-zip":
+        res = verify_signed_zip(Path(args.target))
+        print(json.dumps(res, indent=2))
+        return 0 if res.get("verified") else 1
+    if args.action == "snapshot":
+        res = generate_master_attestation(Path(args.target), audit_tenant=args.tenant)
+        print(json.dumps(res, indent=2))
+        return 0
+    raise SystemExit(f"unknown action: {args.action}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -800,6 +813,12 @@ def main(argv: list[str] | None = None) -> int:
     p_res.add_argument("--actor", default="cli_ciso")
     p_res.add_argument("--out-pdf", default="./residency_certificate.pdf")
     p_res.set_defaults(func=cmd_residency)
+
+    p_att = sub.add_parser("attest", help="Universal cryptographic ZIP/manifest verifier & master platform attestation")
+    p_att.add_argument("action", choices=["verify-zip", "snapshot"])
+    p_att.add_argument("target", help="Path to .zip archive (verify-zip) or .data directory (snapshot)")
+    p_att.add_argument("--tenant", default="default_tenant")
+    p_att.set_defaults(func=cmd_attest)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
