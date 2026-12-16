@@ -37,6 +37,7 @@ from signalforge.policy_engine import POLICY_PRESETS, evaluate_policy, list_poli
 from signalforge.registry import install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
+from signalforge.rfp_responder import STANDARD_QUESTION_BANK, answer_security_questionnaire, build_rfp_binder_zip
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.runtime import SaaSApp
 from signalforge.sandbox import run_ephemeral_sandbox_scenario
@@ -754,6 +755,23 @@ def cmd_tprm(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_rfp(args: argparse.Namespace) -> int:
+    if args.action == "bank":
+        print(json.dumps({"ok": True, "questions": STANDARD_QUESTION_BANK}, indent=2))
+        return 0
+    if args.action == "answer":
+        qs = json.loads(args.questions_json) if args.questions_json else list(STANDARD_QUESTION_BANK)
+        res = answer_security_questionnaire(qs, prospect_org=args.org)
+        if args.out_zip:
+            zp = Path(args.out_zip).resolve()
+            zp.parent.mkdir(parents=True, exist_ok=True)
+            zp.write_bytes(build_rfp_binder_zip(res))
+            res["binder_zip"] = str(zp)
+        print(json.dumps(res, indent=2))
+        return 0
+    raise SystemExit(f"unknown action: {args.action}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1013,6 +1031,13 @@ def main(argv: list[str] | None = None) -> int:
     p_tp.add_argument("--reason", default="Risk policy violation")
     p_tp.add_argument("--out-pdf", default="./subprocessor_schedule.pdf")
     p_tp.set_defaults(func=cmd_tprm)
+
+    p_rfp = sub.add_parser("rfp", help="Enterprise Security Questionnaire (SIG/CAIQ) Auto-Responder & Signed Evidence Binder")
+    p_rfp.add_argument("action", choices=["bank", "answer"])
+    p_rfp.add_argument("--org", default="Enterprise Security Review")
+    p_rfp.add_argument("--questions-json", default="")
+    p_rfp.add_argument("--out-zip", default="")
+    p_rfp.set_defaults(func=cmd_rfp)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

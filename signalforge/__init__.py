@@ -21,6 +21,7 @@ from signalforge.policy_engine import POLICY_PRESETS, evaluate_policy, list_poli
 from signalforge.registry import build_registry_pack_zip, install_registry_pack, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold, run_retention_sweep, set_legal_hold
+from signalforge.rfp_responder import STANDARD_QUESTION_BANK, answer_security_questionnaire, build_rfp_binder_zip
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.runtime import SaaSApp
 from signalforge.sandbox import run_ephemeral_sandbox_scenario
@@ -61,6 +62,9 @@ __all__ = [
     "evaluate_policy",
     "list_policy_presets",
     "SubprocessorRegistry",
+    "STANDARD_QUESTION_BANK",
+    "answer_security_questionnaire",
+    "build_rfp_binder_zip",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

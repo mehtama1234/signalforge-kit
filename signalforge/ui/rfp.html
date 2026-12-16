@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · Enterprise Security RFP Auto-Responder</title>
+  <style>
+    :root { --bg:#f3ede2; --paper:#fbf7f0; --ink:#2b2622; --muted:#6b5f54; --accent:#9a4a22; --accent-soft:#efe3d2; --line:#d9cebe; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.5; }
+    .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 64px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
+    .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    h1 { font-family:Georgia,serif; font-size:32px; margin:6px 0 8px; }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; font-weight:600; }
+    input, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fffdf9; color:var(--ink); font-size:13px; }
+    pre { background:#f2eadc; border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:12px; max-height:320px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Signal Desk · SIG Lite / CAIQ Security Questionnaire Engine</div>
+        <h1>Enterprise RFP Auto-Responder &amp; Binder</h1>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/control-plane">Control Plane</a>
+        <a class="btn" href="/proposal">ROI Proposal</a>
+        <a class="btn" href="/tprm">TPRM</a>
+        <a class="btn" href="/">Fleet Hub</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Prospect Organization</label>
+      <input id="orgName" value="Mayo Clinic Digital Security Review" />
+      <label>Security Questions (one per line)</label>
+      <textarea id="questions" rows="6">How does your platform handle authentication, SSO, and RBAC?
+Do you maintain a tamper-evident 21 CFR Part 11 audit trail?
+Can you enforce EU GDPR data residency and block cross-border exports?
+How do you scrub PII/PHI and govern AI agents calling MCP tools?
+Do you carry $50M maritime shipping insurance?</textarea>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="runAnswer()">Generate Grounded Answers</button>
+        <button class="btn" onclick="downloadBinder()">Download Signed RFP Binder (.zip)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Truth-in-Evidence RFP Response</div>
+      <pre id="out">Click Generate Grounded Answers to map buyer questions to verified controls (unmapped items route to MANUAL_REVIEW_REQUIRED).</pre>
+    </div>
+  </div>
+  <script>
+    function payload() {
+      const qs = document.getElementById('questions').value.split('\n').map(s => s.trim()).filter(Boolean);
+      return {prospect_org: document.getElementById('orgName').value, questions: qs};
+    }
+    async function runAnswer() {
+      const r = await fetch('/api/rfp/answer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload())});
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function downloadBinder() {
+      const r = await fetch('/api/rfp/binder.zip', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload())});
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'enterprise_rfp_evidence_binder.zip'; a.click(); URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
