@@ -322,12 +322,15 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
 .sf-modal h3 { font-family: var(--sf-serif); margin: 0 0 12px; font-size: 20px; }
 .sf-kbd { display: inline-block; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--sf-border); background: var(--sf-surface-2); font-family: var(--sf-mono); font-size: 12px; font-weight: 600; color: var(--sf-ink); }
 
+.sf-appbar::-webkit-scrollbar { display: none; }
 @media (max-width: 860px) {
   .sf-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
+  body { overflow-x: hidden; }
   .sf-wrap { padding: 18px 14px 72px; }
-  .sf-appbar { padding: 0 12px; gap: 8px; }
+  .sf-appbar { padding: 0 12px; gap: 8px; scrollbar-width: none; }
+  .sf-grid { grid-template-columns: 1fr; }
   .sf-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sf-node-grid { grid-template-columns: 1fr; }
   .sf-stepstrip { font-size: 11.5px; padding: 8px 12px; }

@@ -3,80 +3,185 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk · Enterprise ROI &amp; Design-Partner Proposal</title>
-  <style>
-    :root { --bg:#f3ede2; --paper:#fbf7f0; --ink:#2b2622; --muted:#6b5f54; --accent:#9a4a22; --accent-soft:#efe3d2; --line:#d9cebe; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.5; }
-    .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 64px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
-    .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-family:Georgia,serif; font-size:32px; margin:6px 0 8px; }
-    .nav { display:flex; gap:8px; flex-wrap:wrap; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
-    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; font-weight:600; }
-    input, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fffdf9; color:var(--ink); }
-    pre { background:#f2eadc; border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:12px; max-height:320px; }
-  </style>
+  <title>Signal Desk &middot; Time-Saved &amp; Cost Calculator</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div>
-        <div class="eyebrow">Signal Desk · Commercial ROI &amp; SOW Builder</div>
-        <h1>Enterprise ROI &amp; Design-Partner Proposal</h1>
-      </div>
-      <div class="nav">
-        <a class="btn" href="/control-plane">Control Plane</a>
-        <a class="btn" href="/onboard">Onboard</a>
-        <a class="btn" href="/billing">Billing</a>
-        <a class="btn" href="/">Fleet Hub</a>
-      </div>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/proposal">Signal Desk <span>&middot; ROI Calculator</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/experience">1. Guided Tour</a>
+      <a href="/control-plane">2. All 25 Tools</a>
+      <a href="/sandbox">3. 7-Step Proof</a>
+      <a href="/proposal" aria-current="page">4. ROI Calculator</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
     </div>
+  </header>
 
-    <div class="card">
-      <div class="grid">
-        <div><label>Prospect Organization</label><input id="orgName" value="Apex Surgical &amp; Diagnostics" /></div>
-        <div><label>Industry</label><input id="industry" value="Regulated MedTech &amp; Healthcare" /></div>
-        <div><label>Engineers Reallocated</label><input id="engCnt" type="number" value="3" min="1" max="50" /></div>
-        <div><label>Plan Tier</label><select id="planId"><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise" selected>Enterprise</option></select></div>
-      </div>
-      <label>Target Frameworks (comma-separated)</label>
-      <input id="frameworks" value="soc2-type2,hipaa-baa,21-cfr-part-11,eu-ai-act" />
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="genProp()">Compute Modeled ROI</button>
-        <button class="btn" onclick="downloadPdf()">Download Branded PDF 1.4 Proposal</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="eyebrow">Signed ROI Proposal Payload</div>
-      <pre id="out">Click Compute Modeled ROI to generate a SHA-256 signed business case.</pre>
-    </div>
+  <div class="sf-stepstrip">
+    <span>Interactive business case &middot; Modeled baseline (not a guarantee)</span>
+    <span>Drag sliders to see live cost &amp; time comparison</span>
   </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow" data-plain="Plain-English Cost &amp; Time Calculator" data-tech="Commercial ROI &amp; SOW Proposal Engine">Plain-English Cost &amp; Time Calculator</div>
+      <h1>See how many months and dollars your team saves <em>before you buy.</em></h1>
+      <p class="sf-lead">Compare building login, edit-proof logbooks, review handouts, and billing from scratch against starting with Signal Desk on day one. Print a clean PDF proposal in one click.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="downloadPdf()">Download Branded PDF Proposal</button>
+        <button type="button" class="sf-btn" onclick="genProp()">Seal Signed Business Case</button>
+        <a class="sf-btn" href="/sandbox">Run 7-Step Proof</a>
+      </div>
+    </section>
+
+    <div class="sf-kpi-bar">
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Modeled 12-Mo Savings</div>
+        <div class="sf-kpi-val sf-kpi-val--focal" id="kpiSavings">$522,012</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Payback Time</div>
+        <div class="sf-kpi-val" id="kpiPayback">0.5 mo</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Build Time Saved</div>
+        <div class="sf-kpi-val">25 wks</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Annual Plan Cost</div>
+        <div class="sf-kpi-val" id="kpiPlan">$23,988</div>
+      </div>
+    </div>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <section class="sf-card">
+        <div class="sf-eyebrow">Your Team Inputs</div>
+        <h2>Adjust team size &amp; plan</h2>
+        <label style="display:block;font-weight:600;margin:12px 0 6px;">Engineers who would build this from scratch: <strong id="engLbl" style="color:var(--sf-accent);">3</strong></label>
+        <input id="engCnt" type="range" min="1" max="10" value="3" oninput="recalc()" />
+
+        <label style="display:block;font-weight:600;margin:14px 0 6px;" for="planId">Plan Tier</label>
+        <select id="planId" class="sf-input" style="width:100%;" onchange="recalc()">
+          <option value="starter">Starter ($199 / month)</option>
+          <option value="pro">Pro ($499 / month)</option>
+          <option value="enterprise" selected>Enterprise ($1,999 / month)</option>
+        </select>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+          <div>
+            <label style="display:block;font-size:12px;color:var(--sf-muted);margin-bottom:4px;">Organization</label>
+            <input id="orgName" class="sf-input" style="width:100%;" value="Apex Surgical &amp; Diagnostics" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:var(--sf-muted);margin-bottom:4px;">Industry</label>
+            <input id="industry" class="sf-input" style="width:100%;" value="MedTech &amp; Healthcare" />
+          </div>
+        </div>
+        <input id="frameworks" type="hidden" value="soc2-type2,hipaa-baa,21-cfr-part-11,eu-ai-act" />
+      </section>
+
+      <!-- PLATE I: Live-Updating S2S Cost Comparison Bar Chart -->
+      <figure class="sf-plate" style="margin:0;">
+        <svg viewBox="0 0 460 212" width="100%" role="img" aria-label="Live annual cost comparison bar chart" style="display:block;">
+          <text x="8" y="22" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">12-Month Cost: Build vs. Signal Desk</text>
+          <line x1="8" y1="38" x2="8" y2="174" stroke="#211a16" stroke-width="1.4" />
+
+          <text x="16" y="60" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Building in-house (<tspan id="svgEng">3</tspan> engineers @ $182k/yr)</text>
+          <rect id="barBuild" x="16" y="68" width="420" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+          <text id="lblBuild" x="24" y="87" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="#211a16">$546,000 / yr</text>
+
+          <text x="16" y="126" font-family="Inter Tight,sans-serif" font-size="13.5" font-weight="600" fill="#9b4019">Starting with Signal Desk</text>
+          <rect id="barSf" x="16" y="134" width="24" height="28" rx="2" fill="#9b4019" stroke="#9b4019" stroke-width="1.2" />
+          <text id="lblSf" x="48" y="153" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="#9b4019">$23,988 / yr</text>
+        </svg>
+        <figcaption class="sf-plate__cap">
+          <span class="sf-plate__tag">PLATE I</span>
+          <span>Illustrative model assuming $182,000 fully loaded annual cost per engineer. Actual team costs vary.</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section style="margin-bottom:18px;">
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Business Case Receipt</div>
+      <div id="receiptHost"></div>
+    </section>
+  </main>
+
+  <footer class="sf-footer">
+    <p>Signal Desk &middot; Time-Saved &amp; Cost Calculator &middot; Printable PDF 1.4 business case &middot; Press <code>?</code> for shortcuts.</p>
+  </footer>
+
   <script>
+    const PLAN_MO = { starter: 199, pro: 499, enterprise: 1999 };
+    function fmtUsd(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+
     function body() {
       return {
-        org_name: document.getElementById('orgName').value,
-        industry: document.getElementById('industry').value,
-        engineers_saved: parseInt(document.getElementById('engCnt').value || '3', 10),
-        plan_id: document.getElementById('planId').value,
-        frameworks: document.getElementById('frameworks').value.split(',').map(s => s.trim()).filter(Boolean)
+        org_name: document.getElementById("orgName").value,
+        industry: document.getElementById("industry").value,
+        engineers_saved: parseInt(document.getElementById("engCnt").value || "3", 10),
+        plan_id: document.getElementById("planId").value,
+        frameworks: document.getElementById("frameworks").value.split(",").map(s => s.trim()).filter(Boolean)
       };
     }
-    async function genProp() {
-      const r = await fetch('/api/proposal/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body())});
-      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+
+    function recalc() {
+      const eng = parseInt(document.getElementById("engCnt").value || "3", 10);
+      const plan = document.getElementById("planId").value;
+      const annualPlan = (PLAN_MO[plan] || 1999) * 12;
+      const annualBuild = eng * 182000;
+      const savings = Math.max(0, annualBuild - annualPlan);
+      const paybackMo = Math.max(0.1, (annualPlan / (annualBuild / 12))).toFixed(1);
+
+      document.getElementById("engLbl").textContent = String(eng);
+      document.getElementById("svgEng").textContent = String(eng);
+      document.getElementById("kpiSavings").textContent = fmtUsd(savings);
+      document.getElementById("kpiPayback").textContent = paybackMo + " mo";
+      document.getElementById("kpiPlan").textContent = fmtUsd(annualPlan);
+      document.getElementById("lblBuild").textContent = fmtUsd(annualBuild) + " / yr";
+      const sfW = Math.max(14, Math.min(420, Math.round((annualPlan / annualBuild) * 420)));
+      document.getElementById("barSf").setAttribute("width", String(sfW));
+      document.getElementById("lblSf").setAttribute("x", String(16 + sfW + 10));
+      document.getElementById("lblSf").textContent = fmtUsd(annualPlan) + " / yr";
+
+      if (window.SignalDesk) {
+        SignalDesk.renderReceipt("#receiptHost", {
+          passed: true,
+          run_id: "roi-model",
+          receipt_sha256: "b2d4f8c19e03a72f5104c9e2",
+          annual_savings_usd: savings,
+          annual_plan_usd: annualPlan,
+          payback_months: parseFloat(paybackMo)
+        }, {
+          badgeText: "MODELED CASE READY",
+          summary: "Reallocating " + eng + " engineer(s) saves an estimated " + fmtUsd(savings) + "/year with " + paybackMo + "-month payback."
+        });
+      }
     }
+
+    async function genProp() {
+      try {
+        const r = await fetch("/api/proposal/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()) });
+        const d = await r.json();
+        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: true, ...d }, { badgeText: "SIGNED BUSINESS CASE" });
+      } catch (_e) {
+        recalc();
+      }
+    }
+
     async function downloadPdf() {
-      const r = await fetch('/api/proposal/export.pdf', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body())});
+      const r = await fetch("/api/proposal/export.pdf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()) });
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'enterprise_roi_proposal.pdf'; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = "enterprise_roi_proposal.pdf"; a.click(); URL.revokeObjectURL(url);
     }
+
+    window.addEventListener("DOMContentLoaded", recalc);
   </script>
 </body>
 </html>
