@@ -1,0 +1,30 @@
+name: SignalForge Kit Release & SBOM
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PEP-517 build tool
+        run: pip install build
+      - name: Build Wheel & Sdist
+        run: python -m build
+      - name: Generate CycloneDX 1.5 SBOM
+        run: python -c "import json; from pathlib import Path; from signalforge.sbom import generate_cyclonedx_sbom; Path('dist/SBOM_CYCLONEDX_1_5.json').write_text(json.dumps(generate_cyclonedx_sbom(Path('signalforge')), indent=2), encoding='utf-8')"
+      - name: Publish GitHub Release with Wheel, Sdist & SBOM
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SBOM_CYCLONEDX_1_5.json
+          generate_release_notes: true

@@ -26,6 +26,8 @@ jobs:
         run: python tests/test_property_fuzz_perf_sla_and_openapi_contract.py
       - name: Production WSGI (413 DoS Cap + Prometheus Histograms), KMS Envelope Encryption & CycloneDX 1.5 SBOM
         run: python tests/test_production_wsgi_kms_sbom_observability.py
+      - name: Pure-Python OIDC RS256 JWKS & Stripe Strict Webhook Reconciliation
+        run: python tests/test_oidc_rs256_stripe_and_release_sbom.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:
