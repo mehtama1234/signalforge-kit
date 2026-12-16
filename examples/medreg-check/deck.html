@@ -3,98 +3,144 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MedReg Check (FDA &amp; ISO 13485) — 12-Slide Investor Pitch Deck</title>
+  <title>MedReg Check (FDA &amp; ISO 13485) — 12-Slide Editorial Deck</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <style>
-    .slide { min-height: 300px; display: none; padding: 34px; margin-bottom: 18px; }
-    .slide.active { display: block; }
-    @media print { .slide { display: block !important; page-break-after: always; } .deck-nav { display: none; } }
-  </style>
+  <script defer src="/ui/signal-desk.js"></script>
+  <style>@media print { .sf-slide { display:block !important; page-break-after:always; margin-bottom:24px; } }</style>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero deck-nav" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <div>
-        <div class="sf-eyebrow">12-Slide Investor Pitch Deck · medreg-check</div>
-        <h1 style="font-size:26px;">MedReg Check (FDA &amp; ISO 13485)</h1>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="sf-btn" onclick="step(-1)">&larr; Prev</button>
-        <span class="sf-pill sf-pill-accent" id="counter">1 / 12</span>
-        <button class="sf-btn sf-btn-primary" onclick="step(1)">Next &rarr;</button>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-        <a class="sf-btn" href="/landing">Landing</a>
-        <a class="sf-btn" href="/">Live App</a>
-      </div>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">MedReg Check (FDA &amp; ISO 13485) <span>· Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing">1. Overview</a>
+      <a href="/">2. Live App</a>
+      <a href="/whitepaper">3. White Paper</a>
+      <a href="/deck" aria-current="page">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
     </div>
-    <section class="sf-card slide" data-slide="1">
-          <div class="sf-eyebrow">Slide 1 of 12 · 01 / Cover</div>
-          <h2 style="font-size:28px;margin-top:8px;">MedReg Check (FDA &amp; ISO 13485)</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Production-Ready Modular Compliance SaaS built on SignalForge Kit (`medreg-check`).</p>
-        </section>
-<section class="sf-card slide" data-slide="2">
-          <div class="sf-eyebrow">Slide 2 of 12 · 02 / The Pain Point</div>
-          <h2 style="font-size:28px;margin-top:8px;">An Unsolved Operational Bottleneck</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Regulated compliance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
-        </section>
-<section class="sf-card slide" data-slide="3">
-          <div class="sf-eyebrow">Slide 3 of 12 · 03 / Why Now</div>
-          <h2 style="font-size:28px;margin-top:8px;">2026 Regulatory & Market Inflection</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Regulated teams face stricter audit trails (21 CFR Part 11, ISO 13485, FDA MDR, payer VBCs) while still relying on error-prone spreadsheets.</p>
-        </section>
-<section class="sf-card slide" data-slide="4">
-          <div class="sf-eyebrow">Slide 4 of 12 · 04 / Product Solution</div>
-          <h2 style="font-size:28px;margin-top:8px;">Signal Desk Verification Workbench</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Upload real domain CSV artifacts, enforce a deterministic 85% fail-closed gate, and export branded PDF 1.4 + SHA-256 signed ZIP dossiers in one click.</p>
-        </section>
-<section class="sf-card slide" data-slide="5">
-          <div class="sf-eyebrow">Slide 5 of 12 · 05 / Cryptographic Trust</div>
-          <h2 style="font-size:28px;margin-top:8px;">21 CFR Part 11 Audit Ledger</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Every run computes a canonical SHA-256 receipt stored in tenant-isolated SQLite WAL / PostgreSQL RLS and verifiable on demand via GET /api/runs/{id}/verify.</p>
-        </section>
-<section class="sf-card slide" data-slide="6">
-          <div class="sf-eyebrow">Slide 6 of 12 · 06 / Security & Multi-Tenancy</div>
-          <h2 style="font-size:28px;margin-top:8px;">Zero-Dependency Enterprise Core</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Salted 120k-iter PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 X-API-Key authentication with instant revocation, and HMAC-SHA256 signed webhooks.</p>
-        </section>
-<section class="sf-card slide" data-slide="7">
-          <div class="sf-eyebrow">Slide 7 of 12 · 07 / Developer & AI Agent Stack</div>
-          <h2 style="font-size:28px;margin-top:8px;">Auto-MCP + Dual Python & TS SDKs</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Every endpoint auto-publishes to OpenAPI 3.1 (/docs), Model Context Protocol (POST /mcp + stdio), and zero-dep Python & ESM JS/TS client SDKs.</p>
-        </section>
-<section class="sf-card slide" data-slide="8">
-          <div class="sf-eyebrow">Slide 8 of 12 · 08 / Target Buyer & GTM</div>
-          <h2 style="font-size:28px;margin-top:8px;">Built for Enterprise Engineering &amp; QA/RA Teams</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Land with self-serve Pro workspaces ($499/mo) and expand to multi-site Enterprise deployments ($1,999/mo) via signed compliance dossiers.</p>
-        </section>
-<section class="sf-card slide" data-slide="9">
-          <div class="sf-eyebrow">Slide 9 of 12 · 09 / Unit Economics</div>
-          <h2 style="font-size:28px;margin-top:8px;">Illustrative ARR Path: $131,844/yr (13 Accounts)</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">10 Pro accounts ($499/mo) + 3 Enterprise accounts ($1,999/mo) = $131,844/yr simulated ARR with >84% SaaS gross margin.</p>
-        </section>
-<section class="sf-card slide" data-slide="10">
-          <div class="sf-eyebrow">Slide 10 of 12 · 10 / Modular Scalability</div>
-          <h2 style="font-size:28px;margin-top:8px;">Cloud-Native Single Container to K8s</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Non-root Docker (UID 10001), 1-click Render/Fly blueprints, Prometheus /metrics, and PostgreSQL RLS migration SQL included out-of-the-box.</p>
-        </section>
-<section class="sf-card slide" data-slide="11">
-          <div class="sf-eyebrow">Slide 11 of 12 · 11 / Verification Proof</div>
-          <h2 style="font-size:28px;margin-top:8px;">Automated 10/10 Gate Certification</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Verified via `signalforge verify`: auth, API key lifecycle, pass & fail-closed CSV gates, receipt integrity, PDF 1.4, ZIP SHA-256 manifest, MCP, webhooks & deploy preflight.</p>
-        </section>
-<section class="sf-card slide" data-slide="12">
-          <div class="sf-eyebrow">Slide 12 of 12 · 12 / Charter & Next Steps</div>
-          <h2 style="font-size:28px;margin-top:8px;">Truth-in-Evidence & Deployment</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">MedReg Check (FDA &amp; ISO 13485) runs deterministic in-silico compliance verification; formal domain review remains required.</p>
-        </section>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 4 of 4 · 12-Slide Executive Deck (Use &larr; / &rarr; arrow keys)</span>
+    <span id="slidePos">Slide 1 of 12</span>
   </div>
+  <main class="sf-wrap sf-wrap--narrow">
+          <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 01 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">01</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">MedReg Check (FDA &amp; ISO 13485)</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Fail-closed Compliance verification built for Enterprise Engineering &amp; QA/RA Teams.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Slug: medreg-check · Powered by SignalForge Kit</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 02 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">02</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">The Everyday Problem</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Regulated compliance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Manual spreadsheets leave zero tamper-evident history and stall audits.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 03 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">03</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">The 2-Second Solution</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Upload domain data, check every row against the 85% floor, and seal a SHA-256 dossier.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Zero green hype — solid ink for verified math, hatched dashed boxes for pending humans.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 04 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">04</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Target Buyers</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Primary buyer: Enterprise Engineering &amp; QA/RA Teams.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Budget already exists in QA, Security, and Regulatory Operations.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 05 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">05</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">How It Works (4 Stages)</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">1. Browser Zero-PHI Scrub -> 2. Fail-Closed Rule Gate -> 3. Hash-Chained Ledger -> 4. Human Four-Eyes Stamp.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Every stage produces an independently verifiable receipt.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 06 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">06</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Security & Isolation</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Salted PBKDF2 auth, HS256 JWT with zero-downtime key rotation, revocable X-API-Key, and PostgreSQL RLS.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Tenant-isolated by default from day one.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 07 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">07</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Cryptographic Evidence</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">One-click branded PDF 1.4 reports and SHA-256 signed ZIP bundles (MANIFEST_SHA256.json).</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">A single modified byte fails closed during independent verification.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 08 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">08</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">AI Agent & Developer Native</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">OpenAPI 3.1 explorer, zero-dep Python & TypeScript SDKs, and governed JSON-RPC 2.0 POST /mcp.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Agents are budget-capped, tool-allowlisted, and PII-scrubbed.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 09 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">09</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Pricing & Economics</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Pro: $499/mo (10 seats) · Enterprise: $1,999/mo (50 seats).</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Integer-cent metered billing with automated PDF 1.4 overage statements.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 10 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">10</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Automated Verification</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Verified end-to-end by signalforge verify and cloud deploy preflight.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Non-root container deploy ready for Render, Fly.io, or customer VPC.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 11 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">11</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Honest Boundaries</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">MedReg Check (FDA &amp; ISO 13485) runs deterministic in-silico compliance verification; formal domain review remains required.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Automated checks support — never replace — licensed human specialists.</p>
+      </article>      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 12 / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">12</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">Start a 3-Week Pilot</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Week 1: Atomic onboarding · Week 2: Live workload proof · Week 3: Four-eyes sign-off.</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">Open the live workbench or download the signed compliance pack today.</p>
+      </article>
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="sf-btn" onclick="step(-1)">&larr; Previous</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="sf-btn" onclick="window.print()">Print All 12 Slides</button>
+        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
+      </div>
+      <button type="button" class="sf-btn" onclick="step(1)">Next &rarr;</button>
+    </div>
+  </main>
   <script>
-    const slides = Array.from(document.querySelectorAll(".slide"));
+    const slides = Array.from(document.querySelectorAll("[data-slide]"));
     let idx = 0;
     function show(n) {
       idx = (n + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
-      document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length;
+      slides.forEach((el, i) => { el.style.display = i === idx ? "block" : "none"; });
+      document.getElementById("slidePos").textContent = "Slide " + (idx + 1) + " of " + slides.length;
     }
     function step(d) { show(idx + d); }
     document.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });

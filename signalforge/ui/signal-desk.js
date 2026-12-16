@@ -1,4 +1,4 @@
-/* SignalForge Kit — Zero-Build Signal Desk UI Component Library */
+/* SignalForge Kit — Zero-Build Sense-to-Silicon × Signal Desk UI Component Library */
 (function (global) {
   function resolveBase(explicitBase) {
     if (explicitBase !== undefined && explicitBase !== null) return String(explicitBase).replace(/\/$/, "");
@@ -91,5 +91,54 @@
     }).join("\n");
   }
 
-  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, scrubEdfHeader, scrubCsvPhi };
+  function initEditorialChrome() {
+    /* Law 1: Live Plain Words <-> Technical Codes toggle + Law 6: Warm Dark Mode toggle */
+    let techMode = false;
+    const savedTheme = (() => { try { return localStorage.getItem("sf_theme") || "light"; } catch (_) { return "light"; } })();
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+    document.querySelectorAll("[data-sf-toggle-jargon]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        techMode = !techMode;
+        btn.textContent = techMode ? "Technical codes" : "Plain words";
+        document.querySelectorAll("[data-plain][data-tech]").forEach(node => {
+          node.textContent = techMode ? node.getAttribute("data-tech") : node.getAttribute("data-plain");
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-sf-toggle-theme]").forEach(btn => {
+      btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Paper light" : "Warm dark";
+      btn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          btn.textContent = "Warm dark";
+          try { localStorage.setItem("sf_theme", "light"); } catch (_) {}
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          btn.textContent = "Paper light";
+          try { localStorage.setItem("sf_theme", "dark"); } catch (_) {}
+        }
+      });
+    });
+
+    /* Law 5: Circular Stamp Seals */
+    document.querySelectorAll(".sf-stamp").forEach(stamp => {
+      stamp.addEventListener("click", () => {
+        const stamped = stamp.getAttribute("data-stamped") === "true";
+        stamp.setAttribute("data-stamped", stamped ? "false" : "true");
+        const stateEl = stamp.querySelector("[data-stamp-state]");
+        if (stateEl) stateEl.textContent = stamped ? "NOT YET STAMPED" : "STAMPED · SIGNED";
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initEditorialChrome);
+  } else {
+    initEditorialChrome();
+  }
+
+  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
 })(window);

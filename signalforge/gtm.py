@@ -1,6 +1,7 @@
-"""signalforge.gtm — Repeatable Signal Desk Landing Page, 12-Slide Investor Pitch Deck & Technical White Paper Generator.
+"""signalforge.gtm — Sense-to-Silicon × Signal Desk Editorial Landing Page, 12-Slide Deck & Technical White Paper Generator.
 
-Zero third-party dependencies. Generates publication-grade Signal Desk HTML assets for any SignalForge SaaS startup.
+Zero third-party dependencies. Generates archival ink-and-paper HTML assets with Plain-Words <-> Technical-Codes toggle,
+Warm Dark Mode, SVG architectural cutaway plates, honest Multi-SME accountability states, and clean @media print parity.
 """
 from __future__ import annotations
 
@@ -10,6 +11,97 @@ from typing import Dict
 
 def _esc(val: str) -> str:
     return html.escape(str(val or ""), quote=True)
+
+
+def _editorial_appbar(name: str, active: str) -> str:
+    def _link(href: str, label: str, key: str) -> str:
+        cur = ' aria-current="page"' if active == key else ""
+        return f'<a href="{href}"{cur}>{label}</a>'
+
+    return f"""  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">{name} <span>· Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      {_link("/landing", "1. Overview", "landing")}
+      {_link("/", "2. Live App", "app")}
+      {_link("/whitepaper", "3. White Paper", "whitepaper")}
+      {_link("/deck", "4. 12-Slide Deck", "deck")}
+      {_link("/portal", "Dev Console", "portal")}
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>"""
+
+
+def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
+    """Scaled architectural cutaway SVG plate (ink, sand, single rust focal path, hatched human-review zone, >= 14px type)."""
+    return f"""    <figure class="sf-plate">
+      <svg viewBox="0 0 920 260" width="100%" role="img" aria-label="Four-stage verification cutaway diagram" style="display:block;max-width:920px;margin:0 auto;">
+        <defs>
+          <pattern id="sfHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
+          </pattern>
+        </defs>
+        <!-- Stage 1 -->
+        <rect x="16" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="30" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">01 · INGEST</text>
+        <text x="30" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Browser Scrub</text>
+        <text x="30" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Removes private IDs</text>
+        <text x="30" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">before upload starts.</text>
+        <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="30" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Zero-PHI Local</text>
+
+        <!-- Arrow 1 -> 2 (Single Rust Focal Path) -->
+        <line x1="204" y1="112" x2="246" y2="112" stroke="#9b4019" stroke-width="2.5" />
+        <polygon points="246,106 258,112 246,118" fill="#9b4019" />
+
+        <!-- Stage 2 (Focal Rust Accent Box) -->
+        <rect x="258" y="34" width="194" height="156" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+        <text x="272" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">02 · FAIL-CLOSED GATE</text>
+        <text x="272" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Rule Verification</text>
+        <text x="272" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Checks every row vs.</text>
+        <text x="272" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{pass_floor_pct:.0f}% release floor.</text>
+        <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="272" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">PASS or HOLD</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="452" y1="112" x2="494" y2="112" stroke="#211a16" stroke-width="1.6" />
+        <polygon points="494,107 504,112 494,117" fill="#211a16" />
+
+        <!-- Stage 3 -->
+        <rect x="504" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="518" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">03 · AUDIT LEDGER</text>
+        <text x="518" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Tamper-Proof Seal</text>
+        <text x="518" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Links SHA-256 chain</text>
+        <text x="518" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">&amp; exports PDF + ZIP.</text>
+        <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="518" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Checked by CPU</text>
+
+        <!-- Arrow 3 -> 4 (Dashed: Human Boundary) -->
+        <line x1="692" y1="112" x2="732" y2="112" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
+        <polygon points="732,107 742,112 732,117" fill="#7d7268" />
+
+        <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
+        <rect x="742" y="34" width="164" height="156" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+        <text x="754" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">04 · SIGN-OFF</text>
+        <text x="754" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Human Review</text>
+        <text x="754" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">QA &amp; Security</text>
+        <text x="754" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">four-eyes stamp.</text>
+        <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="754" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">Not Yet Stamped</text>
+
+        <!-- Dimension baseline -->
+        <line x1="16" y1="224" x2="692" y2="224" stroke="#211a16" stroke-width="1" />
+        <text x="260" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">AUTOMATED BY COMPUTER (DETERMINISTIC)</text>
+        <line x1="742" y1="224" x2="906" y2="224" stroke="#7d7268" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="746" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">LICENSED HUMANS</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE I</span>
+        <span>Solid ink borders show deterministic computer checks; the dashed hatched zone on the right marks required human specialist sign-off.</span>
+      </figcaption>
+    </figure>"""
 
 
 def build_landing_html(
@@ -30,63 +122,120 @@ def build_landing_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{s_name} — Signal Desk Landing Page</title>
+  <title>{s_name} — Signal Desk Editorial Overview</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge Production SaaS · {s_tpl} Vertical · {s_slug}</div>
-      <h1>{s_name}</h1>
+{_editorial_appbar(s_name, "landing")}
+  <div class="sf-stepstrip">
+    <span>Step 1 of 4 · Plain-English Overview &amp; Live Proof</span>
+    <span>Vertical: {s_tpl} · Slug: <code>{s_slug}</code></span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow" data-plain="Built for {s_buyer}" data-tech="SignalForge SaaS · {s_tpl} · {s_slug}">Built for {s_buyer}</div>
+      <h1>{s_name}: <em>proof you can hand to an auditor.</em></h1>
       <p class="sf-lead">{s_pain}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-        <a class="sf-btn sf-btn-primary" href="/">Launch Live App &rarr;</a>
-        <a class="sf-btn" href="/deck">12-Slide Investor Deck</a>
-        <a class="sf-btn" href="/whitepaper">Technical White Paper</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+        <a class="sf-btn sf-btn-primary" href="/">Open Live Workbench &rarr;</a>
+        <a class="sf-btn" href="/whitepaper">Read Technical White Paper</a>
+        <a class="sf-btn" href="/deck">View 12-Slide Deck</a>
         <a class="sf-btn" href="/portal">Developer Console</a>
-        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
       </div>
-    </div>
+    </section>
 
     <div class="sf-kpi-bar">
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Fail-Closed Gate Floor</div><div class="sf-kpi-val">{pass_floor_pct:.0f}%</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Audit Standard</div><div class="sf-kpi-val">SHA-256</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Evidence Exports</div><div class="sf-kpi-val">PDF + ZIP</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Agent Interop</div><div class="sf-kpi-val">Auto-MCP</div></div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Minimum Pass Threshold" data-tech="Fail-Closed Gate Floor">Minimum Pass Threshold</div>
+        <div class="sf-kpi-val sf-kpi-val--focal">{pass_floor_pct:.0f}%</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Tamper-Proof Receipt" data-tech="21 CFR Part 11 Hash Chain">Tamper-Proof Receipt</div>
+        <div class="sf-kpi-val">SHA-256</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Handout Package" data-tech="PDF 1.4 + Signed ZIP">Handout Package</div>
+        <div class="sf-kpi-val">PDF + ZIP</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="AI Agent Ready" data-tech="JSON-RPC 2.0 POST /mcp">AI Agent Ready</div>
+        <div class="sf-kpi-val">Auto-MCP</div>
+      </div>
     </div>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Built for {s_buyer}</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Replace fragile spreadsheets with a deterministic, fail-closed verification workbench. Upload real domain CSV artifacts, receive instant pass/hold verdicts, and archive tamper-evident 21 CFR Part 11 SHA-256 receipts.</p>
+{_architecture_cutaway_svg(pass_floor_pct)}
+
+    <!-- Law 5: 2-Second Aha Before/After Wipe + Interactive Test-a-Failure -->
+    <section class="sf-wipe">
+      <div class="sf-eyebrow">Before &amp; After · Why Teams Switch</div>
+      <div class="sf-wipe__grid" style="margin-top:10px;">
+        <div class="sf-card" style="border-style:dashed;">
+          <h3>Before: Fragile Spreadsheets</h3>
+          <p class="sf-read" style="margin:0;">Manual copy-paste errors, silent edits with no history, and weeks spent assembling audit folders before every review.</p>
+          <div style="margin-top:10px;"><span class="sf-state-conflict">NO TAMPER PROOF</span></div>
+        </div>
+        <div class="sf-card">
+          <h3>After: {s_name}</h3>
+          <p class="sf-read" style="margin:0;">Every uploaded file is checked against the {pass_floor_pct:.0f}% floor, sealed in an append-only ledger, and exported as a verified dossier.</p>
+          <div style="margin-top:10px;"><span class="sf-state-verified">CHECKED BY COMPUTER</span></div>
+        </div>
       </div>
-      <div class="sf-card">
-        <h3>2. Enterprise Security &amp; Scale</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Salted PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 <code>X-API-Key</code> auth with instant revocation, SQLite WAL locally with PostgreSQL Row-Level Security (RLS) migration for multi-replica cloud scale.</p>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <button type="button" class="sf-btn" onclick="simGate(96)">Simulate Passing Upload (96%)</button>
+        <button type="button" class="sf-btn sf-btn-danger" onclick="simGate(62)">Test a Failure (62%)</button>
+        <span id="simBadge" class="sf-state-waiting">NOT YET TESTED</span>
       </div>
-      <div class="sf-card">
-        <h3>3. Developer &amp; Agent Native</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Ships with zero-dependency Python &amp; ESM JS/TS SDKs, OpenAPI 3.1 explorer, HMAC-SHA256 signed webhooks, Prometheus <code>/metrics</code>, and native Model Context Protocol (<code>POST /mcp</code>) tool execution.</p>
+    </section>
+
+    <!-- Law 2: Honest Multi-SME Accountability Strip -->
+    <section class="sf-card" style="margin-bottom:20px;">
+      <div class="sf-eyebrow">Honest Boundaries · Who Checks What</div>
+      <h2>Computer proof stops where licensed human judgment begins.</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <span class="sf-state-verified">Checked by computer · Rule math &amp; SHA-256 chain</span>
+        <span class="sf-state-waiting">Waiting on Quality Lead · Release suitability</span>
+        <span class="sf-state-waiting">Waiting on Security Officer · Access &amp; residency</span>
+        <span class="sf-state-waiting">Waiting on Legal / Compliance · Formal sign-off</span>
       </div>
-    </div>
+    </section>
 
     <div class="sf-grid">
       <div class="sf-card">
         <div class="sf-eyebrow">Pro Plan</div>
-        <h2>${int(pro_usd):,} <span style="font-size:14px;color:var(--sf-muted);">/ month</span></h2>
-        <p style="color:var(--sf-muted);font-size:13.5px;">10 seats · Unlimited CSV uploads, branded PDF 1.4 reports, SHA-256 ZIP dossiers, scoped API keys &amp; signed webhooks.</p>
+        <h2>${int(pro_usd):,} <span style="font-size:15px;color:var(--sf-muted);font-family:var(--sf-sans);">/ month</span></h2>
+        <p class="sf-read" style="font-size:14.5px;">10 seats · Unlimited uploads, branded PDF 1.4 reports, SHA-256 ZIP dossiers, scoped API keys &amp; signed webhooks.</p>
         <a class="sf-btn sf-btn-primary" href="/">Start Pro Workspace</a>
       </div>
       <div class="sf-card">
         <div class="sf-eyebrow">Enterprise Plan</div>
-        <h2>${int(ent_usd):,} <span style="font-size:14px;color:var(--sf-muted);">/ month</span></h2>
-        <p style="color:var(--sf-muted);font-size:13.5px;">50 seats · Dedicated PostgreSQL RLS, 21 CFR Part 11 audit ledger, Auto-MCP agent integration &amp; non-root container deploy.</p>
+        <h2>${int(ent_usd):,} <span style="font-size:15px;color:var(--sf-muted);font-family:var(--sf-sans);">/ month</span></h2>
+        <p class="sf-read" style="font-size:14.5px;">50 seats · Dedicated PostgreSQL RLS, 21 CFR Part 11 hash chain, four-eyes approvals &amp; governed MCP runtime.</p>
         <a class="sf-btn" href="/portal">Open Enterprise Console</a>
       </div>
     </div>
 
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> {s_charter}</div>
-  </div>
+    <div class="sf-boundary">
+      <strong>What this page does not show:</strong> {s_charter}
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>{s_name} · Built on <code>SignalForge Kit</code> (Sense-to-Silicon × Signal Desk UI · Zero Green · Archival Print Ready)</p>
+  </footer>
+  <script>
+    function simGate(pct) {{
+      const el = document.getElementById("simBadge");
+      if (pct >= {pass_floor_pct:.0f}) {{
+        el.className = "sf-state-verified";
+        el.textContent = "VERIFIED PASS (" + pct + "% >= {pass_floor_pct:.0f}% FLOOR)";
+      }} else {{
+        el.className = "sf-state-conflict";
+        el.textContent = "HOLD · CONFLICT (" + pct + "% < {pass_floor_pct:.0f}% FLOOR — BLOCKED)";
+      }}
+    }}
+  </script>
 </body>
 </html>
 """
@@ -105,67 +254,67 @@ def build_deck_html(
 ) -> str:
     s_name, s_slug, s_tpl = _esc(name), _esc(slug), _esc(template.title())
     s_pain, s_buyer, s_charter = _esc(pain_point), _esc(buyer), _esc(charter_note)
-    arr_base = (10 * int(pro_usd) + 3 * int(ent_usd)) * 12
     slides = [
-        ("01 / Cover", s_name, f"Production-Ready Modular {s_tpl} SaaS built on SignalForge Kit (`{s_slug}`)."),
-        ("02 / The Pain Point", "An Unsolved Operational Bottleneck", s_pain),
-        ("03 / Why Now", "2026 Regulatory & Market Inflection", "Regulated teams face stricter audit trails (21 CFR Part 11, ISO 13485, FDA MDR, payer VBCs) while still relying on error-prone spreadsheets."),
-        ("04 / Product Solution", "Signal Desk Verification Workbench", f"Upload real domain CSV artifacts, enforce a deterministic {pass_floor_pct:.0f}% fail-closed gate, and export branded PDF 1.4 + SHA-256 signed ZIP dossiers in one click."),
-        ("05 / Cryptographic Trust", "21 CFR Part 11 Audit Ledger", "Every run computes a canonical SHA-256 receipt stored in tenant-isolated SQLite WAL / PostgreSQL RLS and verifiable on demand via GET /api/runs/{id}/verify."),
-        ("06 / Security & Multi-Tenancy", "Zero-Dependency Enterprise Core", "Salted 120k-iter PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 X-API-Key authentication with instant revocation, and HMAC-SHA256 signed webhooks."),
-        ("07 / Developer & AI Agent Stack", "Auto-MCP + Dual Python & TS SDKs", "Every endpoint auto-publishes to OpenAPI 3.1 (/docs), Model Context Protocol (POST /mcp + stdio), and zero-dep Python & ESM JS/TS client SDKs."),
-        ("08 / Target Buyer & GTM", f"Built for {s_buyer}", "Land with self-serve Pro workspaces ($" + f"{int(pro_usd):,}/mo) and expand to multi-site Enterprise deployments ($" + f"{int(ent_usd):,}/mo) via signed compliance dossiers."),
-        ("09 / Unit Economics", f"Illustrative ARR Path: ${arr_base:,}/yr (13 Accounts)", f"10 Pro accounts (${int(pro_usd):,}/mo) + 3 Enterprise accounts (${int(ent_usd):,}/mo) = ${arr_base:,}/yr simulated ARR with >84% SaaS gross margin."),
-        ("10 / Modular Scalability", "Cloud-Native Single Container to K8s", "Non-root Docker (UID 10001), 1-click Render/Fly blueprints, Prometheus /metrics, and PostgreSQL RLS migration SQL included out-of-the-box."),
-        ("11 / Verification Proof", "Automated 10/10 Gate Certification", "Verified via `signalforge verify`: auth, API key lifecycle, pass & fail-closed CSV gates, receipt integrity, PDF 1.4, ZIP SHA-256 manifest, MCP, webhooks & deploy preflight."),
-        ("12 / Charter & Next Steps", "Truth-in-Evidence & Deployment", s_charter),
+        ("01", f"{s_name}", f"Fail-closed {s_tpl} verification built for {s_buyer}.", f"Slug: {s_slug} · Powered by SignalForge Kit"),
+        ("02", "The Everyday Problem", s_pain, "Manual spreadsheets leave zero tamper-evident history and stall audits."),
+        ("03", "The 2-Second Solution", f"Upload domain data, check every row against the {pass_floor_pct:.0f}% floor, and seal a SHA-256 dossier.", "Zero green hype — solid ink for verified math, hatched dashed boxes for pending humans."),
+        ("04", "Target Buyers", f"Primary buyer: {s_buyer}.", "Budget already exists in QA, Security, and Regulatory Operations."),
+        ("05", "How It Works (4 Stages)", "1. Browser Zero-PHI Scrub -> 2. Fail-Closed Rule Gate -> 3. Hash-Chained Ledger -> 4. Human Four-Eyes Stamp.", "Every stage produces an independently verifiable receipt."),
+        ("06", "Security & Isolation", "Salted PBKDF2 auth, HS256 JWT with zero-downtime key rotation, revocable X-API-Key, and PostgreSQL RLS.", "Tenant-isolated by default from day one."),
+        ("07", "Cryptographic Evidence", "One-click branded PDF 1.4 reports and SHA-256 signed ZIP bundles (MANIFEST_SHA256.json).", "A single modified byte fails closed during independent verification."),
+        ("08", "AI Agent & Developer Native", "OpenAPI 3.1 explorer, zero-dep Python & TypeScript SDKs, and governed JSON-RPC 2.0 POST /mcp.", "Agents are budget-capped, tool-allowlisted, and PII-scrubbed."),
+        ("09", "Pricing & Economics", f"Pro: ${int(pro_usd):,}/mo (10 seats) · Enterprise: ${int(ent_usd):,}/mo (50 seats).", "Integer-cent metered billing with automated PDF 1.4 overage statements."),
+        ("10", "Automated Verification", "Verified end-to-end by signalforge verify and cloud deploy preflight.", "Non-root container deploy ready for Render, Fly.io, or customer VPC."),
+        ("11", "Honest Boundaries", s_charter, "Automated checks support — never replace — licensed human specialists."),
+        ("12", "Start a 3-Week Pilot", "Week 1: Atomic onboarding · Week 2: Live workload proof · Week 3: Four-eyes sign-off.", "Open the live workbench or download the signed compliance pack today."),
     ]
-    slide_cards = "\n".join(
-        f"""<section class="sf-card slide" data-slide="{i + 1}">
-          <div class="sf-eyebrow">Slide {i + 1} of 12 · {kicker}</div>
-          <h2 style="font-size:28px;margin-top:8px;">{title}</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">{body}</p>
-        </section>"""
-        for i, (kicker, title, body) in enumerate(slides)
-    )
+    slide_divs = []
+    for num, title, lead, foot in slides:
+        slide_divs.append(
+            f"""      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
+          <span class="sf-eyebrow">{s_name} · Slide {num} / 12</span>
+          <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">{num}</span>
+        </div>
+        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">{title}</h2>
+        <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">{lead}</p>
+        <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">{foot}</p>
+      </article>"""
+        )
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{s_name} — 12-Slide Investor Pitch Deck</title>
+  <title>{s_name} — 12-Slide Editorial Deck</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <style>
-    .slide {{ min-height: 300px; display: none; padding: 34px; margin-bottom: 18px; }}
-    .slide.active {{ display: block; }}
-    @media print {{ .slide {{ display: block !important; page-break-after: always; }} .deck-nav {{ display: none; }} }}
-  </style>
+  <script defer src="/ui/signal-desk.js"></script>
+  <style>@media print {{ .sf-slide {{ display:block !important; page-break-after:always; margin-bottom:24px; }} }}</style>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero deck-nav" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <div>
-        <div class="sf-eyebrow">12-Slide Investor Pitch Deck · {s_slug}</div>
-        <h1 style="font-size:26px;">{s_name}</h1>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="sf-btn" onclick="step(-1)">&larr; Prev</button>
-        <span class="sf-pill sf-pill-accent" id="counter">1 / 12</span>
-        <button class="sf-btn sf-btn-primary" onclick="step(1)">Next &rarr;</button>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-        <a class="sf-btn" href="/landing">Landing</a>
-        <a class="sf-btn" href="/">Live App</a>
-      </div>
-    </div>
-    {slide_cards}
+{_editorial_appbar(s_name, "deck")}
+  <div class="sf-stepstrip">
+    <span>Step 4 of 4 · 12-Slide Executive Deck (Use &larr; / &rarr; arrow keys)</span>
+    <span id="slidePos">Slide 1 of 12</span>
   </div>
+  <main class="sf-wrap sf-wrap--narrow">
+    {"".join(slide_divs)}
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="sf-btn" onclick="step(-1)">&larr; Previous</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="sf-btn" onclick="window.print()">Print All 12 Slides</button>
+        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
+      </div>
+      <button type="button" class="sf-btn" onclick="step(1)">Next &rarr;</button>
+    </div>
+  </main>
   <script>
-    const slides = Array.from(document.querySelectorAll(".slide"));
+    const slides = Array.from(document.querySelectorAll("[data-slide]"));
     let idx = 0;
     function show(n) {{
       idx = (n + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
-      document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length;
+      slides.forEach((el, i) => {{ el.style.display = i === idx ? "block" : "none"; }});
+      document.getElementById("slidePos").textContent = "Slide " + (idx + 1) + " of " + slides.length;
     }}
     function step(d) {{ show(idx + d); }}
     document.addEventListener("keydown", e => {{ if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }});
@@ -192,46 +341,74 @@ def build_whitepaper_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{s_name} — Technical White Paper</title>
+  <title>{s_name} — Archival Technical White Paper</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap" style="max-width:880px;">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">Technical White Paper &amp; Architecture Specification · {s_slug}</div>
-      <h1>{s_name}: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
-      <p class="sf-lead">Vertical: {s_tpl} · Target Stakeholders: {s_buyer}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
-        <a class="sf-btn" href="/landing">Landing Page</a>
-        <a class="sf-btn" href="/deck">12-Slide Deck</a>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-      </div>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>1. Abstract &amp; Industry Problem</h2>
-      <p>{s_pain}</p>
-      <p>{s_name} addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating ({pass_floor_pct:.0f}% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>2. Modular System Architecture</h2>
-      <ul>
-        <li><strong>Identity &amp; Access Control:</strong> Salted 120,000-iteration PBKDF2-HMAC-SHA256 user accounts, HS256 JWT sessions, and SHA-256 hashed programmatic API keys (<code>X-API-Key</code>) with instant revocation.</li>
-        <li><strong>Multi-Tenant Persistence:</strong> SQLite WAL for single-node local/edge deployments with idempotent PostgreSQL Row-Level Security (RLS) migration SQL for multi-replica horizontal cloud scale.</li>
-        <li><strong>Fail-Closed Evidence Pipeline:</strong> Real CSV artifact ingestion computes deterministic pass rates against the {pass_floor_pct:.0f}% threshold, seals a canonical SHA-256 receipt in the audit ledger, and renders branded PDF 1.4 reports plus tamper-evident ZIP dossiers (<code>MANIFEST_SHA256.json</code>).</li>
-        <li><strong>AI Agent &amp; Developer Interop:</strong> Native Model Context Protocol (<code>POST /mcp</code> + stdio), OpenAPI 3.1 explorer (<code>/docs</code>), Prometheus telemetry (<code>/metrics</code>), HMAC-SHA256 outbound webhooks, and dual zero-dep Python &amp; ESM JS/TS SDKs.</li>
-      </ul>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>3. Verification &amp; Cloud Deployment Readiness</h2>
-      <p>Every release passes 10 automated end-to-end verification gates via <code>signalforge verify</code> and cloud preflight via <code>signalforge deploy --check</code> (non-root UID 10001 Dockerfile, Render blueprint, secret hygiene, and database backend detection).</p>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> {s_charter}</div>
+{_editorial_appbar(s_name, "whitepaper")}
+  <div class="sf-stepstrip">
+    <span>Step 3 of 4 · Archival Technical White Paper &amp; Specification</span>
+    <span>Document ID: <code>WP-{s_slug.upper()}-V1</code></span>
   </div>
+
+  <main class="sf-wrap sf-wrap--narrow">
+    <header class="sf-hero">
+      <div class="sf-eyebrow">Technical Monograph · {s_tpl} Verification Architecture</div>
+      <h1>{s_name}: <em>deterministic proof &amp; honest human boundaries.</em></h1>
+      <p class="sf-lead">Prepared for {s_buyer}. Print-ready technical specification covering fail-closed verification, tamper-evident hash chains, and multi-specialist sign-off.</p>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="window.print()">Print / Save Archival PDF</button>
+        <a class="sf-btn" href="/">Open Live Workbench</a>
+        <a class="sf-btn" href="/landing">Plain-English Overview</a>
+      </div>
+    </header>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 1 · Abstract &amp; Operational Gap</div>
+      <h2>Why deterministic verification replaces ad-hoc review</h2>
+      <p class="sf-read">{s_pain}</p>
+      <p class="sf-read">{s_name} solves this with a zero-dependency, tenant-isolated workbench built on <strong>SignalForge Kit</strong>. Every uploaded dataset is validated against a {pass_floor_pct:.0f}% fail-closed threshold, chained into an immutable SHA-256 ledger, and exported as a branded PDF 1.4 report and signed ZIP dossier.</p>
+    </section>
+
+{_architecture_cutaway_svg(pass_floor_pct)}
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 2 · Multi-Specialist Accountability Matrix</div>
+      <h2>Separating computer verification from human sign-off</h2>
+      <table class="sf-table" style="margin-top:10px;">
+        <thead><tr><th>Discipline</th><th>What Is Checked</th><th>Verification State</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Automated Rule Engine</strong></td><td>Row-level pass rate vs. {pass_floor_pct:.0f}% floor &amp; SHA-256 hash chain</td><td><span class="sf-state-verified">CHECKED BY COMPUTER</span></td></tr>
+          <tr><td><strong>Quality Assurance Lead</strong></td><td>Context validity, edge cases, and release suitability</td><td><span class="sf-state-waiting">WAITING ON QA LEAD</span></td></tr>
+          <tr><td><strong>Security Officer</strong></td><td>Key rotation hygiene, residency pinning, and API key scope</td><td><span class="sf-state-waiting">WAITING ON CISO</span></td></tr>
+          <tr><td><strong>Regulatory / Legal</strong></td><td>Formal submission attestation and external audit sign-off</td><td><span class="sf-state-waiting">WAITING ON LEGAL</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 3 · Failure Modes &amp; Fail-Closed Guarantees</div>
+      <h2>How the system behaves under adversarial or broken inputs</h2>
+      <table class="sf-table" style="margin-top:10px;">
+        <thead><tr><th>Failure Mode</th><th>System Response</th><th>Audit Proof</th></tr></thead>
+        <tbody>
+          <tr><td>Upload below {pass_floor_pct:.0f}% threshold</td><td>Immediate HOLD verdict (never silent pass)</td><td>Canonical SHA-256 receipt</td></tr>
+          <tr><td>1-byte tamper in ZIP dossier</td><td>Independent verifier returns TAMPER_DETECTED</td><td><code>MANIFEST_SHA256.json</code> mismatch</td></tr>
+          <tr><td>Insider deletion in audit table</td><td>Hash-chain verification catches broken link</td><td><code>prev_receipt_sha256</code> break</td></tr>
+          <tr><td>Self-approval attempt on gate</td><td>HTTP 403 <code>self_approval_forbidden</code></td><td>Immutable vote ledger</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="sf-boundary">
+      <strong>What this paper does not prove:</strong> {s_charter} Independent third-party attestation and licensed specialist review remain mandatory before formal external release.
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>Archival Technical White Paper · <code>WP-{s_slug.upper()}-V1</code> · Generated by <code>SignalForge Kit</code></p>
+  </footer>
 </body>
 </html>
 """

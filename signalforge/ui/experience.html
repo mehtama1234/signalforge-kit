@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk · 4-Step Editorial Experience</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
+</head>
+<body>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/experience">Signal Desk <span>· Archival Editorial</span></a>
+    <nav class="sf-appbar__nav" aria-label="Four Human Steps">
+      <a href="#step-1" aria-current="page">1. Overview</a>
+      <a href="#step-2">2. Explore</a>
+      <a href="#step-3">3. Prove It</a>
+      <a href="#step-4">4. Sign-Off</a>
+      <a href="/control-plane">Control Plane</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+
+  <div class="sf-stepstrip">
+    <span>Sense-to-Silicon × Signal Desk · 4 Human Steps (Press 1–4 to jump)</span>
+    <span data-plain="Zero green · Solid = checked · Dashed = waiting on human · Double-rule = conflict" data-tech="Palette #f4ede1/#9b4019 · State-Line Grammar · WCAG AA">Zero green · Solid = checked · Dashed = waiting on human · Double-rule = conflict</span>
+  </div>
+
+  <main class="sf-wrap">
+    <!-- STEP 1: OVERVIEW -->
+    <section id="step-1" class="sf-hero">
+      <div class="sf-eyebrow" data-plain="Step 1 of 4 · What This Platform Does" data-tech="Step 1 of 4 · SignalForge Regulated OS v1.1">Step 1 of 4 · What This Platform Does</div>
+      <h1>Software that proves its own work, <em>without hiding where humans must decide.</em></h1>
+      <p class="sf-lead">Upload your real files, test them against strict rules, and hand auditors a tamper-proof dossier. Every computer check is drawn in solid ink; every required human review stays visibly dashed until a licensed specialist stamps it.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <a class="sf-btn sf-btn-primary" href="#step-3">Try Live Proof &rarr;</a>
+        <a class="sf-btn" href="/sandbox">Run 7-Stage Sandbox</a>
+        <a class="sf-btn" href="/proposal">Generate ROI Proposal PDF</a>
+        <button type="button" class="sf-btn" onclick="window.print()">Print Handout</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: INTERACTIVE ARCHITECTURAL CUTAWAY -->
+    <section id="step-2" style="margin-bottom:28px;">
+      <div class="sf-eyebrow">Step 2 of 4 · Explore the Mechanism (Click any stage)</div>
+      <h2>How one file becomes an audit-ready dossier</h2>
+      <figure class="sf-plate">
+        <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="Interactive four-stage cutaway" style="display:block;max-width:920px;margin:0 auto;">
+          <defs>
+            <pattern id="expHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
+            </pattern>
+          </defs>
+          <g style="cursor:pointer;" onclick="inspectStage(1)">
+            <rect x="14" y="24" width="190" height="148" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+            <text x="28" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">01 · SCRUB</text>
+            <text x="28" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Zero-PHI Intake</text>
+            <text x="28" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Strips names &amp; IDs</text>
+            <text x="28" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">in your browser.</text>
+          </g>
+          <line x1="204" y1="98" x2="246" y2="98" stroke="#9b4019" stroke-width="2.5" />
+          <polygon points="246,92 258,98 246,104" fill="#9b4019" />
+          <g style="cursor:pointer;" onclick="inspectStage(2)">
+            <rect x="258" y="24" width="194" height="148" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+            <text x="272" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">02 · POLICY GATE</text>
+            <text x="272" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Fail-Closed Math</text>
+            <text x="272" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Blocks bad files &amp;</text>
+            <text x="272" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">known CVEs fast.</text>
+          </g>
+          <line x1="452" y1="98" x2="494" y2="98" stroke="#211a16" stroke-width="1.6" />
+          <polygon points="494,93 504,98 494,103" fill="#211a16" />
+          <g style="cursor:pointer;" onclick="inspectStage(3)">
+            <rect x="504" y="24" width="190" height="148" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+            <text x="518" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">03 · HASH CHAIN</text>
+            <text x="518" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Sealed Ledger</text>
+            <text x="518" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Catches any 1-byte</text>
+            <text x="518" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">edit or deletion.</text>
+          </g>
+          <line x1="694" y1="98" x2="732" y2="98" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
+          <polygon points="732,93 742,98 732,103" fill="#7d7268" />
+          <g style="cursor:pointer;" onclick="inspectStage(4)">
+            <rect x="742" y="24" width="164" height="148" rx="4" fill="url(#expHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+            <text x="754" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">04 · SIGN-OFF</text>
+            <text x="754" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Human Stamp</text>
+            <text x="754" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">Licensed team</text>
+            <text x="754" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">releases output.</text>
+          </g>
+          <text x="16" y="208" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">TIP: Click any stage box above to inspect what fails if that safeguard is removed.</text>
+        </svg>
+        <figcaption class="sf-plate__cap">
+          <span class="sf-plate__tag">PLATE I</span>
+          <span id="stageExplain">Click a stage above to read its plain-English guarantee.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr class="sf-rule-double" />
+
+    <!-- STEP 3: LIVE PROOF & TEST-A-FAILURE LEVERS -->
+    <section id="step-3" style="margin-bottom:28px;">
+      <div class="sf-eyebrow">Step 3 of 4 · Prove It Yourself (Live Backend Math)</div>
+      <h2>Move the levers or test a failure right now</h2>
+      <div class="sf-grid">
+        <div class="sf-card">
+          <label for="cveSlider" style="display:block;font-weight:600;margin-bottom:6px;">
+            <span data-plain="Unpatched Critical Security Flaws:" data-tech="critical_cves (FDA 524B):">Unpatched Critical Security Flaws:</span>
+            <strong id="cveVal" style="color:var(--sf-accent);">0</strong>
+          </label>
+          <input id="cveSlider" type="range" min="0" max="5" value="0" style="width:100%;" oninput="runLivePolicy()" />
+
+          <label for="aprSlider" style="display:block;font-weight:600;margin:14px 0 6px;">
+            <span data-plain="Independent Human Approvers Signed:" data-tech="approvers_count (Four-Eyes Quorum):">Independent Human Approvers Signed:</span>
+            <strong id="aprVal" style="color:var(--sf-accent);">2</strong>
+          </label>
+          <input id="aprSlider" type="range" min="0" max="4" value="2" style="width:100%;" oninput="runLivePolicy()" />
+
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="sf-btn sf-btn-primary" onclick="setPreset(0,2)">Reset Clean (ALLOW)</button>
+            <button type="button" class="sf-btn sf-btn-danger" onclick="setPreset(2,1)">Test a Failure (DENY)</button>
+          </div>
+        </div>
+
+        <div class="sf-card">
+          <div class="sf-eyebrow">Live Policy Engine Verdict (/api/policy/evaluate)</div>
+          <div style="margin:12px 0;"><span id="policyBadge" class="sf-state-waiting">EVALUATING...</span></div>
+          <pre id="policyOut" class="sf-pre" style="max-height:190px;">Waiting for backend response...</pre>
+        </div>
+      </div>
+    </section>
+
+    <hr class="sf-rule-double" />
+
+    <!-- STEP 4: MULTI-SME CIRCULAR STAMP SIGN-OFF -->
+    <section id="step-4">
+      <div class="sf-eyebrow">Step 4 of 4 · Licensed Specialist Sign-Off</div>
+      <h2>Every discipline stamps its own boundary</h2>
+      <p class="sf-read" id="stampCount">0 of 4 licensed specialists stamped. Click any circular seal below to simulate review sign-off.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0;">
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>QUALITY LEAD</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>SECURITY CISO</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>CLINICAL SME</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>LEGAL COUNSEL</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+      </div>
+      <div class="sf-boundary">
+        <strong>What this screen does not show:</strong> Simulated stamps on this interactive walkthrough demonstrate the UI sign-off workflow; production cryptographic four-eyes certificates are persisted in <a href="/approvals">/approvals</a> and verified in <a href="/attestation">/attestation</a>.
+      </div>
+    </section>
+  </main>
+
+  <footer class="sf-footer">
+    <p>Sense-to-Silicon × Signal Desk Editorial Experience · <code>/experience</code> · Zero Green · Print &amp; Phone Ready</p>
+  </footer>
+
+  <script>
+    const stageCopy = {
+      1: "Stage 01 (Zero-PHI Intake): Strips patient names, MRNs, and private headers inside your browser before any bytes touch the network.",
+      2: "Stage 02 (Fail-Closed Policy Gate): Runs deterministic math against CVE and regulatory floors; missing fields always fail closed.",
+      3: "Stage 03 (Hash-Chained Ledger): Links every receipt to the previous SHA-256 digest so even a database insider cannot silently delete history.",
+      4: "Stage 04 (Human Stamp): Computer checks never impersonate licensed human accountability; QA, Security, Clinical, and Legal stamp separately."
+    };
+    function inspectStage(n) { document.getElementById("stageExplain").textContent = stageCopy[n]; }
+
+    function setPreset(cves, aprs) {
+      document.getElementById("cveSlider").value = cves;
+      document.getElementById("aprSlider").value = aprs;
+      runLivePolicy();
+    }
+
+    async function runLivePolicy() {
+      const cves = parseInt(document.getElementById("cveSlider").value, 10);
+      const aprs = parseInt(document.getElementById("aprSlider").value, 10);
+      document.getElementById("cveVal").textContent = cves;
+      document.getElementById("aprVal").textContent = aprs;
+      const r = await fetch("/api/policy/evaluate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          preset_id: "fda-524b-strict",
+          workload: {critical_cves: cves, cisa_kev_hits: cves, approvers_count: aprs, audit_chain_valid: true, readiness_score_100: 100}
+        })
+      });
+      const d = await r.json();
+      const badge = document.getElementById("policyBadge");
+      if (d.allowed) {
+        badge.className = "sf-state-verified";
+        badge.textContent = "VERIFIED ALLOW · " + d.rules_passed + "/" + d.rules_total + " RULES PASSED";
+      } else {
+        badge.className = "sf-state-conflict";
+        badge.textContent = "CONFLICT · DENIED (" + d.violations_count + " VIOLATION" + (d.violations_count === 1 ? "" : "S") + ")";
+      }
+      document.getElementById("policyOut").textContent = JSON.stringify({verdict: d.verdict, violations: d.violations, receipt_sha256: d.policy_decision_sha256}, null, 2);
+    }
+
+    function updateStamps() {
+      const all = document.querySelectorAll(".sf-stamp");
+      const done = Array.from(all).filter(s => s.getAttribute("data-stamped") === "true").length;
+      document.getElementById("stampCount").textContent = done + " of " + all.length + " licensed specialists stamped.";
+    }
+
+    document.addEventListener("keydown", e => {
+      if (["1","2","3","4"].includes(e.key) && document.activeElement.tagName !== "INPUT") {
+        const el = document.getElementById("step-" + e.key);
+        if (el) el.scrollIntoView({behavior: "smooth"});
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", runLivePolicy);
+  </script>
+</body>
+</html>

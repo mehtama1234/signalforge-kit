@@ -3,62 +3,197 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>IoT Telemetry QC (Edge Sensors) — Signal Desk Landing Page</title>
+  <title>IoT Telemetry QC (Edge Sensors) — Signal Desk Editorial Overview</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge Production SaaS · Telemetry Vertical · iot-telemetry-qc</div>
-      <h1>IoT Telemetry QC (Edge Sensors)</h1>
-      <p class="sf-lead">Regulated telemetry teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-        <a class="sf-btn sf-btn-primary" href="/">Launch Live App &rarr;</a>
-        <a class="sf-btn" href="/deck">12-Slide Investor Deck</a>
-        <a class="sf-btn" href="/whitepaper">Technical White Paper</a>
-        <a class="sf-btn" href="/portal">Developer Console</a>
-        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
-      </div>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">IoT Telemetry QC (Edge Sensors) <span>· Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing" aria-current="page">1. Overview</a>
+      <a href="/">2. Live App</a>
+      <a href="/whitepaper">3. White Paper</a>
+      <a href="/deck">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
     </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 1 of 4 · Plain-English Overview &amp; Live Proof</span>
+    <span>Vertical: Telemetry · Slug: <code>iot-telemetry-qc</code></span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow" data-plain="Built for Enterprise Engineering &amp; QA/RA Teams" data-tech="SignalForge SaaS · Telemetry · iot-telemetry-qc">Built for Enterprise Engineering &amp; QA/RA Teams</div>
+      <h1>IoT Telemetry QC (Edge Sensors): <em>proof you can hand to an auditor.</em></h1>
+      <p class="sf-lead">Regulated telemetry teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+        <a class="sf-btn sf-btn-primary" href="/">Open Live Workbench &rarr;</a>
+        <a class="sf-btn" href="/whitepaper">Read Technical White Paper</a>
+        <a class="sf-btn" href="/deck">View 12-Slide Deck</a>
+        <a class="sf-btn" href="/portal">Developer Console</a>
+      </div>
+    </section>
 
     <div class="sf-kpi-bar">
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Fail-Closed Gate Floor</div><div class="sf-kpi-val">85%</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Audit Standard</div><div class="sf-kpi-val">SHA-256</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Evidence Exports</div><div class="sf-kpi-val">PDF + ZIP</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Agent Interop</div><div class="sf-kpi-val">Auto-MCP</div></div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Minimum Pass Threshold" data-tech="Fail-Closed Gate Floor">Minimum Pass Threshold</div>
+        <div class="sf-kpi-val sf-kpi-val--focal">85%</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Tamper-Proof Receipt" data-tech="21 CFR Part 11 Hash Chain">Tamper-Proof Receipt</div>
+        <div class="sf-kpi-val">SHA-256</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Handout Package" data-tech="PDF 1.4 + Signed ZIP">Handout Package</div>
+        <div class="sf-kpi-val">PDF + ZIP</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="AI Agent Ready" data-tech="JSON-RPC 2.0 POST /mcp">AI Agent Ready</div>
+        <div class="sf-kpi-val">Auto-MCP</div>
+      </div>
     </div>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Built for Enterprise Engineering &amp; QA/RA Teams</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Replace fragile spreadsheets with a deterministic, fail-closed verification workbench. Upload real domain CSV artifacts, receive instant pass/hold verdicts, and archive tamper-evident 21 CFR Part 11 SHA-256 receipts.</p>
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 260" width="100%" role="img" aria-label="Four-stage verification cutaway diagram" style="display:block;max-width:920px;margin:0 auto;">
+        <defs>
+          <pattern id="sfHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
+          </pattern>
+        </defs>
+        <!-- Stage 1 -->
+        <rect x="16" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="30" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">01 · INGEST</text>
+        <text x="30" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Browser Scrub</text>
+        <text x="30" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Removes private IDs</text>
+        <text x="30" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">before upload starts.</text>
+        <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="30" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Zero-PHI Local</text>
+
+        <!-- Arrow 1 -> 2 (Single Rust Focal Path) -->
+        <line x1="204" y1="112" x2="246" y2="112" stroke="#9b4019" stroke-width="2.5" />
+        <polygon points="246,106 258,112 246,118" fill="#9b4019" />
+
+        <!-- Stage 2 (Focal Rust Accent Box) -->
+        <rect x="258" y="34" width="194" height="156" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+        <text x="272" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">02 · FAIL-CLOSED GATE</text>
+        <text x="272" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Rule Verification</text>
+        <text x="272" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Checks every row vs.</text>
+        <text x="272" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">85% release floor.</text>
+        <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="272" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">PASS or HOLD</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="452" y1="112" x2="494" y2="112" stroke="#211a16" stroke-width="1.6" />
+        <polygon points="494,107 504,112 494,117" fill="#211a16" />
+
+        <!-- Stage 3 -->
+        <rect x="504" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="518" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">03 · AUDIT LEDGER</text>
+        <text x="518" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Tamper-Proof Seal</text>
+        <text x="518" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Links SHA-256 chain</text>
+        <text x="518" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">&amp; exports PDF + ZIP.</text>
+        <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="518" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Checked by CPU</text>
+
+        <!-- Arrow 3 -> 4 (Dashed: Human Boundary) -->
+        <line x1="692" y1="112" x2="732" y2="112" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
+        <polygon points="732,107 742,112 732,117" fill="#7d7268" />
+
+        <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
+        <rect x="742" y="34" width="164" height="156" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+        <text x="754" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">04 · SIGN-OFF</text>
+        <text x="754" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Human Review</text>
+        <text x="754" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">QA &amp; Security</text>
+        <text x="754" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">four-eyes stamp.</text>
+        <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="754" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">Not Yet Stamped</text>
+
+        <!-- Dimension baseline -->
+        <line x1="16" y1="224" x2="692" y2="224" stroke="#211a16" stroke-width="1" />
+        <text x="260" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">AUTOMATED BY COMPUTER (DETERMINISTIC)</text>
+        <line x1="742" y1="224" x2="906" y2="224" stroke="#7d7268" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="746" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">LICENSED HUMANS</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE I</span>
+        <span>Solid ink borders show deterministic computer checks; the dashed hatched zone on the right marks required human specialist sign-off.</span>
+      </figcaption>
+    </figure>
+
+    <!-- Law 5: 2-Second Aha Before/After Wipe + Interactive Test-a-Failure -->
+    <section class="sf-wipe">
+      <div class="sf-eyebrow">Before &amp; After · Why Teams Switch</div>
+      <div class="sf-wipe__grid" style="margin-top:10px;">
+        <div class="sf-card" style="border-style:dashed;">
+          <h3>Before: Fragile Spreadsheets</h3>
+          <p class="sf-read" style="margin:0;">Manual copy-paste errors, silent edits with no history, and weeks spent assembling audit folders before every review.</p>
+          <div style="margin-top:10px;"><span class="sf-state-conflict">NO TAMPER PROOF</span></div>
+        </div>
+        <div class="sf-card">
+          <h3>After: IoT Telemetry QC (Edge Sensors)</h3>
+          <p class="sf-read" style="margin:0;">Every uploaded file is checked against the 85% floor, sealed in an append-only ledger, and exported as a verified dossier.</p>
+          <div style="margin-top:10px;"><span class="sf-state-verified">CHECKED BY COMPUTER</span></div>
+        </div>
       </div>
-      <div class="sf-card">
-        <h3>2. Enterprise Security &amp; Scale</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Salted PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 <code>X-API-Key</code> auth with instant revocation, SQLite WAL locally with PostgreSQL Row-Level Security (RLS) migration for multi-replica cloud scale.</p>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <button type="button" class="sf-btn" onclick="simGate(96)">Simulate Passing Upload (96%)</button>
+        <button type="button" class="sf-btn sf-btn-danger" onclick="simGate(62)">Test a Failure (62%)</button>
+        <span id="simBadge" class="sf-state-waiting">NOT YET TESTED</span>
       </div>
-      <div class="sf-card">
-        <h3>3. Developer &amp; Agent Native</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Ships with zero-dependency Python &amp; ESM JS/TS SDKs, OpenAPI 3.1 explorer, HMAC-SHA256 signed webhooks, Prometheus <code>/metrics</code>, and native Model Context Protocol (<code>POST /mcp</code>) tool execution.</p>
+    </section>
+
+    <!-- Law 2: Honest Multi-SME Accountability Strip -->
+    <section class="sf-card" style="margin-bottom:20px;">
+      <div class="sf-eyebrow">Honest Boundaries · Who Checks What</div>
+      <h2>Computer proof stops where licensed human judgment begins.</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <span class="sf-state-verified">Checked by computer · Rule math &amp; SHA-256 chain</span>
+        <span class="sf-state-waiting">Waiting on Quality Lead · Release suitability</span>
+        <span class="sf-state-waiting">Waiting on Security Officer · Access &amp; residency</span>
+        <span class="sf-state-waiting">Waiting on Legal / Compliance · Formal sign-off</span>
       </div>
-    </div>
+    </section>
 
     <div class="sf-grid">
       <div class="sf-card">
         <div class="sf-eyebrow">Pro Plan</div>
-        <h2>$499 <span style="font-size:14px;color:var(--sf-muted);">/ month</span></h2>
-        <p style="color:var(--sf-muted);font-size:13.5px;">10 seats · Unlimited CSV uploads, branded PDF 1.4 reports, SHA-256 ZIP dossiers, scoped API keys &amp; signed webhooks.</p>
+        <h2>$499 <span style="font-size:15px;color:var(--sf-muted);font-family:var(--sf-sans);">/ month</span></h2>
+        <p class="sf-read" style="font-size:14.5px;">10 seats · Unlimited uploads, branded PDF 1.4 reports, SHA-256 ZIP dossiers, scoped API keys &amp; signed webhooks.</p>
         <a class="sf-btn sf-btn-primary" href="/">Start Pro Workspace</a>
       </div>
       <div class="sf-card">
         <div class="sf-eyebrow">Enterprise Plan</div>
-        <h2>$1,999 <span style="font-size:14px;color:var(--sf-muted);">/ month</span></h2>
-        <p style="color:var(--sf-muted);font-size:13.5px;">50 seats · Dedicated PostgreSQL RLS, 21 CFR Part 11 audit ledger, Auto-MCP agent integration &amp; non-root container deploy.</p>
+        <h2>$1,999 <span style="font-size:15px;color:var(--sf-muted);font-family:var(--sf-sans);">/ month</span></h2>
+        <p class="sf-read" style="font-size:14.5px;">50 seats · Dedicated PostgreSQL RLS, 21 CFR Part 11 hash chain, four-eyes approvals &amp; governed MCP runtime.</p>
         <a class="sf-btn" href="/portal">Open Enterprise Console</a>
       </div>
     </div>
 
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> IoT Telemetry QC (Edge Sensors) runs deterministic in-silico telemetry verification; formal domain review remains required.</div>
-  </div>
+    <div class="sf-boundary">
+      <strong>What this page does not show:</strong> IoT Telemetry QC (Edge Sensors) runs deterministic in-silico telemetry verification; formal domain review remains required.
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>IoT Telemetry QC (Edge Sensors) · Built on <code>SignalForge Kit</code> (Sense-to-Silicon × Signal Desk UI · Zero Green · Archival Print Ready)</p>
+  </footer>
+  <script>
+    function simGate(pct) {
+      const el = document.getElementById("simBadge");
+      if (pct >= 85) {
+        el.className = "sf-state-verified";
+        el.textContent = "VERIFIED PASS (" + pct + "% >= 85% FLOOR)";
+      } else {
+        el.className = "sf-state-conflict";
+        el.textContent = "HOLD · CONFLICT (" + pct + "% < 85% FLOOR — BLOCKED)";
+      }
+    }
+  </script>
 </body>
 </html>

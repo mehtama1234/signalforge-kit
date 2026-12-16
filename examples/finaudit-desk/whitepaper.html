@@ -3,45 +3,151 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FinAudit Desk (SOX &amp; AML) — Technical White Paper</title>
+  <title>FinAudit Desk (SOX &amp; AML) — Archival Technical White Paper</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap" style="max-width:880px;">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">Technical White Paper &amp; Architecture Specification · finaudit-desk</div>
-      <h1>FinAudit Desk (SOX &amp; AML): Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
-      <p class="sf-lead">Vertical: Finance · Target Stakeholders: Enterprise Engineering &amp; QA/RA Teams</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
-        <a class="sf-btn" href="/landing">Landing Page</a>
-        <a class="sf-btn" href="/deck">12-Slide Deck</a>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-      </div>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">FinAudit Desk (SOX &amp; AML) <span>· Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing">1. Overview</a>
+      <a href="/">2. Live App</a>
+      <a href="/whitepaper" aria-current="page">3. White Paper</a>
+      <a href="/deck">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
     </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>1. Abstract &amp; Industry Problem</h2>
-      <p>Regulated finance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
-      <p>FinAudit Desk (SOX &amp; AML) addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating (85% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>2. Modular System Architecture</h2>
-      <ul>
-        <li><strong>Identity &amp; Access Control:</strong> Salted 120,000-iteration PBKDF2-HMAC-SHA256 user accounts, HS256 JWT sessions, and SHA-256 hashed programmatic API keys (<code>X-API-Key</code>) with instant revocation.</li>
-        <li><strong>Multi-Tenant Persistence:</strong> SQLite WAL for single-node local/edge deployments with idempotent PostgreSQL Row-Level Security (RLS) migration SQL for multi-replica horizontal cloud scale.</li>
-        <li><strong>Fail-Closed Evidence Pipeline:</strong> Real CSV artifact ingestion computes deterministic pass rates against the 85% threshold, seals a canonical SHA-256 receipt in the audit ledger, and renders branded PDF 1.4 reports plus tamper-evident ZIP dossiers (<code>MANIFEST_SHA256.json</code>).</li>
-        <li><strong>AI Agent &amp; Developer Interop:</strong> Native Model Context Protocol (<code>POST /mcp</code> + stdio), OpenAPI 3.1 explorer (<code>/docs</code>), Prometheus telemetry (<code>/metrics</code>), HMAC-SHA256 outbound webhooks, and dual zero-dep Python &amp; ESM JS/TS SDKs.</li>
-      </ul>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>3. Verification &amp; Cloud Deployment Readiness</h2>
-      <p>Every release passes 10 automated end-to-end verification gates via <code>signalforge verify</code> and cloud preflight via <code>signalforge deploy --check</code> (non-root UID 10001 Dockerfile, Render blueprint, secret hygiene, and database backend detection).</p>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> FinAudit Desk (SOX &amp; AML) runs deterministic in-silico finance verification; formal domain review remains required.</div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 3 of 4 · Archival Technical White Paper &amp; Specification</span>
+    <span>Document ID: <code>WP-FINAUDIT-DESK-V1</code></span>
   </div>
+
+  <main class="sf-wrap sf-wrap--narrow">
+    <header class="sf-hero">
+      <div class="sf-eyebrow">Technical Monograph · Finance Verification Architecture</div>
+      <h1>FinAudit Desk (SOX &amp; AML): <em>deterministic proof &amp; honest human boundaries.</em></h1>
+      <p class="sf-lead">Prepared for Enterprise Engineering &amp; QA/RA Teams. Print-ready technical specification covering fail-closed verification, tamper-evident hash chains, and multi-specialist sign-off.</p>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="window.print()">Print / Save Archival PDF</button>
+        <a class="sf-btn" href="/">Open Live Workbench</a>
+        <a class="sf-btn" href="/landing">Plain-English Overview</a>
+      </div>
+    </header>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 1 · Abstract &amp; Operational Gap</div>
+      <h2>Why deterministic verification replaces ad-hoc review</h2>
+      <p class="sf-read">Regulated finance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
+      <p class="sf-read">FinAudit Desk (SOX &amp; AML) solves this with a zero-dependency, tenant-isolated workbench built on <strong>SignalForge Kit</strong>. Every uploaded dataset is validated against a 85% fail-closed threshold, chained into an immutable SHA-256 ledger, and exported as a branded PDF 1.4 report and signed ZIP dossier.</p>
+    </section>
+
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 260" width="100%" role="img" aria-label="Four-stage verification cutaway diagram" style="display:block;max-width:920px;margin:0 auto;">
+        <defs>
+          <pattern id="sfHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
+          </pattern>
+        </defs>
+        <!-- Stage 1 -->
+        <rect x="16" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="30" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">01 · INGEST</text>
+        <text x="30" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Browser Scrub</text>
+        <text x="30" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Removes private IDs</text>
+        <text x="30" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">before upload starts.</text>
+        <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="30" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Zero-PHI Local</text>
+
+        <!-- Arrow 1 -> 2 (Single Rust Focal Path) -->
+        <line x1="204" y1="112" x2="246" y2="112" stroke="#9b4019" stroke-width="2.5" />
+        <polygon points="246,106 258,112 246,118" fill="#9b4019" />
+
+        <!-- Stage 2 (Focal Rust Accent Box) -->
+        <rect x="258" y="34" width="194" height="156" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+        <text x="272" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">02 · FAIL-CLOSED GATE</text>
+        <text x="272" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Rule Verification</text>
+        <text x="272" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Checks every row vs.</text>
+        <text x="272" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">85% release floor.</text>
+        <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="272" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">PASS or HOLD</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="452" y1="112" x2="494" y2="112" stroke="#211a16" stroke-width="1.6" />
+        <polygon points="494,107 504,112 494,117" fill="#211a16" />
+
+        <!-- Stage 3 -->
+        <rect x="504" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="518" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">03 · AUDIT LEDGER</text>
+        <text x="518" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Tamper-Proof Seal</text>
+        <text x="518" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Links SHA-256 chain</text>
+        <text x="518" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">&amp; exports PDF + ZIP.</text>
+        <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="518" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Checked by CPU</text>
+
+        <!-- Arrow 3 -> 4 (Dashed: Human Boundary) -->
+        <line x1="692" y1="112" x2="732" y2="112" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
+        <polygon points="732,107 742,112 732,117" fill="#7d7268" />
+
+        <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
+        <rect x="742" y="34" width="164" height="156" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+        <text x="754" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">04 · SIGN-OFF</text>
+        <text x="754" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Human Review</text>
+        <text x="754" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">QA &amp; Security</text>
+        <text x="754" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">four-eyes stamp.</text>
+        <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="754" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">Not Yet Stamped</text>
+
+        <!-- Dimension baseline -->
+        <line x1="16" y1="224" x2="692" y2="224" stroke="#211a16" stroke-width="1" />
+        <text x="260" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">AUTOMATED BY COMPUTER (DETERMINISTIC)</text>
+        <line x1="742" y1="224" x2="906" y2="224" stroke="#7d7268" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="746" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">LICENSED HUMANS</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE I</span>
+        <span>Solid ink borders show deterministic computer checks; the dashed hatched zone on the right marks required human specialist sign-off.</span>
+      </figcaption>
+    </figure>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 2 · Multi-Specialist Accountability Matrix</div>
+      <h2>Separating computer verification from human sign-off</h2>
+      <table class="sf-table" style="margin-top:10px;">
+        <thead><tr><th>Discipline</th><th>What Is Checked</th><th>Verification State</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Automated Rule Engine</strong></td><td>Row-level pass rate vs. 85% floor &amp; SHA-256 hash chain</td><td><span class="sf-state-verified">CHECKED BY COMPUTER</span></td></tr>
+          <tr><td><strong>Quality Assurance Lead</strong></td><td>Context validity, edge cases, and release suitability</td><td><span class="sf-state-waiting">WAITING ON QA LEAD</span></td></tr>
+          <tr><td><strong>Security Officer</strong></td><td>Key rotation hygiene, residency pinning, and API key scope</td><td><span class="sf-state-waiting">WAITING ON CISO</span></td></tr>
+          <tr><td><strong>Regulatory / Legal</strong></td><td>Formal submission attestation and external audit sign-off</td><td><span class="sf-state-waiting">WAITING ON LEGAL</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 3 · Failure Modes &amp; Fail-Closed Guarantees</div>
+      <h2>How the system behaves under adversarial or broken inputs</h2>
+      <table class="sf-table" style="margin-top:10px;">
+        <thead><tr><th>Failure Mode</th><th>System Response</th><th>Audit Proof</th></tr></thead>
+        <tbody>
+          <tr><td>Upload below 85% threshold</td><td>Immediate HOLD verdict (never silent pass)</td><td>Canonical SHA-256 receipt</td></tr>
+          <tr><td>1-byte tamper in ZIP dossier</td><td>Independent verifier returns TAMPER_DETECTED</td><td><code>MANIFEST_SHA256.json</code> mismatch</td></tr>
+          <tr><td>Insider deletion in audit table</td><td>Hash-chain verification catches broken link</td><td><code>prev_receipt_sha256</code> break</td></tr>
+          <tr><td>Self-approval attempt on gate</td><td>HTTP 403 <code>self_approval_forbidden</code></td><td>Immutable vote ledger</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="sf-boundary">
+      <strong>What this paper does not prove:</strong> FinAudit Desk (SOX &amp; AML) runs deterministic in-silico finance verification; formal domain review remains required. Independent third-party attestation and licensed specialist review remain mandatory before formal external release.
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>Archival Technical White Paper · <code>WP-FINAUDIT-DESK-V1</code> · Generated by <code>SignalForge Kit</code></p>
+  </footer>
 </body>
 </html>
