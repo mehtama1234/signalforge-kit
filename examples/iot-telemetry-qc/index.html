@@ -3,57 +3,104 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>IoT Telemetry QC (Edge Sensors) — Powered by SignalForge Kit</title>
+  <title>IoT Telemetry QC (Edge Sensors) &mdash; Live Workbench</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge SaaS · Telemetry Workspace</div>
-      <h1>IoT Telemetry QC (Edge Sensors)</h1>
-      <p class="sf-lead">Upload a real CSV artifact to run deterministic fail-closed verification, mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn" href="/portal">Enterprise Developer Console (Keys · History · Webhooks)</a>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">IoT Telemetry QC (Edge Sensors) <span>&middot; Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing">1. Overview</a>
+      <a href="/" aria-current="page">2. Live App</a>
+      <a href="/whitepaper">3. White Paper</a>
+      <a href="/deck">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 2 of 4 &middot; Live Interactive Product Workbench (Telemetry)</span>
+    <span>Solid ink = verified &middot; Dashed hatch = human sign-off &middot; Double rule = stopped</span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow">Live Product Workbench &middot; Edge Sensor Fleet Triage</div>
+      <h1>IoT Telemetry QC (Edge Sensors): <em>live sensor drift &amp; batch quarantine.</em></h1>
+      <p class="sf-lead">Inspect every edge node against its calibration band. Isolate drifting firmware batches with one click and seal a calibration slip for field engineering.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','iot-telemetry-qc_report.pdf',{token:tok})">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','iot-telemetry-qc_dossier.zip',{token:tok})">Download Signed ZIP</button>
+        <a class="sf-btn" href="/portal">Developer Console</a>
         <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="sf-eyebrow">Active Fleet &middot; 6 Edge Sensor Nodes</div>
+          <h2 style="margin:2px 0 0;">Click a node or quarantine the drifting firmware batch</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span id="iotBadge" class="sf-state-conflict">1 NODE DRIFTING &middot; BATCH HELD</span>
+          <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="quarantineNode(true)">Quarantine NODE-02</button>
+          <button type="button" class="sf-btn sf-btn-sm" onclick="quarantineNode(false)">Reset Live Stream</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-01</div><strong style="font-size:20px;">22.4 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div id="node2Card" class="sf-card" style="padding:14px;border-color:#9b4019;background:#f2e4e0;"><div class="sf-eyebrow" style="color:#9b4019;">NODE-02 &middot; FW 2.4</div><strong style="font-size:20px;color:#9b4019;">27.2 C</strong><div style="margin-top:6px;"><span id="node2St" class="sf-state-conflict">DRIFT +4.8 C</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-03</div><strong style="font-size:20px;">22.1 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-04</div><strong style="font-size:20px;">22.3 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-05</div><strong style="font-size:20px;">21.9 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-06</div><strong style="font-size:20px;">22.5 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+      </div>
+    </section>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <div class="sf-card">
+        <div class="sf-eyebrow">Batch CSV Verification</div>
+        <h3>Upload Your Own CSV File</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <div class="sf-eyebrow">Signed Logbook Receipt</div>
+        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
       </div>
     </div>
 
     <div id="authHost"></div>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Upload CSV Artifact</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
-        <div style="margin-top:10px;">
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','iot-telemetry-qc_report.pdf',{token:tok})">Download PDF 1.4 Report</button>
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','iot-telemetry-qc_dossier.zip',{token:tok})">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <h3>Pro Plan · $499 / mo</h3>
-        <p style="color:var(--sf-muted);font-size:13px;">10 seats · Unlimited CSV uploads, PDF 1.4 / ZIP dossiers, scoped API keys &amp; webhooks.</p>
-        <button class="sf-btn sf-btn-primary" onclick="checkout('iot-telemetry-qc_pro')">Start Pro Checkout</button>
-        <button class="sf-btn" onclick="checkout('iot-telemetry-qc_enterprise')">Enterprise ($1,999/mo)</button>
-      </div>
+    <div class="sf-boundary">
+      <strong>What this workbench does not replace:</strong> IoT Telemetry QC (Edge Sensors) runs automatic telemetry checks and seals the logbook; licensed human specialists still stamp final release.
     </div>
+  </main>
 
-    <div class="sf-card">
-      <h3>Signed Verification Output</h3>
-      <pre class="sf-pre" id="out">Authenticating workspace...</pre>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> IoT Telemetry QC (Edge Sensors) runs deterministic <em>in-silico</em> telemetry verification; formal domain review remains required.</div>
-  </div>
-  <script src="/ui/signal-desk.js"></script>
+  <footer class="sf-footer">
+    <p>IoT Telemetry QC (Edge Sensors) &middot; Native Product Workbench &middot; Powered by <code>SignalForge Kit</code></p>
+  </footer>
   <script>
     let tok = "";
-    SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.SignalDesk) {
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        init();
+      }
+    });
     async function init() {
-      const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "iot-telemetry-qc_demo", actor: "dev@iot-telemetry-qc.io", role: "founder" } });
-      tok = r.data.token || "";
-      await uploadSample();
+      try {
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "iot-telemetry-qc_demo", actor: "dev@iot-telemetry-qc.io", role: "founder" } });
+        tok = (r.data && r.data.token) || "";
+      } catch (_e) {}
     }
     async function uploadSelected() {
       const f = document.getElementById("csvFile").files[0];
@@ -66,11 +113,25 @@
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }
-    async function checkout(plan_id) {
-      const r = await SignalDesk.apiFetch("/api/billing/checkout", { method: "POST", body: { plan_id } });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    async function quarantineNode(iso) {
+      const c = document.getElementById("node2Card");
+      const st = document.getElementById("node2St");
+      const b = document.getElementById("iotBadge");
+      if (iso) {
+        c.style.background = "#fbf8f2"; c.style.borderStyle = "dashed"; c.style.borderColor = "#7d7268";
+        st.className = "sf-state-waiting"; st.textContent = "QUARANTINED";
+        b.className = "sf-state-verified"; b.textContent = "FLEET HEALTHY · 5/5 ACTIVE IN BAND";
+      } else {
+        c.style.background = "#f2e4e0"; c.style.borderStyle = "solid"; c.style.borderColor = "#9b4019";
+        st.className = "sf-state-conflict"; st.textContent = "DRIFT +4.8 C";
+        b.className = "sf-state-conflict"; b.textContent = "1 NODE DRIFTING · BATCH HELD";
+      }
+      const csv = "node_id,temp_c,status\nNODE-01,22.4,pass\nNODE-02,27.2," + (iso ? "pass" : "fail") + "\nNODE-03,22.1,pass\nNODE-04,22.3,pass";
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      }
     }
-    init();
   </script>
 </body>
 </html>

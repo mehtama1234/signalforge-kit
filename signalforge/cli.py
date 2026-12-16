@@ -103,83 +103,9 @@ if __name__ == "__main__":
 
 
 def _scaffold_index_html(slug: str, name: str, template: str) -> str:
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{name} — Powered by SignalForge Kit</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-</head>
-<body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge SaaS · {template.title()} Workspace</div>
-      <h1>{name}</h1>
-      <p class="sf-lead">Upload a real CSV artifact to run deterministic fail-closed verification, mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn" href="/portal">Enterprise Developer Console (Keys · History · Webhooks)</a>
-        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
-      </div>
-    </div>
+    from .gtm import build_workbench_html
 
-    <div id="authHost"></div>
-
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Upload CSV Artifact</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
-        <div style="margin-top:10px;">
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','{slug}_report.pdf',{{token:tok}})">Download PDF 1.4 Report</button>
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','{slug}_dossier.zip',{{token:tok}})">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <h3>Pro Plan · $499 / mo</h3>
-        <p style="color:var(--sf-muted);font-size:13px;">10 seats · Unlimited CSV uploads, PDF 1.4 / ZIP dossiers, scoped API keys &amp; webhooks.</p>
-        <button class="sf-btn sf-btn-primary" onclick="checkout('{slug}_pro')">Start Pro Checkout</button>
-        <button class="sf-btn" onclick="checkout('{slug}_enterprise')">Enterprise ($1,999/mo)</button>
-      </div>
-    </div>
-
-    <div class="sf-card">
-      <h3>Signed Verification Output</h3>
-      <pre class="sf-pre" id="out">Authenticating workspace...</pre>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> {name} runs deterministic <em>in-silico</em> {template} verification; formal domain review remains required.</div>
-  </div>
-  <script src="/ui/signal-desk.js"></script>
-  <script>
-    let tok = "";
-    SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});
-    async function init() {{
-      const r = await SignalDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{slug}_demo", actor: "dev@{slug}.io", role: "founder" }} }});
-      tok = r.data.token || "";
-      await uploadSample();
-    }}
-    async function uploadSelected() {{
-      const f = document.getElementById("csvFile").files[0];
-      if (!f) {{ alert("Choose a .csv file first."); return; }}
-      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
-    }}
-    async function uploadSample() {{
-      const csv = "item_id,metric,status\\nITM-01,98.4,pass\\nITM-02,96.1,pass\\nITM-03,99.0,pass\\nITM-04,95.2,pass";
-      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csv }}, token: tok }});
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
-    }}
-    async function checkout(plan_id) {{
-      const r = await SignalDesk.apiFetch("/api/billing/checkout", {{ method: "POST", body: {{ plan_id }} }});
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
-    }}
-    init();
-  </script>
-</body>
-</html>
-'''
+    return build_workbench_html(slug=slug, name=name, template=template)
 
 
 def _scaffold_dockerfile(slug: str) -> str:

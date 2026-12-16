@@ -3,57 +3,101 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BioTrial Vault (21 CFR Part 11 Pharma) — Powered by SignalForge Kit</title>
+  <title>BioTrial Vault (21 CFR Part 11 Pharma) &mdash; Live Workbench</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge SaaS · Compliance Workspace</div>
-      <h1>BioTrial Vault (21 CFR Part 11 Pharma)</h1>
-      <p class="sf-lead">Upload a real CSV artifact to run deterministic fail-closed verification, mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn" href="/portal">Enterprise Developer Console (Keys · History · Webhooks)</a>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">BioTrial Vault (21 CFR Part 11 Pharma) <span>&middot; Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing">1. Overview</a>
+      <a href="/" aria-current="page">2. Live App</a>
+      <a href="/whitepaper">3. White Paper</a>
+      <a href="/deck">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 2 of 4 &middot; Live Interactive Product Workbench (Compliance)</span>
+    <span>Solid ink = verified &middot; Dashed hatch = human sign-off &middot; Double rule = stopped</span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow">Live Product Workbench &middot; Zero-PHI Clinical Trial Vault</div>
+      <h1>BioTrial Vault (21 CFR Part 11 Pharma): <em>strip patient names locally, then seal the vault.</em></h1>
+      <p class="sf-lead">Type or paste raw clinical rows on the left. Names and birth dates are scrubbed in your own browser before a single byte touches the server.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','biotrial-vault_report.pdf',{token:tok})">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','biotrial-vault_dossier.zip',{token:tok})">Download Signed ZIP</button>
+        <a class="sf-btn" href="/portal">Developer Console</a>
         <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </section>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <section class="sf-card">
+        <div class="sf-eyebrow">1. Raw File (Stays on Your Laptop)</div>
+        <h2>Paste Subject Rows</h2>
+        <textarea id="rawPhi" rows="5" class="sf-input" style="width:100%;font-family:var(--sf-mono);font-size:12.5px;" oninput="scrubPhi()">subject_name,dob,lab_score,status
+Jane Doe,1981-04-12,96.4,pass
+Robert Chen,1974-09-03,94.1,pass
+Maria Silva,1989-11-22,98.0,pass</textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadScrubbed()">Upload Scrubbed Rows &rarr;</button>
+        </div>
+      </section>
+      <section class="sf-card">
+        <div class="sf-eyebrow">2. Scrubbed Output (Sent to Vault)</div>
+        <div style="margin:6px 0 10px;"><span class="sf-state-verified">NAMES &amp; DOB STRIPPED LOCALLY</span></div>
+        <pre id="scrubOut" class="sf-pre" style="max-height:150px;"></pre>
+      </section>
+    </div>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <div class="sf-card">
+        <div class="sf-eyebrow">Batch CSV Verification</div>
+        <h3>Upload Your Own CSV File</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <div class="sf-eyebrow">Signed Logbook Receipt</div>
+        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
       </div>
     </div>
 
     <div id="authHost"></div>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Upload CSV Artifact</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
-        <div style="margin-top:10px;">
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','biotrial-vault_report.pdf',{token:tok})">Download PDF 1.4 Report</button>
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','biotrial-vault_dossier.zip',{token:tok})">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <h3>Pro Plan · $499 / mo</h3>
-        <p style="color:var(--sf-muted);font-size:13px;">10 seats · Unlimited CSV uploads, PDF 1.4 / ZIP dossiers, scoped API keys &amp; webhooks.</p>
-        <button class="sf-btn sf-btn-primary" onclick="checkout('biotrial-vault_pro')">Start Pro Checkout</button>
-        <button class="sf-btn" onclick="checkout('biotrial-vault_enterprise')">Enterprise ($1,999/mo)</button>
-      </div>
+    <div class="sf-boundary">
+      <strong>What this workbench does not replace:</strong> BioTrial Vault (21 CFR Part 11 Pharma) runs automatic compliance checks and seals the logbook; licensed human specialists still stamp final release.
     </div>
+  </main>
 
-    <div class="sf-card">
-      <h3>Signed Verification Output</h3>
-      <pre class="sf-pre" id="out">Authenticating workspace...</pre>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> BioTrial Vault (21 CFR Part 11 Pharma) runs deterministic <em>in-silico</em> compliance verification; formal domain review remains required.</div>
-  </div>
-  <script src="/ui/signal-desk.js"></script>
+  <footer class="sf-footer">
+    <p>BioTrial Vault (21 CFR Part 11 Pharma) &middot; Native Product Workbench &middot; Powered by <code>SignalForge Kit</code></p>
+  </footer>
   <script>
     let tok = "";
-    SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.SignalDesk) {
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        init();
+      }
+    });
     async function init() {
-      const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "biotrial-vault_demo", actor: "dev@biotrial-vault.io", role: "founder" } });
-      tok = r.data.token || "";
-      await uploadSample();
+      try {
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "biotrial-vault_demo", actor: "dev@biotrial-vault.io", role: "founder" } });
+        tok = (r.data && r.data.token) || "";
+      } catch (_e) {}
     }
     async function uploadSelected() {
       const f = document.getElementById("csvFile").files[0];
@@ -66,11 +110,22 @@
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }
-    async function checkout(plan_id) {
-      const r = await SignalDesk.apiFetch("/api/billing/checkout", { method: "POST", body: { plan_id } });
+    function scrubPhi() {
+      const lines = document.getElementById("rawPhi").value.trim().split(/\r?\n/);
+      const out = ["subject_id,dob,lab_score,status"];
+      lines.slice(1).forEach((ln, idx) => {
+        const parts = ln.split(",");
+        if (parts.length >= 4) out.push("SUBJ-0" + (481 + idx) + ",[REDACTED]," + parts[2] + "," + parts[3]);
+      });
+      document.getElementById("scrubOut").textContent = out.join("\n");
+      return out.join("\n");
+    }
+    async function uploadScrubbed() {
+      const csv = scrubPhi();
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }
-    init();
+    window.addEventListener("DOMContentLoaded", scrubPhi);
   </script>
 </body>
 </html>

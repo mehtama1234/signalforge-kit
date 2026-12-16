@@ -3,57 +3,105 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FinAudit Desk (SOX & AML) — Powered by SignalForge Kit</title>
+  <title>FinAudit Desk (SOX &amp; AML) &mdash; Live Workbench</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge SaaS · Finance Workspace</div>
-      <h1>FinAudit Desk (SOX & AML)</h1>
-      <p class="sf-lead">Upload a real CSV artifact to run deterministic fail-closed verification, mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn" href="/portal">Enterprise Developer Console (Keys · History · Webhooks)</a>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">FinAudit Desk (SOX &amp; AML) <span>&middot; Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing">1. Overview</a>
+      <a href="/" aria-current="page">2. Live App</a>
+      <a href="/whitepaper">3. White Paper</a>
+      <a href="/deck">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 2 of 4 &middot; Live Interactive Product Workbench (Finance)</span>
+    <span>Solid ink = verified &middot; Dashed hatch = human sign-off &middot; Double rule = stopped</span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow">Live Product Workbench &middot; Bank vs. ERP Tie-Out Desk</div>
+      <h1>FinAudit Desk (SOX &amp; AML): <em>penny-exact ledger reconciliation.</em></h1>
+      <p class="sf-lead">Compare cleared bank rows against booked ERP journal entries side by side. Even a $0.01 gap halts quarter-end close until a CPA resolves and stamps it.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','finaudit-desk_report.pdf',{token:tok})">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','finaudit-desk_dossier.zip',{token:tok})">Download Signed ZIP</button>
+        <a class="sf-btn" href="/portal">Developer Console</a>
         <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="sf-eyebrow">Split-Pane Tie-Out &middot; Q4 Close Batch</div>
+          <h2 style="margin:2px 0 0;">Variance: <span id="finVar" style="color:var(--sf-ink);">$0.00</span></h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span id="finBadge" class="sf-state-verified">RECONCILED &middot; READY FOR CPA</span>
+          <button type="button" class="sf-btn sf-btn-danger sf-btn-sm" onclick="toggleFinGap(true)">Inject $0.01 Discrepancy</button>
+          <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="toggleFinGap(false)">Reconcile Clean</button>
+        </div>
+      </div>
+      <table class="sf-table">
+        <thead><tr><th>Entry ID</th><th>Bank Cleared Feed</th><th>ERP Journal Booked</th><th>Difference</th><th>Gate Status</th></tr></thead>
+        <tbody>
+          <tr><td><code>TX-4018</code></td><td>$142,500.00</td><td>$142,500.00</td><td>$0.00</td><td><span class="sf-state-verified">MATCHED</span></td></tr>
+          <tr><td><code>TX-4019</code></td><td>$88,320.50</td><td>$88,320.50</td><td>$0.00</td><td><span class="sf-state-verified">MATCHED</span></td></tr>
+          <tr id="finRow3"><td><code>TX-4020</code></td><td>$64,110.25</td><td id="finErp3">$64,110.25</td><td id="finDiff3">$0.00</td><td><span id="finSt3" class="sf-state-verified">MATCHED</span></td></tr>
+          <tr><td><code>TX-4021</code></td><td>$19,405.00</td><td>$19,405.00</td><td>$0.00</td><td><span class="sf-state-verified">MATCHED</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <div class="sf-card">
+        <div class="sf-eyebrow">Batch CSV Verification</div>
+        <h3>Upload Your Own CSV File</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <div class="sf-eyebrow">Signed Logbook Receipt</div>
+        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
       </div>
     </div>
 
     <div id="authHost"></div>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Upload CSV Artifact</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
-        <div style="margin-top:10px;">
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','finaudit-desk_report.pdf',{token:tok})">Download PDF 1.4 Report</button>
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','finaudit-desk_dossier.zip',{token:tok})">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <h3>Pro Plan · $499 / mo</h3>
-        <p style="color:var(--sf-muted);font-size:13px;">10 seats · Unlimited CSV uploads, PDF 1.4 / ZIP dossiers, scoped API keys &amp; webhooks.</p>
-        <button class="sf-btn sf-btn-primary" onclick="checkout('finaudit-desk_pro')">Start Pro Checkout</button>
-        <button class="sf-btn" onclick="checkout('finaudit-desk_enterprise')">Enterprise ($1,999/mo)</button>
-      </div>
+    <div class="sf-boundary">
+      <strong>What this workbench does not replace:</strong> FinAudit Desk (SOX &amp; AML) runs automatic finance checks and seals the logbook; licensed human specialists still stamp final release.
     </div>
+  </main>
 
-    <div class="sf-card">
-      <h3>Signed Verification Output</h3>
-      <pre class="sf-pre" id="out">Authenticating workspace...</pre>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> FinAudit Desk (SOX & AML) runs deterministic <em>in-silico</em> finance verification; formal domain review remains required.</div>
-  </div>
-  <script src="/ui/signal-desk.js"></script>
+  <footer class="sf-footer">
+    <p>FinAudit Desk (SOX &amp; AML) &middot; Native Product Workbench &middot; Powered by <code>SignalForge Kit</code></p>
+  </footer>
   <script>
     let tok = "";
-    SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.SignalDesk) {
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        init();
+      }
+    });
     async function init() {
-      const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "finaudit-desk_demo", actor: "dev@finaudit-desk.io", role: "founder" } });
-      tok = r.data.token || "";
-      await uploadSample();
+      try {
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "finaudit-desk_demo", actor: "dev@finaudit-desk.io", role: "founder" } });
+        tok = (r.data && r.data.token) || "";
+      } catch (_e) {}
     }
     async function uploadSelected() {
       const f = document.getElementById("csvFile").files[0];
@@ -66,11 +114,26 @@
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }
-    async function checkout(plan_id) {
-      const r = await SignalDesk.apiFetch("/api/billing/checkout", { method: "POST", body: { plan_id } });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    async function toggleFinGap(hasGap) {
+      document.getElementById("finVar").textContent = hasGap ? "$0.01 (STOPPED)" : "$0.00";
+      document.getElementById("finVar").style.color = hasGap ? "#9b4019" : "#211a16";
+      document.getElementById("finErp3").textContent = hasGap ? "$64,110.24" : "$64,110.25";
+      document.getElementById("finDiff3").textContent = hasGap ? "-$0.01" : "$0.00";
+      const st3 = document.getElementById("finSt3");
+      const badge = document.getElementById("finBadge");
+      if (hasGap) {
+        st3.className = "sf-state-conflict"; st3.textContent = "MISMATCH · HELD";
+        badge.className = "sf-state-conflict"; badge.textContent = "CLOSE BLOCKED · $0.01 GAP";
+      } else {
+        st3.className = "sf-state-verified"; st3.textContent = "MATCHED";
+        badge.className = "sf-state-verified"; badge.textContent = "RECONCILED · READY FOR CPA";
+      }
+      const csv = "entry_id,variance,status\nTX-4018,0.00,pass\nTX-4019,0.00,pass\nTX-4020," + (hasGap ? "0.01,fail" : "0.00,pass") + "\nTX-4021,0.00,pass";
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      }
     }
-    init();
   </script>
 </body>
 </html>

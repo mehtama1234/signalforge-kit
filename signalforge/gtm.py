@@ -757,6 +757,338 @@ def build_whitepaper_html(
 """
 
 
+def build_workbench_html(slug: str, name: str, template: str = "compliance") -> str:
+    """Build a domain-native live product workbench (`index.html`) with distinct UX per startup vertical."""
+    s_name, s_slug, s_tpl = _esc(name), _esc(slug), _esc(template.title())
+    prof = _startup_visual_profile(slug, template, 85.0)
+    domain = str(prof["domain"])
+
+    if domain == "robotics":
+        hero_eyebrow = "Live Product Workbench &middot; Robot Cell Safety Desk"
+        hero_title = f"{s_name}: <em>live force-wall &amp; joint-torque simulator.</em>"
+        hero_lead = "Test robot cell torque and speed limits before pushing firmware to the floor. Any reading over 150 N triggers an immediate stop and seals the black-box log."
+        workspace_body = """    <div class="sf-grid" style="margin-bottom:20px;">
+      <section class="sf-card">
+        <div class="sf-eyebrow">Cell Controls &middot; Joint Envelope</div>
+        <h2>Test Joint Force &amp; Human-Zone Clearance</h2>
+        <label style="display:block;font-weight:600;margin:14px 0 6px;">Peak Joint Torque: <strong id="tqVal" style="color:var(--sf-accent);">118 N</strong> <span style="color:var(--sf-muted);font-weight:400;">(Stop wall: 150 N)</span></label>
+        <input id="tqSlider" type="range" min="40" max="210" value="118" oninput="updateRoboCell()" />
+        <label style="display:block;font-weight:600;margin:14px 0 6px;">Tool Center Speed: <strong id="spVal" style="color:var(--sf-accent);">180 mm/s</strong> <span style="color:var(--sf-muted);font-weight:400;">(Limit: 250 mm/s)</span></label>
+        <input id="spSlider" type="range" min="50" max="340" value="180" oninput="updateRoboCell()" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="setRoboPreset(118,180)">Run Safe Cycle</button>
+          <button type="button" class="sf-btn sf-btn-danger" onclick="setRoboPreset(184,295)">Simulate Collision Spike</button>
+          <button type="button" class="sf-btn" onclick="submitRoboRun()">Seal Black-Box Run &rarr;</button>
+        </div>
+      </section>
+      <section class="sf-card">
+        <div class="sf-eyebrow">Live Cell Status</div>
+        <div style="margin:8px 0 12px;"><span id="roboBadge" class="sf-state-verified">SAFE ENVELOPE &middot; READY FOR SAFETY ENG</span></div>
+        <svg viewBox="0 0 440 164" width="100%" role="img" aria-label="Live joint torque gauge">
+          <rect x="4" y="8" width="432" height="148" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.3" />
+          <text x="18" y="32" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">FORCE BAR vs. 150 N E-STOP WALL</text>
+          <rect x="18" y="46" width="400" height="28" rx="3" fill="#ece4d5" stroke="#dccfba" stroke-width="1" />
+          <rect id="tqBar" x="18" y="46" width="224" height="28" rx="3" fill="#211a16" />
+          <line x1="304" y1="38" x2="304" y2="82" stroke="#9b4019" stroke-width="2" stroke-dasharray="4 3" />
+          <text x="304" y="98" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#9b4019">150 N STOP WALL</text>
+          <text id="roboSummary" x="18" y="136" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">Peak 118 N &middot; Speed 180 mm/s &middot; 0 breaches</text>
+        </svg>
+      </section>
+    </div>"""
+        workspace_js = """    function setRoboPreset(tq, sp) {
+      document.getElementById("tqSlider").value = tq;
+      document.getElementById("spSlider").value = sp;
+      updateRoboCell();
+    }
+    function updateRoboCell() {
+      const tq = parseInt(document.getElementById("tqSlider").value, 10);
+      const sp = parseInt(document.getElementById("spSlider").value, 10);
+      document.getElementById("tqVal").textContent = tq + " N";
+      document.getElementById("spVal").textContent = sp + " mm/s";
+      const w = Math.min(400, Math.round((tq / 210) * 400));
+      const bar = document.getElementById("tqBar");
+      bar.setAttribute("width", String(w));
+      const bad = (tq > 150) || (sp > 250);
+      bar.setAttribute("fill", bad ? "#9b4019" : "#211a16");
+      const badge = document.getElementById("roboBadge");
+      if (bad) {
+        badge.className = "sf-state-conflict";
+        badge.textContent = "E-STOP TRIGGERED · FIRMWARE BLOCKED";
+        document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · SAFETY WALL BREACHED";
+      } else {
+        badge.className = "sf-state-verified";
+        badge.textContent = "SAFE ENVELOPE · READY FOR SAFETY ENG";
+        document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · 0 breaches";
+      }
+    }
+    async function submitRoboRun() {
+      const tq = parseInt(document.getElementById("tqSlider").value, 10);
+      const sp = parseInt(document.getElementById("spSlider").value, 10);
+      const st1 = tq > 150 ? "fail" : "pass";
+      const st2 = sp > 250 ? "fail" : "pass";
+      const csv = "joint,metric,status\\nJ1-J6_torque," + tq + "," + st1 + "\\nTCP_speed," + sp + "," + st2 + "\\nE_stop_circuit,100,pass";
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }"""
+    elif domain == "finance":
+        hero_eyebrow = "Live Product Workbench &middot; Bank vs. ERP Tie-Out Desk"
+        hero_title = f"{s_name}: <em>penny-exact ledger reconciliation.</em>"
+        hero_lead = "Compare cleared bank rows against booked ERP journal entries side by side. Even a $0.01 gap halts quarter-end close until a CPA resolves and stamps it."
+        workspace_body = """    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="sf-eyebrow">Split-Pane Tie-Out &middot; Q4 Close Batch</div>
+          <h2 style="margin:2px 0 0;">Variance: <span id="finVar" style="color:var(--sf-ink);">$0.00</span></h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span id="finBadge" class="sf-state-verified">RECONCILED &middot; READY FOR CPA</span>
+          <button type="button" class="sf-btn sf-btn-danger sf-btn-sm" onclick="toggleFinGap(true)">Inject $0.01 Discrepancy</button>
+          <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="toggleFinGap(false)">Reconcile Clean</button>
+        </div>
+      </div>
+      <table class="sf-table">
+        <thead><tr><th>Entry ID</th><th>Bank Cleared Feed</th><th>ERP Journal Booked</th><th>Difference</th><th>Gate Status</th></tr></thead>
+        <tbody>
+          <tr><td><code>TX-4018</code></td><td>$142,500.00</td><td>$142,500.00</td><td>$0.00</td><td><span class="sf-state-verified">MATCHED</span></td></tr>
+          <tr><td><code>TX-4019</code></td><td>$88,320.50</td><td>$88,320.50</td><td>$0.00</td><td><span class="sf-state-verified">MATCHED</span></td></tr>
+          <tr id="finRow3"><td><code>TX-4020</code></td><td>$64,110.25</td><td id="finErp3">$64,110.25</td><td id="finDiff3">$0.00</td><td><span id="finSt3" class="sf-state-verified">MATCHED</span></td></tr>
+          <tr><td><code>TX-4021</code></td><td>$19,405.00</td><td>$19,405.00</td><td>$0.00</td><td><span class="sf-state-verified">MATCHED</span></td></tr>
+        </tbody>
+      </table>
+    </section>"""
+        workspace_js = """    async function toggleFinGap(hasGap) {
+      document.getElementById("finVar").textContent = hasGap ? "$0.01 (STOPPED)" : "$0.00";
+      document.getElementById("finVar").style.color = hasGap ? "#9b4019" : "#211a16";
+      document.getElementById("finErp3").textContent = hasGap ? "$64,110.24" : "$64,110.25";
+      document.getElementById("finDiff3").textContent = hasGap ? "-$0.01" : "$0.00";
+      const st3 = document.getElementById("finSt3");
+      const badge = document.getElementById("finBadge");
+      if (hasGap) {
+        st3.className = "sf-state-conflict"; st3.textContent = "MISMATCH · HELD";
+        badge.className = "sf-state-conflict"; badge.textContent = "CLOSE BLOCKED · $0.01 GAP";
+      } else {
+        st3.className = "sf-state-verified"; st3.textContent = "MATCHED";
+        badge.className = "sf-state-verified"; badge.textContent = "RECONCILED · READY FOR CPA";
+      }
+      const csv = "entry_id,variance,status\\nTX-4018,0.00,pass\\nTX-4019,0.00,pass\\nTX-4020," + (hasGap ? "0.01,fail" : "0.00,pass") + "\\nTX-4021,0.00,pass";
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      }
+    }"""
+    elif domain == "iot":
+        hero_eyebrow = "Live Product Workbench &middot; Edge Sensor Fleet Triage"
+        hero_title = f"{s_name}: <em>live sensor drift &amp; batch quarantine.</em>"
+        hero_lead = "Inspect every edge node against its calibration band. Isolate drifting firmware batches with one click and seal a calibration slip for field engineering."
+        workspace_body = """    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="sf-eyebrow">Active Fleet &middot; 6 Edge Sensor Nodes</div>
+          <h2 style="margin:2px 0 0;">Click a node or quarantine the drifting firmware batch</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span id="iotBadge" class="sf-state-conflict">1 NODE DRIFTING &middot; BATCH HELD</span>
+          <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="quarantineNode(true)">Quarantine NODE-02</button>
+          <button type="button" class="sf-btn sf-btn-sm" onclick="quarantineNode(false)">Reset Live Stream</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-01</div><strong style="font-size:20px;">22.4 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div id="node2Card" class="sf-card" style="padding:14px;border-color:#9b4019;background:#f2e4e0;"><div class="sf-eyebrow" style="color:#9b4019;">NODE-02 &middot; FW 2.4</div><strong style="font-size:20px;color:#9b4019;">27.2 C</strong><div style="margin-top:6px;"><span id="node2St" class="sf-state-conflict">DRIFT +4.8 C</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-03</div><strong style="font-size:20px;">22.1 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-04</div><strong style="font-size:20px;">22.3 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-05</div><strong style="font-size:20px;">21.9 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-06</div><strong style="font-size:20px;">22.5 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+      </div>
+    </section>"""
+        workspace_js = """    async function quarantineNode(iso) {
+      const c = document.getElementById("node2Card");
+      const st = document.getElementById("node2St");
+      const b = document.getElementById("iotBadge");
+      if (iso) {
+        c.style.background = "#fbf8f2"; c.style.borderStyle = "dashed"; c.style.borderColor = "#7d7268";
+        st.className = "sf-state-waiting"; st.textContent = "QUARANTINED";
+        b.className = "sf-state-verified"; b.textContent = "FLEET HEALTHY · 5/5 ACTIVE IN BAND";
+      } else {
+        c.style.background = "#f2e4e0"; c.style.borderStyle = "solid"; c.style.borderColor = "#9b4019";
+        st.className = "sf-state-conflict"; st.textContent = "DRIFT +4.8 C";
+        b.className = "sf-state-conflict"; b.textContent = "1 NODE DRIFTING · BATCH HELD";
+      }
+      const csv = "node_id,temp_c,status\\nNODE-01,22.4,pass\\nNODE-02,27.2," + (iso ? "pass" : "fail") + "\\nNODE-03,22.1,pass\\nNODE-04,22.3,pass";
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      }
+    }"""
+    elif domain == "medical":
+        hero_eyebrow = "Live Product Workbench &middot; Design History Traceability Desk"
+        hero_title = f"{s_name}: <em>bench test to 510(k) traceability matrix.</em>"
+        hero_lead = "Link every hardware bench run directly to its safety requirement. If any single requirement fails, the filing binder locks automatically until resolved and signed."
+        workspace_body = """    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="sf-eyebrow">Design History Matrix &middot; Rev 4.2 Bench Run</div>
+          <h2 style="margin:2px 0 0;">Click any requirement to simulate a bench failure</h2>
+        </div>
+        <span id="medBadge" class="sf-state-verified">4 OF 4 REQUIREMENTS VERIFIED</span>
+      </div>
+      <table class="sf-table">
+        <thead><tr><th>Req ID</th><th>Safety Requirement</th><th>Measured Value</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>REQ-001</code></td><td>Dielectric insulation leakage &lt; 10 uA</td><td>2.1 uA</td><td><span class="sf-state-verified">PASSED</span></td><td><span class="sf-mono" style="color:var(--sf-muted);">Locked</span></td></tr>
+          <tr><td><code>REQ-002</code></td><td>Thermal cutoff below 41.0 C</td><td id="medVal2">38.4 C</td><td><span id="medSt2" class="sf-state-verified">PASSED</span></td><td><button type="button" class="sf-btn sf-btn-sm sf-btn-danger" onclick="toggleMedFail()">Toggle Fault</button></td></tr>
+          <tr><td><code>REQ-003</code></td><td>EMC shielding immunity pass</td><td>0 drops</td><td><span class="sf-state-verified">PASSED</span></td><td><span class="sf-mono" style="color:var(--sf-muted);">Locked</span></td></tr>
+          <tr><td><code>REQ-004</code></td><td>Firmware boot CRC signature</td><td>Match</td><td><span class="sf-state-verified">PASSED</span></td><td><span class="sf-mono" style="color:var(--sf-muted);">Locked</span></td></tr>
+        </tbody>
+      </table>
+    </section>"""
+        workspace_js = """    let medFault = false;
+    async function toggleMedFail() {
+      medFault = !medFault;
+      document.getElementById("medVal2").textContent = medFault ? "43.6 C (OVER)" : "38.4 C";
+      const st = document.getElementById("medSt2");
+      const b = document.getElementById("medBadge");
+      if (medFault) {
+        st.className = "sf-state-conflict"; st.textContent = "FAILED · HELD";
+        b.className = "sf-state-conflict"; b.textContent = "FILING LOCKED · REQ-002 FAILED";
+      } else {
+        st.className = "sf-state-verified"; st.textContent = "PASSED";
+        b.className = "sf-state-verified"; b.textContent = "4 OF 4 REQUIREMENTS VERIFIED";
+      }
+      const csv = "req_id,value,status\\nREQ-001,2.1,pass\\nREQ-002," + (medFault ? "43.6,fail" : "38.4,pass") + "\\nREQ-003,0,pass\\nREQ-004,1,pass";
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      }
+    }"""
+    else:
+        hero_eyebrow = "Live Product Workbench &middot; Zero-PHI Clinical Trial Vault"
+        hero_title = f"{s_name}: <em>strip patient names locally, then seal the vault.</em>"
+        hero_lead = "Type or paste raw clinical rows on the left. Names and birth dates are scrubbed in your own browser before a single byte touches the server."
+        workspace_body = """    <div class="sf-grid" style="margin-bottom:20px;">
+      <section class="sf-card">
+        <div class="sf-eyebrow">1. Raw File (Stays on Your Laptop)</div>
+        <h2>Paste Subject Rows</h2>
+        <textarea id="rawPhi" rows="5" class="sf-input" style="width:100%;font-family:var(--sf-mono);font-size:12.5px;" oninput="scrubPhi()">subject_name,dob,lab_score,status
+Jane Doe,1981-04-12,96.4,pass
+Robert Chen,1974-09-03,94.1,pass
+Maria Silva,1989-11-22,98.0,pass</textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadScrubbed()">Upload Scrubbed Rows &rarr;</button>
+        </div>
+      </section>
+      <section class="sf-card">
+        <div class="sf-eyebrow">2. Scrubbed Output (Sent to Vault)</div>
+        <div style="margin:6px 0 10px;"><span class="sf-state-verified">NAMES &amp; DOB STRIPPED LOCALLY</span></div>
+        <pre id="scrubOut" class="sf-pre" style="max-height:150px;"></pre>
+      </section>
+    </div>"""
+        workspace_js = """    function scrubPhi() {
+      const lines = document.getElementById("rawPhi").value.trim().split(/\\r?\\n/);
+      const out = ["subject_id,dob,lab_score,status"];
+      lines.slice(1).forEach((ln, idx) => {
+        const parts = ln.split(",");
+        if (parts.length >= 4) out.push("SUBJ-0" + (481 + idx) + ",[REDACTED]," + parts[2] + "," + parts[3]);
+      });
+      document.getElementById("scrubOut").textContent = out.join("\\n");
+      return out.join("\\n");
+    }
+    async function uploadScrubbed() {
+      const csv = scrubPhi();
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }
+    window.addEventListener("DOMContentLoaded", scrubPhi);"""
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{s_name} &mdash; Live Workbench</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
+</head>
+<body>
+{_editorial_appbar(s_name, "app")}
+  <div class="sf-stepstrip">
+    <span>Step 2 of 4 &middot; Live Interactive Product Workbench ({s_tpl})</span>
+    <span>Solid ink = verified &middot; Dashed hatch = human sign-off &middot; Double rule = stopped</span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow">{hero_eyebrow}</div>
+      <h1>{hero_title}</h1>
+      <p class="sf-lead">{hero_lead}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','{s_slug}_report.pdf',{{token:tok}})">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','{s_slug}_dossier.zip',{{token:tok}})">Download Signed ZIP</button>
+        <a class="sf-btn" href="/portal">Developer Console</a>
+        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </section>
+
+{workspace_body}
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <div class="sf-card">
+        <div class="sf-eyebrow">Batch CSV Verification</div>
+        <h3>Upload Your Own CSV File</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <div class="sf-eyebrow">Signed Logbook Receipt</div>
+        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
+      </div>
+    </div>
+
+    <div id="authHost"></div>
+
+    <div class="sf-boundary">
+      <strong>What this workbench does not replace:</strong> {s_name} runs automatic {s_tpl.lower()} checks and seals the logbook; licensed human specialists still stamp final release.
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>{s_name} &middot; Native Product Workbench &middot; Powered by <code>SignalForge Kit</code></p>
+  </footer>
+  <script>
+    let tok = "";
+    window.addEventListener("DOMContentLoaded", () => {{
+      if (window.SignalDesk) {{
+        SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});
+        init();
+      }}
+    }});
+    async function init() {{
+      try {{
+        const r = await SignalDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{s_slug}_demo", actor: "dev@{s_slug}.io", role: "founder" }} }});
+        tok = (r.data && r.data.token) || "";
+      }} catch (_e) {{}}
+    }}
+    async function uploadSelected() {{
+      const f = document.getElementById("csvFile").files[0];
+      if (!f) {{ alert("Choose a .csv file first."); return; }}
+      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }}
+    async function uploadSample() {{
+      const csv = "item_id,metric,status\\nITM-01,98.4,pass\\nITM-02,96.1,pass\\nITM-03,99.0,pass\\nITM-04,95.2,pass";
+      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csv }}, token: tok }});
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }}
+{workspace_js}
+  </script>
+</body>
+</html>
+"""
+
+
 def build_gtm_bundle(
     slug: str,
     name: str,

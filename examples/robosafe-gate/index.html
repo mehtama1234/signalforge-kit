@@ -3,57 +3,111 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RoboSafe Gate (ISO 10218 Robotics) — Powered by SignalForge Kit</title>
+  <title>RoboSafe Gate (ISO 10218 Robotics) &mdash; Live Workbench</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge SaaS · Telemetry Workspace</div>
-      <h1>RoboSafe Gate (ISO 10218 Robotics)</h1>
-      <p class="sf-lead">Upload a real CSV artifact to run deterministic fail-closed verification, mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn" href="/portal">Enterprise Developer Console (Keys · History · Webhooks)</a>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/landing">RoboSafe Gate (ISO 10218 Robotics) <span>&middot; Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/landing">1. Overview</a>
+      <a href="/" aria-current="page">2. Live App</a>
+      <a href="/whitepaper">3. White Paper</a>
+      <a href="/deck">4. 12-Slide Deck</a>
+      <a href="/portal">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 2 of 4 &middot; Live Interactive Product Workbench (Telemetry)</span>
+    <span>Solid ink = verified &middot; Dashed hatch = human sign-off &middot; Double rule = stopped</span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow">Live Product Workbench &middot; Robot Cell Safety Desk</div>
+      <h1>RoboSafe Gate (ISO 10218 Robotics): <em>live force-wall &amp; joint-torque simulator.</em></h1>
+      <p class="sf-lead">Test robot cell torque and speed limits before pushing firmware to the floor. Any reading over 150 N triggers an immediate stop and seals the black-box log.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','robosafe-gate_report.pdf',{token:tok})">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','robosafe-gate_dossier.zip',{token:tok})">Download Signed ZIP</button>
+        <a class="sf-btn" href="/portal">Developer Console</a>
         <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
+      </div>
+    </section>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <section class="sf-card">
+        <div class="sf-eyebrow">Cell Controls &middot; Joint Envelope</div>
+        <h2>Test Joint Force &amp; Human-Zone Clearance</h2>
+        <label style="display:block;font-weight:600;margin:14px 0 6px;">Peak Joint Torque: <strong id="tqVal" style="color:var(--sf-accent);">118 N</strong> <span style="color:var(--sf-muted);font-weight:400;">(Stop wall: 150 N)</span></label>
+        <input id="tqSlider" type="range" min="40" max="210" value="118" oninput="updateRoboCell()" />
+        <label style="display:block;font-weight:600;margin:14px 0 6px;">Tool Center Speed: <strong id="spVal" style="color:var(--sf-accent);">180 mm/s</strong> <span style="color:var(--sf-muted);font-weight:400;">(Limit: 250 mm/s)</span></label>
+        <input id="spSlider" type="range" min="50" max="340" value="180" oninput="updateRoboCell()" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="setRoboPreset(118,180)">Run Safe Cycle</button>
+          <button type="button" class="sf-btn sf-btn-danger" onclick="setRoboPreset(184,295)">Simulate Collision Spike</button>
+          <button type="button" class="sf-btn" onclick="submitRoboRun()">Seal Black-Box Run &rarr;</button>
+        </div>
+      </section>
+      <section class="sf-card">
+        <div class="sf-eyebrow">Live Cell Status</div>
+        <div style="margin:8px 0 12px;"><span id="roboBadge" class="sf-state-verified">SAFE ENVELOPE &middot; READY FOR SAFETY ENG</span></div>
+        <svg viewBox="0 0 440 164" width="100%" role="img" aria-label="Live joint torque gauge">
+          <rect x="4" y="8" width="432" height="148" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.3" />
+          <text x="18" y="32" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">FORCE BAR vs. 150 N E-STOP WALL</text>
+          <rect x="18" y="46" width="400" height="28" rx="3" fill="#ece4d5" stroke="#dccfba" stroke-width="1" />
+          <rect id="tqBar" x="18" y="46" width="224" height="28" rx="3" fill="#211a16" />
+          <line x1="304" y1="38" x2="304" y2="82" stroke="#9b4019" stroke-width="2" stroke-dasharray="4 3" />
+          <text x="304" y="98" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#9b4019">150 N STOP WALL</text>
+          <text id="roboSummary" x="18" y="136" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">Peak 118 N &middot; Speed 180 mm/s &middot; 0 breaches</text>
+        </svg>
+      </section>
+    </div>
+
+    <div class="sf-grid" style="margin-bottom:20px;">
+      <div class="sf-card">
+        <div class="sf-eyebrow">Batch CSV Verification</div>
+        <h3>Upload Your Own CSV File</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <div class="sf-eyebrow">Signed Logbook Receipt</div>
+        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
       </div>
     </div>
 
     <div id="authHost"></div>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Upload CSV Artifact</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
-        <div style="margin-top:10px;">
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','robosafe-gate_report.pdf',{token:tok})">Download PDF 1.4 Report</button>
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','robosafe-gate_dossier.zip',{token:tok})">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <h3>Pro Plan · $499 / mo</h3>
-        <p style="color:var(--sf-muted);font-size:13px;">10 seats · Unlimited CSV uploads, PDF 1.4 / ZIP dossiers, scoped API keys &amp; webhooks.</p>
-        <button class="sf-btn sf-btn-primary" onclick="checkout('robosafe-gate_pro')">Start Pro Checkout</button>
-        <button class="sf-btn" onclick="checkout('robosafe-gate_enterprise')">Enterprise ($1,999/mo)</button>
-      </div>
+    <div class="sf-boundary">
+      <strong>What this workbench does not replace:</strong> RoboSafe Gate (ISO 10218 Robotics) runs automatic telemetry checks and seals the logbook; licensed human specialists still stamp final release.
     </div>
+  </main>
 
-    <div class="sf-card">
-      <h3>Signed Verification Output</h3>
-      <pre class="sf-pre" id="out">Authenticating workspace...</pre>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> RoboSafe Gate (ISO 10218 Robotics) runs deterministic <em>in-silico</em> telemetry verification; formal domain review remains required.</div>
-  </div>
-  <script src="/ui/signal-desk.js"></script>
+  <footer class="sf-footer">
+    <p>RoboSafe Gate (ISO 10218 Robotics) &middot; Native Product Workbench &middot; Powered by <code>SignalForge Kit</code></p>
+  </footer>
   <script>
     let tok = "";
-    SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.SignalDesk) {
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        init();
+      }
+    });
     async function init() {
-      const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "robosafe-gate_demo", actor: "dev@robosafe-gate.io", role: "founder" } });
-      tok = r.data.token || "";
-      await uploadSample();
+      try {
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "robosafe-gate_demo", actor: "dev@robosafe-gate.io", role: "founder" } });
+        tok = (r.data && r.data.token) || "";
+      } catch (_e) {}
     }
     async function uploadSelected() {
       const f = document.getElementById("csvFile").files[0];
@@ -66,11 +120,41 @@
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }
-    async function checkout(plan_id) {
-      const r = await SignalDesk.apiFetch("/api/billing/checkout", { method: "POST", body: { plan_id } });
+    function setRoboPreset(tq, sp) {
+      document.getElementById("tqSlider").value = tq;
+      document.getElementById("spSlider").value = sp;
+      updateRoboCell();
+    }
+    function updateRoboCell() {
+      const tq = parseInt(document.getElementById("tqSlider").value, 10);
+      const sp = parseInt(document.getElementById("spSlider").value, 10);
+      document.getElementById("tqVal").textContent = tq + " N";
+      document.getElementById("spVal").textContent = sp + " mm/s";
+      const w = Math.min(400, Math.round((tq / 210) * 400));
+      const bar = document.getElementById("tqBar");
+      bar.setAttribute("width", String(w));
+      const bad = (tq > 150) || (sp > 250);
+      bar.setAttribute("fill", bad ? "#9b4019" : "#211a16");
+      const badge = document.getElementById("roboBadge");
+      if (bad) {
+        badge.className = "sf-state-conflict";
+        badge.textContent = "E-STOP TRIGGERED · FIRMWARE BLOCKED";
+        document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · SAFETY WALL BREACHED";
+      } else {
+        badge.className = "sf-state-verified";
+        badge.textContent = "SAFE ENVELOPE · READY FOR SAFETY ENG";
+        document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · 0 breaches";
+      }
+    }
+    async function submitRoboRun() {
+      const tq = parseInt(document.getElementById("tqSlider").value, 10);
+      const sp = parseInt(document.getElementById("spSlider").value, 10);
+      const st1 = tq > 150 ? "fail" : "pass";
+      const st2 = sp > 250 ? "fail" : "pass";
+      const csv = "joint,metric,status\nJ1-J6_torque," + tq + "," + st1 + "\nTCP_speed," + sp + "," + st2 + "\nE_stop_circuit,100,pass";
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }
-    init();
   </script>
 </body>
 </html>
