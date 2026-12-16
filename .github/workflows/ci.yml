@@ -32,6 +32,8 @@ jobs:
         run: python tests/test_production_deploy_bundle.py
       - name: Per-Startup Real Domain Engines & All 5 Self-Contained Startup test_app.py
         run: python tests/test_per_startup_domain_engines_and_ux.py
+      - name: Server-Side Four-Eyes Approval PDF Certificates & 5 Live Interactive Previews
+        run: python tests/test_server_approvals_and_live_previews.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:

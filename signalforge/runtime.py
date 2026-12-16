@@ -12,6 +12,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 from signalforge.adapters import create_stripe_checkout_session
+from signalforge.approvals import ApprovalGateStore
 from signalforge.core import SecurityGuard, SlidingWindowRateLimiter, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
 from signalforge.delivery import deliver_signed_webhook, send_transactional_email
 from signalforge.entitlements import check_entitlements, is_admin_role, resolve_effective_tier
@@ -104,6 +105,7 @@ class SaaSApp:
         base_dir = data_dir or (Path.cwd() / ".data" / self.slug)
         base_dir.mkdir(parents=True, exist_ok=True)
         store = TenantStore(base_dir / f"{self.slug}.sqlite3")
+        approvals = ApprovalGateStore(base_dir / f"{self.slug}_approvals.sqlite3")
         guard = SecurityGuard(os.environ.get("JWT_SECRET", f"sf_dev_secret_{self.slug}_2026"))
         wh_secret = os.environ.get("STRIPE_WEBHOOK_SECRET", f"whsec_{self.slug}_dev")
         auth_limiter = SlidingWindowRateLimiter(max_requests=int(os.environ.get("SF_AUTH_RATE_LIMIT", "25")), window_seconds=60)
@@ -491,6 +493,67 @@ class SaaSApp:
                         self._send(200, zbytes, "application/zip", req_id, {"Content-Disposition": f'attachment; filename="{app_ref.slug}_dossier.zip"'})
                     return
 
+                if method == "POST" and path == "/api/approvals/request":
+                    try:
+                        req_rec = approvals.request_approval(
+                            tenant_id=tid,
+                            action_type=str(body.get("action_type") or "release_signoff"),
+                            target_resource=str(body.get("target_resource") or app_ref.slug),
+                            requester=str(body.get("requester") or actor),
+                            payload=body.get("payload") if isinstance(body.get("payload"), dict) else {},
+                            required_approvers=int(body.get("required_approvers") or 2),
+                            rationale=str(body.get("rationale") or ""),
+                        )
+                        self._json(201, {"ok": True, "request": req_rec}, req_id)
+                    except ValueError as exc:
+                        self._json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
+
+                if method == "POST" and path == "/api/approvals/vote":
+                    try:
+                        updated = approvals.cast_vote(
+                            request_id=str(body.get("request_id") or ""),
+                            approver=str(body.get("approver") or actor),
+                            decision=str(body.get("decision") or "approve"),
+                            role=str(body.get("role") or "reviewer"),
+                            comment=str(body.get("comment") or ""),
+                        )
+                        self._json(200, {"ok": True, "request": updated}, req_id)
+                    except PermissionError as exc:
+                        self._json(403, {"ok": False, "error": str(exc)}, req_id)
+                    except (ValueError, KeyError) as exc:
+                        self._json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
+
+                if method == "GET" and path.startswith("/api/approvals/") and path.endswith("/certificate.pdf"):
+                    req_id_param = path[len("/api/approvals/") : -len("/certificate.pdf")].strip("/")
+                    try:
+                        req_rec = approvals.get_request(req_id_param)
+                    except KeyError:
+                        self._json(404, {"ok": False, "error": "approval_request_not_found"}, req_id)
+                        return
+                    verdict = "DUAL_SIGNED_APPROVED" if req_rec["status"] == "approved" else f"APPROVAL_{req_rec['status'].upper()}"
+                    kpis = [
+                        ("Application", app_ref.name),
+                        ("Request ID", req_rec["request_id"]),
+                        ("Tenant", req_rec["tenant_id"]),
+                        ("Requester", req_rec["requester"]),
+                        ("Status", req_rec["status"]),
+                        ("Approvals", f"{len([v for v in req_rec['votes'] if v['decision'] == 'approve'])} / {req_rec['required_approvers']}"),
+                    ]
+                    findings = [f"Specialist {v['approver']} ({v['role']}): {v['decision'].upper()}" for v in req_rec["votes"]] or ["No specialist votes recorded yet."]
+                    pdf = build_branded_pdf(
+                        title=f"{app_ref.name} — Four-Eyes Approval Certificate",
+                        subtitle="SignalForge Dual-Control Governance Engine",
+                        verdict=verdict,
+                        receipt_sha256=req_rec["certificate_sha256"] or req_rec["request_sha256"],
+                        kpi_rows=kpis,
+                        findings=findings,
+                        charter_note=app_ref.charter_note,
+                    )
+                    self._send(200, pdf, "application/pdf", req_id, {"Content-Disposition": f'attachment; filename="{app_ref.slug}_approval_certificate.pdf"'})
+                    return
+
                 if method == "POST" and path == "/mcp":
                     st, rpc_resp = handle_mcp_jsonrpc(app_ref, body, claims, store)
                     self._json(st, rpc_resp, req_id)
@@ -535,6 +598,7 @@ class SaaSApp:
 
         def _close() -> None:
             store.close()
+            approvals.close()
             _orig_close()
 
         srv.server_close = _close  # type: ignore[method-assign]

@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IoT Telemetry QC (Edge Sensors) &mdash; Live Workbench</title>
+  <style>
+/* SignalForge Kit — Sense-to-Silicon × Signal Desk Editorial UI System (Zero-Build, Archival Paper, Zero Green) */
+:root {
+  --sf-bg: #f3ede2;
+  --sf-paper: #f4ede1;
+  --sf-surface: #fbf8f2;
+  --sf-surface-2: #ece4d5;
+  --sf-ink: #211a16;
+  --sf-muted: #5a5047;
+  --sf-accent: #9b4019;
+  --sf-accent-deep: #7a3112;
+  --sf-espresso: #3a2e26;
+  --sf-peach: #e3b98f;
+  --sf-danger: #7c2d23;
+  --sf-danger-soft: #f2e4e0;
+  --sf-border: #dccfba;
+  --sf-hatch-line: #7d7268;
+  --sf-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sf-read: "Source Serif 4", Georgia, serif;
+  --sf-sans: "Inter Tight", "IBM Plex Sans Condensed", system-ui, -apple-system, Segoe UI, sans-serif;
+  --sf-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sf-hit: 44px;
+}
+
+[data-theme="dark"] {
+  --sf-bg: #1c1815;
+  --sf-paper: #1c1815;
+  --sf-surface: #26211d;
+  --sf-surface-2: #322b25;
+  --sf-ink: #f4ede1;
+  --sf-muted: #c4b8a8;
+  --sf-accent: #d9784a;
+  --sf-accent-deep: #b85d33;
+  --sf-border: #4a4038;
+  --sf-danger: #e07a68;
+  --sf-danger-soft: #3a221e;
+  --sf-hatch-line: #9a8d80;
+}
+[data-theme="dark"] .sf-appbar,
+[data-theme="dark"] .sf-appbar__brand,
+[data-theme="dark"] .sf-appbar__nav a,
+[data-theme="dark"] .sf-chip-btn,
+[data-theme="dark"] .sf-footer { color: #f4ede1; }
+[data-theme="dark"] .sf-plate svg rect[fill="#fbf8f2"],
+[data-theme="dark"] svg rect[fill="#fbf8f2"] { fill: #26211d; }
+[data-theme="dark"] svg rect[fill="#ece4d5"],
+[data-theme="dark"] svg path[fill="#ece4d5"],
+[data-theme="dark"] svg circle[fill="#ece4d5"] { fill: #322b25; }
+[data-theme="dark"] svg rect[fill="#f2e4e0"],
+[data-theme="dark"] svg path[fill="#f2e4e0"],
+[data-theme="dark"] svg circle[fill="#f2e4e0"] { fill: #3a221e; }
+[data-theme="dark"] svg text[fill="#211a16"],
+[data-theme="dark"] svg polygon[fill="#211a16"],
+[data-theme="dark"] svg circle[fill="#211a16"] { fill: #f4ede1; }
+[data-theme="dark"] svg rect[fill="#211a16"] { fill: #f4ede1; }
+[data-theme="dark"] svg text[fill="#fbf8f2"] { fill: #1c1815; }
+[data-theme="dark"] svg text[fill="#5a5047"] { fill: #c4b8a8; }
+[data-theme="dark"] svg [stroke="#211a16"] { stroke: #d8ccb8; }
+[data-theme="dark"] svg [stroke="#dccfba"] { stroke: #4a4038; }
+[data-theme="dark"] svg [stroke="#9b4019"] { stroke: #d9784a; }
+[data-theme="dark"] svg text[fill="#9b4019"],
+[data-theme="dark"] svg polygon[fill="#9b4019"],
+[data-theme="dark"] svg rect[fill="#9b4019"],
+[data-theme="dark"] svg circle[fill="#9b4019"] { fill: #d9784a; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--sf-bg);
+  color: var(--sf-ink);
+  font-family: var(--sf-sans);
+  font-size: 15px;
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--sf-ink); outline-offset: 2px; }
+
+/* Slim single-line espresso top bar (<= 50px, zero wrapped nav links) */
+.sf-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 48px;
+  background: var(--sf-espresso);
+  color: var(--sf-paper);
+  border-bottom: 1px solid rgba(227, 185, 143, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 12px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.sf-appbar__brand {
+  font-family: var(--sf-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sf-paper);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.sf-appbar__brand span { color: var(--sf-peach); font-style: italic; font-weight: 400; }
+.sf-appbar__nav { display: flex; align-items: center; gap: 14px; }
+.sf-appbar__nav a {
+  color: var(--sf-paper);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 2px;
+}
+.sf-appbar__nav a[aria-current="page"],
+.sf-appbar__nav a:hover { color: var(--sf-peach); text-decoration: underline; text-underline-offset: 4px; }
+.sf-appbar__tools { display: flex; align-items: center; gap: 8px; }
+.sf-chip-btn {
+  background: transparent;
+  color: var(--sf-peach);
+  border: 1px solid rgba(227, 185, 143, 0.45);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: var(--sf-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  min-height: 30px;
+}
+.sf-chip-btn:hover { background: rgba(227, 185, 143, 0.14); }
+.sf-appbar :focus-visible { outline-color: var(--sf-peach); }
+
+/* Whisper-quiet step strip */
+.sf-stepstrip {
+  background: var(--sf-surface-2);
+  border-bottom: 1px solid var(--sf-border);
+  padding: 7px 20px;
+  font-family: var(--sf-mono);
+  font-size: 12px;
+  color: var(--sf-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-wrap { max-width: 1160px; margin: 0 auto; padding: 30px 22px 72px; }
+.sf-wrap--narrow { max-width: 860px; }
+.sf-hero { border-bottom: 3px double var(--sf-border); padding-bottom: 22px; margin-bottom: 24px; }
+.sf-rule-double { border: 0; border-top: 3px double var(--sf-border); margin: 26px 0; }
+.sf-eyebrow {
+  font-family: var(--sf-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sf-accent);
+}
+h1, h2, h3 { font-family: var(--sf-serif); color: var(--sf-ink); margin: 0 0 10px; font-weight: 600; }
+h1 { font-size: clamp(2rem, 1.35rem + 2vw, 2.85rem); line-height: 1.12; margin-top: 6px; letter-spacing: -0.01em; }
+h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--sf-accent); }
+h2 { font-size: 24px; line-height: 1.22; }
+h3 { font-size: 18px; line-height: 1.28; }
+.sf-lead { font-family: var(--sf-read); color: var(--sf-muted); max-width: 68ch; margin: 8px 0 16px; font-size: 17px; line-height: 1.55; }
+.sf-read { font-family: var(--sf-read); font-size: 15.5px; line-height: 1.68; max-width: 68ch; color: var(--sf-ink); }
+
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.sf-kpi-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.sf-card { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 18px 20px; }
+.sf-kpi { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 14px 16px; }
+.sf-kpi-lbl { font-family: var(--sf-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sf-muted); }
+.sf-kpi-val { font-family: var(--sf-serif); font-size: 28px; font-weight: 600; color: var(--sf-ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sf-kpi-val--focal { color: var(--sf-accent); }
+
+/* State-Line Grammar (ZERO GREEN: solid = verified, dashed+hatched = waiting, double-rule = conflict) */
+.sf-state-verified {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1.5px solid var(--sf-ink); border-radius: 3px;
+  font-family: var(--sf-mono); font-size: 12px; font-weight: 600; color: var(--sf-ink); background: var(--sf-surface);
+}
+.sf-state-waiting {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1.5px dashed var(--sf-hatch-line); border-radius: 3px;
+  font-family: var(--sf-mono); font-size: 12px; font-weight: 500; color: var(--sf-muted);
+  background: var(--sf-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 10L10 -2M6 10L10 6M-2 2L2 -2' stroke='%237d7268' stroke-opacity='.45'/%3E%3C/svg%3E");
+}
+.sf-state-conflict {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 3px double var(--sf-accent); border-radius: 3px;
+  font-family: var(--sf-mono); font-size: 12px; font-weight: 700; color: var(--sf-accent); background: var(--sf-danger-soft);
+}
+
+/* Plate & Architectural Cutaway Figure Frame */
+.sf-plate {
+  margin: 22px 0;
+  padding: 16px 18px;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-top: 2px solid var(--sf-ink);
+  border-radius: 4px;
+}
+.sf-plate__cap {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 12px; font-size: 13.5px; color: var(--sf-muted);
+}
+.sf-plate__tag {
+  font-family: var(--sf-mono); font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.1em; border: 1.25px solid var(--sf-ink); padding: 2px 8px; color: var(--sf-ink);
+}
+
+/* Before / After Interactive Wipe */
+.sf-wipe { border: 1px solid var(--sf-border); border-radius: 6px; background: var(--sf-surface); padding: 16px; margin: 18px 0; }
+.sf-wipe__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 680px) { .sf-wipe__grid { grid-template-columns: 1fr; } }
+
+/* Circular Architectural Stamp Seal (80ms press-settle) */
+.sf-stamp {
+  width: 112px; height: 112px; border-radius: 50%;
+  border: 2px dashed var(--sf-hatch-line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 8px; cursor: pointer;
+  background: var(--sf-surface-2); color: var(--sf-muted);
+  font-family: var(--sf-mono); font-size: 11px; line-height: 1.25;
+  transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+}
+.sf-stamp:active { transform: scale(0.95); }
+.sf-stamp[data-stamped="true"] {
+  border: 2.5px solid var(--sf-accent);
+  color: var(--sf-accent);
+  background: var(--sf-surface);
+  box-shadow: inset 0 0 0 3px var(--sf-surface), inset 0 0 0 4.5px var(--sf-accent);
+}
+
+/* Buttons & Inputs (>= 44px tap targets on touch/mobile) */
+.sf-authbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--sf-surface-2); border: 1px solid var(--sf-border); border-radius: 6px; padding: 11px 14px; margin-bottom: 18px; font-size: 13.5px; }
+.sf-input, select.sf-input { padding: 8px 11px; min-height: 40px; border: 1px solid var(--sf-border); border-radius: 4px; background: var(--sf-surface); color: var(--sf-ink); font-family: var(--sf-sans); font-size: 14px; }
+.sf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 15px; min-height: var(--sf-hit); border-radius: 4px;
+  border: 1.25px solid var(--sf-ink); background: var(--sf-surface); color: var(--sf-ink);
+  font-family: var(--sf-sans); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background 120ms ease;
+}
+.sf-btn:hover { background: var(--sf-surface-2); }
+.sf-btn-primary { background: var(--sf-accent); color: #fbf8f2; border-color: var(--sf-accent); }
+.sf-btn-primary:hover { background: var(--sf-accent-deep); border-color: var(--sf-accent-deep); }
+.sf-btn-danger { border-color: var(--sf-danger); color: var(--sf-danger); }
+.sf-btn-sm { padding: 5px 11px; min-height: 36px; font-size: 12.5px; }
+
+.sf-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-family: var(--sf-mono); font-size: 11.5px; font-weight: 600; background: var(--sf-surface-2); color: var(--sf-ink); border: 1px solid var(--sf-border); }
+.sf-pill-accent { background: var(--sf-accent); color: #fbf8f2; border-color: var(--sf-accent); }
+.sf-pill-danger { background: var(--sf-danger-soft); color: var(--sf-danger); border-color: var(--sf-danger); }
+
+.sf-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.sf-table th, .sf-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--sf-border); }
+.sf-table th { font-family: var(--sf-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-muted); }
+.sf-mono { font-family: var(--sf-mono); font-size: 12.5px; }
+pre.sf-pre { background: #231f1c; color: #f4ede1; padding: 14px; border-radius: 6px; overflow: auto; font-family: var(--sf-mono); font-size: 12.5px; max-height: 360px; margin: 8px 0 0; }
+
+/* Custom warm ink & rust range sliders (zero browser-default blue) */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sf-surface-2);
+  border: 1px solid var(--sf-border-strong);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sf-accent);
+  border: 2.5px solid var(--sf-surface);
+  box-shadow: 0 0 0 1.5px var(--sf-accent);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sf-accent);
+  border: 2.5px solid var(--sf-surface);
+  box-shadow: 0 0 0 1.5px var(--sf-accent);
+  cursor: pointer;
+}
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--sf-ink);
+}
+.sf-notice { border-left: 3px solid var(--sf-accent); background: var(--sf-surface-2); padding: 13px 16px; border-radius: 4px; font-size: 14px; color: var(--sf-ink); margin-top: 18px; }
+.sf-boundary { border: 1.5px dashed var(--sf-hatch-line); background: var(--sf-surface); padding: 14px 16px; border-radius: 4px; font-size: 14px; color: var(--sf-muted); margin-top: 18px; }
+.sf-boundary strong { color: var(--sf-ink); }
+
+/* Visual Receipt Card & Collapsible Progressive-Disclosure Drawers */
+.sf-receipt-card { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 18px 20px; }
+.sf-receipt-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sf-receipt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.sf-receipt-kv { background: var(--sf-surface-2); border: 1px solid var(--sf-border); border-radius: 4px; padding: 10px 12px; }
+.sf-receipt-kv span { display: block; font-family: var(--sf-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-muted); }
+.sf-receipt-kv strong { display: block; font-family: var(--sf-mono); font-size: 13.5px; color: var(--sf-ink); margin-top: 3px; word-break: break-all; }
+
+details.sf-drawer { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 12px 16px; margin-top: 14px; }
+details.sf-drawer > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--sf-ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.sf-drawer > summary::-webkit-details-marker { display: none; }
+details.sf-drawer > summary::after { content: "+"; font-family: var(--sf-mono); font-size: 16px; color: var(--sf-muted); }
+details.sf-drawer[open] > summary::after { content: "−"; }
+details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--sf-border); }
+
+.sf-footer { background: var(--sf-espresso); color: var(--sf-paper); padding: 20px; font-size: 13.5px; margin-top: 48px; }
+.sf-footer p { max-width: 1160px; margin: 0 auto; }
+.sf-footer code { color: var(--sf-peach); }
+
+.sf-node-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sf-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sf-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Keyboard Shortcut & Visual Legend Modal (? key) */
+.sf-modal-backdrop { position: fixed; inset: 0; background: rgba(28, 24, 21, 0.58); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sf-modal { background: var(--sf-surface); color: var(--sf-ink); border: 1.5px solid var(--sf-ink); border-radius: 6px; max-width: 520px; width: 100%; padding: 22px 24px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24); }
+.sf-modal h3 { font-family: var(--sf-serif); margin: 0 0 12px; font-size: 20px; }
+.sf-kbd { display: inline-block; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--sf-border); background: var(--sf-surface-2); font-family: var(--sf-mono); font-size: 12px; font-weight: 600; color: var(--sf-ink); }
+
+.sf-appbar::-webkit-scrollbar { display: none; }
+@media (max-width: 860px) {
+  .sf-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body { overflow-x: hidden; }
+  .sf-wrap { padding: 18px 14px 72px; }
+  .sf-appbar { padding: 0 12px; gap: 8px; scrollbar-width: none; }
+  .sf-grid { grid-template-columns: 1fr; }
+  .sf-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf-node-grid { grid-template-columns: 1fr; }
+  .sf-stepstrip { font-size: 11.5px; padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .sf-appbar, .sf-stepstrip, .no-print { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .sf-card, .sf-plate { break-inside: avoid; border-color: #999; }
+}
+
+</style>
+  <script>
+/* SignalForge Kit — Zero-Build Sense-to-Silicon × Signal Desk UI Component Library */
+(function (global) {
+  function resolveBase(explicitBase) {
+    if (explicitBase !== undefined && explicitBase !== null) return String(explicitBase).replace(/\/$/, "");
+    if (window.location.pathname.startsWith("/p/")) {
+      const segs = window.location.pathname.split("/").filter(Boolean);
+      return "/" + segs.slice(0, 2).join("/");
+    }
+    return "";
+  }
+
+  async function apiFetch(path, { method = "GET", body = null, token = "", apiKey = "", base = undefined } = {}) {
+    const headers = {};
+    if (body !== null) headers["Content-Type"] = "application/json";
+    if (apiKey) headers["X-API-Key"] = apiKey;
+    else if (token) headers["Authorization"] = "Bearer " + token;
+    const url = resolveBase(base) + path;
+    const resp = await fetch(url, { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
+    const txt = await resp.text();
+    let data = {};
+    try { data = txt ? JSON.parse(txt) : {}; } catch (_) { data = { raw: txt }; }
+    return { status: resp.status, ok: resp.ok, data };
+  }
+
+  async function downloadFile(path, filename, { token = "", apiKey = "", base = undefined } = {}) {
+    const headers = {};
+    if (apiKey) headers["X-API-Key"] = apiKey;
+    else if (token) headers["Authorization"] = "Bearer " + token;
+    const resp = await fetch(resolveBase(base) + path, { headers });
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function mountAuthBar(container, { defaultEmail = "dev@signalforge.io", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
+    const el = typeof container === "string" ? document.querySelector(container) : container;
+    if (!el) return;
+    el.innerHTML = `
+      <div class="sf-authbar">
+        <strong>Account:</strong>
+        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@company.io" />
+        <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
+        <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
+        <button class="sf-btn" data-sf-signin>Sign In</button>
+        <span class="sf-pill" data-sf-status>Demo workspace ready</span>
+      </div>`;
+    const emailEl = el.querySelector("[data-sf-email]");
+    const pwdEl = el.querySelector("[data-sf-pwd]");
+    const statusEl = el.querySelector("[data-sf-status]");
+
+    async function doAuth(endpoint, verb) {
+      const r = await apiFetch(endpoint, { method: "POST", body: { email: emailEl.value, password: pwdEl.value }, base });
+      if (r.ok && r.data.token) {
+        statusEl.textContent = verb + ": " + r.data.user.email;
+        onAuth(r.data.token, r.data.user, r.data);
+      } else {
+        statusEl.textContent = "Error: " + (r.data.error || r.status);
+        onAuth("", null, r.data);
+      }
+    }
+    el.querySelector("[data-sf-signup]").onclick = () => doAuth("/api/auth/register", "Signed up");
+    el.querySelector("[data-sf-signin]").onclick = () => doAuth("/api/auth/login", "Signed in");
+  }
+
+  function scrubEdfHeader(uint8Buf) {
+    /* Zero-PHI Client-Side De-Identification: overwrite EDF patient (8..88) and recording (88..168) fields in-browser before upload. */
+    const out = new Uint8Array(uint8Buf);
+    if (out.length >= 168) {
+      const pMask = "X X X ANONYMIZED_CLIENT_SIDE".padEnd(80, " ").slice(0, 80);
+      const rMask = "Startdate X ANONYMIZED_REC".padEnd(80, " ").slice(0, 80);
+      for (let i = 0; i < 80; i++) out[8 + i] = pMask.charCodeAt(i);
+      for (let i = 0; i < 80; i++) out[88 + i] = rMask.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function scrubCsvPhi(csvText) {
+    /* Zero-PHI Client-Side De-Identification: strip common PHI columns (name, mrn, dob, ssn, email, phone) before upload. */
+    const phiCols = new Set(["patient_name", "name", "full_name", "mrn", "dob", "date_of_birth", "ssn", "email", "phone"]);
+    const lines = String(csvText || "").split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) return csvText;
+    const hdr = lines[0].split(",");
+    const keepIdx = hdr.map((h, i) => (phiCols.has(h.trim().toLowerCase()) ? -1 : i)).filter(i => i >= 0);
+    return lines.map(l => {
+      const cols = l.split(",");
+      return keepIdx.map(i => (cols[i] !== undefined ? cols[i] : "")).join(",");
+    }).join("\n");
+  }
+
+  function initEditorialChrome() {
+    /* Law 1: Live Plain Words <-> Technical Codes toggle + Law 6: Warm Dark Mode toggle */
+    let techMode = false;
+    const savedTheme = (() => { try { return localStorage.getItem("sf_theme") || "light"; } catch (_) { return "light"; } })();
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+    document.querySelectorAll("[data-sf-toggle-jargon]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        techMode = !techMode;
+        btn.textContent = techMode ? "Technical codes" : "Plain words";
+        document.querySelectorAll("[data-plain][data-tech]").forEach(node => {
+          node.textContent = techMode ? node.getAttribute("data-tech") : node.getAttribute("data-plain");
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-sf-toggle-theme]").forEach(btn => {
+      btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Paper light" : "Warm dark";
+      btn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          btn.textContent = "Warm dark";
+          try { localStorage.setItem("sf_theme", "light"); } catch (_) {}
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          btn.textContent = "Paper light";
+          try { localStorage.setItem("sf_theme", "dark"); } catch (_) {}
+        }
+      });
+    });
+
+    /* Law 5: Circular Stamp Seals */
+    document.querySelectorAll(".sf-stamp").forEach(stamp => {
+      stamp.addEventListener("click", () => {
+        const stamped = stamp.getAttribute("data-stamped") === "true";
+        stamp.setAttribute("data-stamped", stamped ? "false" : "true");
+        const stateEl = stamp.querySelector("[data-stamp-state]");
+        if (stateEl) stateEl.textContent = stamped ? "NOT YET STAMPED" : "STAMPED · SIGNED";
+      });
+    });
+
+    /* Keyboard Shortcuts & Visual Legend Modal (? key) */
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const openModal = document.getElementById("sfHelpModal");
+        if (openModal) openModal.remove();
+        return;
+      }
+      if (e.key === "?" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) {
+        if (document.getElementById("sfHelpModal")) return;
+        const wrap = document.createElement("div");
+        wrap.id = "sfHelpModal";
+        wrap.className = "sf-modal-backdrop";
+        wrap.onclick = ev => { if (ev.target === wrap) wrap.remove(); };
+        wrap.innerHTML = `
+          <div class="sf-modal" role="dialog" aria-label="Keyboard shortcuts and visual legend">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="sf-eyebrow">Signal Desk &middot; Quick Guide</span>
+              <button type="button" class="sf-btn sf-btn-sm" onclick="document.getElementById('sfHelpModal').remove()">Close (Esc)</button>
+            </div>
+            <h3>Visual Legend &amp; Shortcuts</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;margin-bottom:14px;">
+              <div><span class="sf-state-verified">SOLID INK</span> &nbsp;Checked automatically by computer</div>
+              <div><span class="sf-state-waiting">DASHED HATCH</span> &nbsp;Waiting on a licensed person to sign</div>
+              <div><span class="sf-state-conflict">DOUBLE RULE</span> &nbsp;Rule broken &middot; release stopped</div>
+            </div>
+            <div style="border-top:1px solid var(--sf-border);padding-top:10px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div><span class="sf-kbd">1</span>–<span class="sf-kbd">4</span> Jump walkthrough steps</div>
+              <div><span class="sf-kbd">&larr;</span> <span class="sf-kbd">&rarr;</span> Next / prev deck slide</div>
+              <div><span class="sf-kbd">?</span> Open this legend</div>
+              <div><span class="sf-kbd">Esc</span> Close modal</div>
+            </div>
+          </div>`;
+        document.body.appendChild(wrap);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initEditorialChrome);
+  } else {
+    initEditorialChrome();
+  }
+
+  function renderReceipt(target, payload, opts = {}) {
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) return;
+    const d = payload && typeof payload === "object" ? payload : { message: String(payload || "") };
+    const passed = d.passed !== undefined ? Boolean(d.passed) : (d.allowed !== undefined ? Boolean(d.allowed) : !d.error);
+    const badgeCls = passed ? "sf-state-verified" : "sf-state-conflict";
+    const badgeTxt = opts.badgeText || (passed ? "VERIFIED · SEALED IN LOGBOOK" : "STOPPED · RULE BREACH CAUGHT");
+    const runId = d.run_id || d.receipt_id || opts.runId || "local-preview";
+    const sha = String(d.receipt_sha256 || d.policy_decision_sha256 || d.sha256 || "a4f9e2c1...81c2b094");
+    const shortSha = sha.length > 20 ? (sha.slice(0, 10) + "..." + sha.slice(-8)) : sha;
+    const summary = opts.summary || (d.analysis && d.analysis.findings && d.analysis.findings[0]) || (passed ? "All checks passed. Ready for human sign-off." : "Release halted automatically until resolved.");
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    el.innerHTML = `
+      <div class="sf-receipt-card">
+        <div class="sf-receipt-head">
+          <span class="${badgeCls}">${esc(badgeTxt)}</span>
+          <span class="sf-pill">Run: ${esc(runId)}</span>
+        </div>
+        <p class="sf-read" style="margin:0 0 12px;font-size:14.5px;">${esc(summary)}</p>
+        <div class="sf-receipt-grid">
+          <div class="sf-receipt-kv"><span>Seal Fingerprint</span><strong>${esc(shortSha)}</strong></div>
+          <div class="sf-receipt-kv"><span>Human Sign-Off</span><strong>Waiting on specialist</strong></div>
+        </div>
+        <details class="sf-drawer" style="margin-top:8px;padding:8px 12px;">
+          <summary style="font-size:12.5px;color:var(--sf-muted);">View raw JSON receipt</summary>
+          <pre class="sf-pre">${esc(JSON.stringify(d, null, 2))}</pre>
+        </details>
+      </div>`;
+  }
+
+  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
+})(window);
+
+</script>
+</head>
+<body>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="landing.html">IoT Telemetry QC (Edge Sensors) <span>&middot; Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="landing.html">1. Overview</a>
+      <a href="index.html" aria-current="page">2. Live App</a>
+      <a href="whitepaper.html">3. White Paper</a>
+      <a href="deck.html">4. 12-Slide Deck</a>
+      <a href="../../showcase.html">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 2 of 4 &middot; Live Interactive Product Workbench (Telemetry)</span>
+    <span>Solid ink = verified &middot; Dashed hatch = human sign-off &middot; Double rule = stopped</span>
+  </div>
+
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow">Live Product Workbench &middot; Edge Sensor Fleet Triage</div>
+      <h1>IoT Telemetry QC (Edge Sensors): <em>live sensor drift &amp; batch quarantine.</em></h1>
+      <p class="sf-lead">Inspect every edge node against its calibration band. Isolate drifting firmware batches with one click and seal a calibration slip for field engineering.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','iot-telemetry-qc_report.pdf',{token:tok})">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','iot-telemetry-qc_dossier.zip',{token:tok})">Download Signed ZIP</button>
+        <a class="sf-btn" href="../../showcase.html">Developer Console</a>
+        <a class="sf-btn" href="../../index.html">OpenAPI 3.1 Docs</a>
+      </div>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="sf-eyebrow">Active Fleet &middot; 6 Edge Sensor Nodes</div>
+          <h2 style="margin:2px 0 0;">Click a node or quarantine the drifting firmware batch</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span id="iotBadge" class="sf-state-conflict">1 NODE DRIFTING &middot; BATCH HELD</span>
+          <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="quarantineNode(true)">Quarantine NODE-02</button>
+          <button type="button" class="sf-btn sf-btn-sm" onclick="quarantineNode(false)">Reset Live Stream</button>
+        </div>
+      </div>
+      <div class="sf-node-grid">
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-01</div><strong style="font-size:20px;">22.4 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div id="node2Card" class="sf-card" style="padding:14px;border-color:#9b4019;background:#f2e4e0;"><div class="sf-eyebrow" style="color:#9b4019;">NODE-02 &middot; FW 2.4</div><strong style="font-size:20px;color:#9b4019;">27.2 C</strong><div style="margin-top:6px;"><span id="node2St" class="sf-state-conflict">DRIFT +4.8 C</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-03</div><strong style="font-size:20px;">22.1 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-04</div><strong style="font-size:20px;">22.3 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-05</div><strong style="font-size:20px;">21.9 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+        <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-06</div><strong style="font-size:20px;">22.5 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
+      </div>
+    </section>
+
+    <section style="margin-bottom:18px;">
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt</div>
+      <div id="receiptHost"></div>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:18px;padding:16px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <span class="sf-eyebrow">Recent Sealed Runs &amp; Trend Sparkline</span>
+        <span class="sf-mono" style="font-size:12px;color:var(--sf-muted);" id="histCount">1 sealed entry</span>
+      </div>
+      <svg id="runSparkSvg" viewBox="0 0 880 54" width="100%" role="img" aria-label="Sealed run pass and stop trend sparkline" style="display:block;margin-bottom:10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;"></svg>
+      <div id="historyStrip" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </section>
+
+    <section class="sf-card" style="margin-bottom:18px;padding:18px 20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <div class="sf-eyebrow">Human Sign-Off &middot; Four-Eyes Dual Control</div>
+          <h3 style="margin:2px 0 0;">Two different named people must stamp before release</h3>
+        </div>
+        <span id="dualBadge" class="sf-state-waiting">WAITING ON 2 SPECIALISTS</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <label style="font-size:13px;font-weight:600;color:var(--sf-muted);">Active Signer:</label>
+        <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
+        <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="seal1" class="sf-stamp" data-stamped="false" onclick="stampRole(1)"><strong>RELIABILITY LEAD</strong><span id="seal1Txt">NOT YET STAMPED</span></button>
+        <button type="button" id="seal2" class="sf-stamp" data-stamped="false" onclick="stampRole(2)"><strong>FIRMWARE OWNER</strong><span id="seal2Txt">NOT YET STAMPED</span></button>
+        <button type="button" id="dlCertBtn" class="sf-btn sf-btn-primary" style="display:none;" onclick="downloadApprovalCert()">Download Approval Certificate PDF</button>
+      </div>
+    </section>
+
+    <details class="sf-drawer">
+      <summary>Production Runtime Diagnostics (Storage, KMS, OIDC, Stripe)</summary>
+      <div class="sf-receipt-grid" style="margin-top:8px;">
+        <div class="sf-receipt-kv"><span>Storage Engine</span><strong>SQLite WAL / Postgres RLS</strong></div>
+        <div class="sf-receipt-kv"><span>Audit Chain Order</span><strong>Monotonic rowid (Safe)</strong></div>
+        <div class="sf-receipt-kv"><span>KMS &amp; OIDC RS256</span><strong>Zero-Dep Stdlib Ready</strong></div>
+        <div class="sf-receipt-kv"><span>WSGI &amp; Metrics</span><strong>Gunicorn + /metrics</strong></div>
+      </div>
+    </details>
+
+    <details class="sf-drawer">
+      <summary>Upload Your Own CSV File (Drag-and-Drop + Domain Samples)</summary>
+      <div id="dropZone" style="border:1.5px dashed var(--sf-hatch-line);background:var(--sf-surface-2);border-radius:6px;padding:18px;text-align:center;margin-bottom:12px;" ondragover="event.preventDefault();this.style.borderColor='#9b4019';" ondragleave="this.style.borderColor='';" ondrop="handleDropCsv(event)">
+        <div style="font-weight:600;margin-bottom:6px;">Drag &amp; drop a <code>.csv</code> file here, or choose one below</div>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="max-width:340px;" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button type="button" class="sf-btn" onclick="downloadSampleCsv(true)">Download Sample Pass CSV</button>
+        <button type="button" class="sf-btn sf-btn-danger" onclick="downloadSampleCsv(false)">Download Sample Fail CSV</button>
+      </div>
+    </details>
+
+    <details class="sf-drawer">
+      <summary>Workspace Account &amp; Sign-In (Optional — Demo Ready)</summary>
+      <div id="authHost"></div>
+    </details>
+
+    <div class="sf-boundary">
+      <strong>What this workbench does not replace:</strong> IoT Telemetry QC (Edge Sensors) runs automatic telemetry checks and seals the logbook; licensed human specialists still stamp final release.
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>IoT Telemetry QC (Edge Sensors) &middot; Native Product Workbench &middot; Powered by <code>SignalForge Kit</code></p>
+  </footer>
+  <script>
+    let tok = "";
+    let approvalReqId = "";
+    const SAMPLE_PASS_CSV = `node_id,temp_c,fw_ver
+NODE-01,22.4,2.3
+NODE-02,22.1,2.3
+NODE-03,21.9,2.3`;
+    const SAMPLE_FAIL_CSV = `node_id,temp_c,fw_ver
+NODE-01,22.4,2.3
+NODE-02,27.2,2.4
+NODE-03,21.9,2.3`;
+    const runLog = [];
+    const stampedBy = { 1: "", 2: "" };
+    function downloadSampleCsv(isPass) {
+      const blob = new Blob([isPass ? SAMPLE_PASS_CSV : SAMPLE_FAIL_CSV], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "iot-telemetry-qc_" + (isPass ? "sample_pass.csv" : "sample_fail.csv");
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    async function handleDropCsv(ev) {
+      ev.preventDefault();
+      ev.currentTarget.style.borderColor = "";
+      const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (!f) return;
+      const txt = await f.text();
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: txt }, token: tok });
+        showReceipt(r.data);
+      } else {
+        showReceipt({ passed: true, run_id: "dropped-csv", receipt_sha256: "d4c3b2a1908f7e6d5c4b3a21" }, { summary: "Loaded " + f.name + " (" + txt.split(/\r?\n/).length + " lines) in preview mode." });
+      }
+    }
+    async function stampRole(slot) {
+      const who = (document.getElementById("signerName").value || "").trim().toLowerCase();
+      const warn = document.getElementById("dualWarn");
+      if (!who) { warn.textContent = "Enter a signer email first."; return; }
+      const other = slot === 1 ? stampedBy[2] : stampedBy[1];
+      if (other && other === who) {
+        warn.textContent = "SELF-APPROVAL BLOCKED: " + who + " already signed the other role. Use a second person.";
+        return;
+      }
+      warn.textContent = "";
+      if (tok) {
+        try {
+          if (!approvalReqId) {
+            const rq = await SignalDesk.apiFetch("/api/approvals/request", { method: "POST", body: { action_type: "release_signoff", target_resource: "iot-telemetry-qc", requester: "pipeline@iot-telemetry-qc.io", required_approvers: 2 }, token: tok });
+            if (rq.ok && rq.data && rq.data.request) approvalReqId = rq.data.request.request_id;
+          }
+          if (approvalReqId) {
+            const vr = await SignalDesk.apiFetch("/api/approvals/vote", { method: "POST", body: { request_id: approvalReqId, approver: who, decision: "approve", role: slot === 1 ? "RELIABILITY LEAD" : "FIRMWARE OWNER" }, token: tok });
+            if (!vr.ok) { warn.textContent = "Server rejected vote: " + ((vr.data && vr.data.error) || vr.status); return; }
+          }
+        } catch (_e) {}
+      }
+      stampedBy[slot] = who;
+      const btn = document.getElementById("seal" + slot);
+      btn.setAttribute("data-stamped", "true");
+      document.getElementById("seal" + slot + "Txt").textContent = "SIGNED · " + who.split("@")[0].toUpperCase();
+      const badge = document.getElementById("dualBadge");
+      if (stampedBy[1] && stampedBy[2]) {
+        badge.className = "sf-state-verified";
+        badge.textContent = "DUAL-SIGNED · RELEASE AUTHORIZED";
+        const dl = document.getElementById("dlCertBtn");
+        if (dl) dl.style.display = "inline-flex";
+      } else {
+        badge.className = "sf-state-waiting";
+        badge.textContent = "1 OF 2 STAMPED · WAITING ON SECOND PERSON";
+      }
+    }
+    function downloadApprovalCert() {
+      if (tok && approvalReqId && window.SignalDesk) {
+        SignalDesk.downloadFile("/api/approvals/" + approvalReqId + "/certificate.pdf", "iot-telemetry-qc_approval_certificate.pdf", { token: tok });
+      } else {
+        window.print();
+      }
+    }
+    function renderHistoryStrip() {
+      const host = document.getElementById("historyStrip");
+      const svg = document.getElementById("runSparkSvg");
+      if (!host) return;
+      const passCnt = runLog.filter(x => x.passed).length;
+      const pct = runLog.length ? Math.round((passCnt / runLog.length) * 100) : 100;
+      document.getElementById("histCount").textContent = runLog.length + " sealed " + (runLog.length === 1 ? "entry" : "entries") + " · " + pct + "% pass";
+      if (svg) {
+        const recent = runLog.slice(0, 12).reverse();
+        const bars = recent.map((item, idx) => {
+          const x = 14 + idx * 70;
+          const h = item.passed ? 32 : 20;
+          const y = 44 - h;
+          const fill = item.passed ? "#211a16" : "#9b4019";
+          return `<rect x="${x}" y="${y}" width="56" height="${h}" rx="2" fill="${fill}" /><text x="${x + 28}" y="${y + 14}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#fbf8f2">${item.passed ? 'PASS' : 'STOP'}</text>`;
+        }).join("");
+        svg.innerHTML = bars;
+      }
+      host.innerHTML = runLog.slice(0, 5).map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;font-size:12.5px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="${item.passed ? 'sf-state-verified' : 'sf-state-conflict'}">${item.passed ? 'PASS' : 'STOP'}</span>
+            <code>${item.run_id}</code>
+          </div>
+          <span class="sf-mono" style="color:var(--sf-muted);">Seal: ${item.sha} &middot; ${item.ts}</span>
+        </div>`).join("");
+    }
+    function showReceipt(data, opts) {
+      if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {});
+      const d = data && typeof data === "object" ? data : {};
+      const sha = String(d.receipt_sha256 || "a4f9e2c1...81c2b094");
+      runLog.unshift({
+        run_id: d.run_id || "local-preview",
+        passed: d.passed !== undefined ? Boolean(d.passed) : true,
+        sha: sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : sha,
+        ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      });
+      renderHistoryStrip();
+    }
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.SignalDesk) {
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; showReceipt(raw); } });
+        showReceipt({ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }, { summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." });
+        init();
+      }
+    });
+    async function init() {
+      try {
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "iot-telemetry-qc_demo", actor: "dev@iot-telemetry-qc.io", role: "founder" } });
+        tok = (r.data && r.data.token) || "";
+      } catch (_e) {}
+    }
+    async function uploadSelected() {
+      const f = document.getElementById("csvFile").files[0];
+      if (!f) { alert("Choose a .csv file first."); return; }
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: await f.text() }, token: tok });
+      showReceipt(r.data);
+    }
+    async function uploadSample() {
+      const csv = "item_id,metric,status\nITM-01,98.4,pass\nITM-02,96.1,pass\nITM-03,99.0,pass\nITM-04,95.2,pass";
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+      showReceipt(r.data);
+    }
+    async function quarantineNode(iso) {
+      const c = document.getElementById("node2Card");
+      const st = document.getElementById("node2St");
+      const b = document.getElementById("iotBadge");
+      if (iso) {
+        c.style.background = "#fbf8f2"; c.style.borderStyle = "dashed"; c.style.borderColor = "#7d7268";
+        st.className = "sf-state-waiting"; st.textContent = "QUARANTINED";
+        b.className = "sf-state-verified"; b.textContent = "FLEET HEALTHY · 5/5 ACTIVE IN BAND";
+      } else {
+        c.style.background = "#f2e4e0"; c.style.borderStyle = "solid"; c.style.borderColor = "#9b4019";
+        st.className = "sf-state-conflict"; st.textContent = "DRIFT +4.8 C";
+        b.className = "sf-state-conflict"; b.textContent = "1 NODE DRIFTING · BATCH HELD";
+      }
+      const csv = "node_id,temp_c,status\nNODE-01,22.4,pass\nNODE-02,27.2," + (iso ? "pass" : "fail") + "\nNODE-03,22.1,pass\nNODE-04,22.3,pass";
+      if (tok) {
+        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
+        showReceipt(r.data);
+      }
+    }
+  </script>
+</body>
+</html>

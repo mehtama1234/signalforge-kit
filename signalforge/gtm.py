@@ -760,8 +760,13 @@ def build_whitepaper_html(
 
 def build_workbench_html(slug: str, name: str, template: str = "compliance") -> str:
     """Build a domain-native live product workbench (`index.html`) with distinct UX per startup vertical."""
+    from .domain_engines import get_domain_sample_csvs
+
     s_name, s_slug, s_tpl = _esc(name), _esc(slug), _esc(template.title())
     prof = _startup_visual_profile(slug, template, 85.0)
+    sample_pass_csv, sample_fail_csv = get_domain_sample_csvs(slug, template)
+    sample_pass_js = sample_pass_csv.replace("\\", "\\\\").replace("`", "\\`")
+    sample_fail_js = sample_fail_csv.replace("\\", "\\\\").replace("`", "\\`")
     domain = str(prof["domain"])
     sign_roles = {
         "robotics": ("SAFETY ENGINEER", "PLANT OPS LEAD"),
@@ -1096,9 +1101,10 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
         <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
       </div>
-      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
         <button type="button" id="seal1" class="sf-stamp" data-stamped="false" onclick="stampRole(1)"><strong>{role1}</strong><span id="seal1Txt">NOT YET STAMPED</span></button>
         <button type="button" id="seal2" class="sf-stamp" data-stamped="false" onclick="stampRole(2)"><strong>{role2}</strong><span id="seal2Txt">NOT YET STAMPED</span></button>
+        <button type="button" id="dlCertBtn" class="sf-btn sf-btn-primary" style="display:none;" onclick="downloadApprovalCert()">Download Approval Certificate PDF</button>
       </div>
     </section>
 
@@ -1113,11 +1119,15 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     </details>
 
     <details class="sf-drawer">
-      <summary>Upload Your Own CSV File (Batch Verification)</summary>
-      <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+      <summary>Upload Your Own CSV File (Drag-and-Drop + Domain Samples)</summary>
+      <div id="dropZone" style="border:1.5px dashed var(--sf-hatch-line);background:var(--sf-surface-2);border-radius:6px;padding:18px;text-align:center;margin-bottom:12px;" ondragover="event.preventDefault();this.style.borderColor='#9b4019';" ondragleave="this.style.borderColor='';" ondrop="handleDropCsv(event)">
+        <div style="font-weight:600;margin-bottom:6px;">Drag &amp; drop a <code>.csv</code> file here, or choose one below</div>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="max-width:340px;" />
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+        <button type="button" class="sf-btn" onclick="downloadSampleCsv(true)">Download Sample Pass CSV</button>
+        <button type="button" class="sf-btn sf-btn-danger" onclick="downloadSampleCsv(false)">Download Sample Fail CSV</button>
       </div>
     </details>
 
@@ -1136,9 +1146,34 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   </footer>
   <script>
     let tok = "";
+    let approvalReqId = "";
+    const SAMPLE_PASS_CSV = `{sample_pass_js}`;
+    const SAMPLE_FAIL_CSV = `{sample_fail_js}`;
     const runLog = [];
     const stampedBy = {{ 1: "", 2: "" }};
-    function stampRole(slot) {{
+    function downloadSampleCsv(isPass) {{
+      const blob = new Blob([isPass ? SAMPLE_PASS_CSV : SAMPLE_FAIL_CSV], {{ type: "text/csv;charset=utf-8" }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "{s_slug}_" + (isPass ? "sample_pass.csv" : "sample_fail.csv");
+      a.click();
+      URL.revokeObjectURL(url);
+    }}
+    async function handleDropCsv(ev) {{
+      ev.preventDefault();
+      ev.currentTarget.style.borderColor = "";
+      const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (!f) return;
+      const txt = await f.text();
+      if (tok) {{
+        const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: txt }}, token: tok }});
+        showReceipt(r.data);
+      }} else {{
+        showReceipt({{ passed: true, run_id: "dropped-csv", receipt_sha256: "d4c3b2a1908f7e6d5c4b3a21" }}, {{ summary: "Loaded " + f.name + " (" + txt.split(/\\r?\\n/).length + " lines) in preview mode." }});
+      }}
+    }}
+    async function stampRole(slot) {{
       const who = (document.getElementById("signerName").value || "").trim().toLowerCase();
       const warn = document.getElementById("dualWarn");
       if (!who) {{ warn.textContent = "Enter a signer email first."; return; }}
@@ -1148,6 +1183,18 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         return;
       }}
       warn.textContent = "";
+      if (tok) {{
+        try {{
+          if (!approvalReqId) {{
+            const rq = await SignalDesk.apiFetch("/api/approvals/request", {{ method: "POST", body: {{ action_type: "release_signoff", target_resource: "{s_slug}", requester: "pipeline@{s_slug}.io", required_approvers: 2 }}, token: tok }});
+            if (rq.ok && rq.data && rq.data.request) approvalReqId = rq.data.request.request_id;
+          }}
+          if (approvalReqId) {{
+            const vr = await SignalDesk.apiFetch("/api/approvals/vote", {{ method: "POST", body: {{ request_id: approvalReqId, approver: who, decision: "approve", role: slot === 1 ? "{role1}" : "{role2}" }}, token: tok }});
+            if (!vr.ok) {{ warn.textContent = "Server rejected vote: " + ((vr.data && vr.data.error) || vr.status); return; }}
+          }}
+        }} catch (_e) {{}}
+      }}
       stampedBy[slot] = who;
       const btn = document.getElementById("seal" + slot);
       btn.setAttribute("data-stamped", "true");
@@ -1156,9 +1203,18 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       if (stampedBy[1] && stampedBy[2]) {{
         badge.className = "sf-state-verified";
         badge.textContent = "DUAL-SIGNED · RELEASE AUTHORIZED";
+        const dl = document.getElementById("dlCertBtn");
+        if (dl) dl.style.display = "inline-flex";
       }} else {{
         badge.className = "sf-state-waiting";
         badge.textContent = "1 OF 2 STAMPED · WAITING ON SECOND PERSON";
+      }}
+    }}
+    function downloadApprovalCert() {{
+      if (tok && approvalReqId && window.SignalDesk) {{
+        SignalDesk.downloadFile("/api/approvals/" + approvalReqId + "/certificate.pdf", "{s_slug}_approval_certificate.pdf", {{ token: tok }});
+      }} else {{
+        window.print();
       }}
     }}
     function renderHistoryStrip() {{

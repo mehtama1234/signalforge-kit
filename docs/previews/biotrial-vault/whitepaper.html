@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BioTrial Vault (21 CFR Part 11 Pharma) — Archival Technical White Paper</title>
+  <style>
+/* SignalForge Kit — Sense-to-Silicon × Signal Desk Editorial UI System (Zero-Build, Archival Paper, Zero Green) */
+:root {
+  --sf-bg: #f3ede2;
+  --sf-paper: #f4ede1;
+  --sf-surface: #fbf8f2;
+  --sf-surface-2: #ece4d5;
+  --sf-ink: #211a16;
+  --sf-muted: #5a5047;
+  --sf-accent: #9b4019;
+  --sf-accent-deep: #7a3112;
+  --sf-espresso: #3a2e26;
+  --sf-peach: #e3b98f;
+  --sf-danger: #7c2d23;
+  --sf-danger-soft: #f2e4e0;
+  --sf-border: #dccfba;
+  --sf-hatch-line: #7d7268;
+  --sf-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sf-read: "Source Serif 4", Georgia, serif;
+  --sf-sans: "Inter Tight", "IBM Plex Sans Condensed", system-ui, -apple-system, Segoe UI, sans-serif;
+  --sf-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sf-hit: 44px;
+}
+
+[data-theme="dark"] {
+  --sf-bg: #1c1815;
+  --sf-paper: #1c1815;
+  --sf-surface: #26211d;
+  --sf-surface-2: #322b25;
+  --sf-ink: #f4ede1;
+  --sf-muted: #c4b8a8;
+  --sf-accent: #d9784a;
+  --sf-accent-deep: #b85d33;
+  --sf-border: #4a4038;
+  --sf-danger: #e07a68;
+  --sf-danger-soft: #3a221e;
+  --sf-hatch-line: #9a8d80;
+}
+[data-theme="dark"] .sf-appbar,
+[data-theme="dark"] .sf-appbar__brand,
+[data-theme="dark"] .sf-appbar__nav a,
+[data-theme="dark"] .sf-chip-btn,
+[data-theme="dark"] .sf-footer { color: #f4ede1; }
+[data-theme="dark"] .sf-plate svg rect[fill="#fbf8f2"],
+[data-theme="dark"] svg rect[fill="#fbf8f2"] { fill: #26211d; }
+[data-theme="dark"] svg rect[fill="#ece4d5"],
+[data-theme="dark"] svg path[fill="#ece4d5"],
+[data-theme="dark"] svg circle[fill="#ece4d5"] { fill: #322b25; }
+[data-theme="dark"] svg rect[fill="#f2e4e0"],
+[data-theme="dark"] svg path[fill="#f2e4e0"],
+[data-theme="dark"] svg circle[fill="#f2e4e0"] { fill: #3a221e; }
+[data-theme="dark"] svg text[fill="#211a16"],
+[data-theme="dark"] svg polygon[fill="#211a16"],
+[data-theme="dark"] svg circle[fill="#211a16"] { fill: #f4ede1; }
+[data-theme="dark"] svg rect[fill="#211a16"] { fill: #f4ede1; }
+[data-theme="dark"] svg text[fill="#fbf8f2"] { fill: #1c1815; }
+[data-theme="dark"] svg text[fill="#5a5047"] { fill: #c4b8a8; }
+[data-theme="dark"] svg [stroke="#211a16"] { stroke: #d8ccb8; }
+[data-theme="dark"] svg [stroke="#dccfba"] { stroke: #4a4038; }
+[data-theme="dark"] svg [stroke="#9b4019"] { stroke: #d9784a; }
+[data-theme="dark"] svg text[fill="#9b4019"],
+[data-theme="dark"] svg polygon[fill="#9b4019"],
+[data-theme="dark"] svg rect[fill="#9b4019"],
+[data-theme="dark"] svg circle[fill="#9b4019"] { fill: #d9784a; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--sf-bg);
+  color: var(--sf-ink);
+  font-family: var(--sf-sans);
+  font-size: 15px;
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--sf-ink); outline-offset: 2px; }
+
+/* Slim single-line espresso top bar (<= 50px, zero wrapped nav links) */
+.sf-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 48px;
+  background: var(--sf-espresso);
+  color: var(--sf-paper);
+  border-bottom: 1px solid rgba(227, 185, 143, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 12px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.sf-appbar__brand {
+  font-family: var(--sf-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sf-paper);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.sf-appbar__brand span { color: var(--sf-peach); font-style: italic; font-weight: 400; }
+.sf-appbar__nav { display: flex; align-items: center; gap: 14px; }
+.sf-appbar__nav a {
+  color: var(--sf-paper);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 2px;
+}
+.sf-appbar__nav a[aria-current="page"],
+.sf-appbar__nav a:hover { color: var(--sf-peach); text-decoration: underline; text-underline-offset: 4px; }
+.sf-appbar__tools { display: flex; align-items: center; gap: 8px; }
+.sf-chip-btn {
+  background: transparent;
+  color: var(--sf-peach);
+  border: 1px solid rgba(227, 185, 143, 0.45);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: var(--sf-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  min-height: 30px;
+}
+.sf-chip-btn:hover { background: rgba(227, 185, 143, 0.14); }
+.sf-appbar :focus-visible { outline-color: var(--sf-peach); }
+
+/* Whisper-quiet step strip */
+.sf-stepstrip {
+  background: var(--sf-surface-2);
+  border-bottom: 1px solid var(--sf-border);
+  padding: 7px 20px;
+  font-family: var(--sf-mono);
+  font-size: 12px;
+  color: var(--sf-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-wrap { max-width: 1160px; margin: 0 auto; padding: 30px 22px 72px; }
+.sf-wrap--narrow { max-width: 860px; }
+.sf-hero { border-bottom: 3px double var(--sf-border); padding-bottom: 22px; margin-bottom: 24px; }
+.sf-rule-double { border: 0; border-top: 3px double var(--sf-border); margin: 26px 0; }
+.sf-eyebrow {
+  font-family: var(--sf-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sf-accent);
+}
+h1, h2, h3 { font-family: var(--sf-serif); color: var(--sf-ink); margin: 0 0 10px; font-weight: 600; }
+h1 { font-size: clamp(2rem, 1.35rem + 2vw, 2.85rem); line-height: 1.12; margin-top: 6px; letter-spacing: -0.01em; }
+h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--sf-accent); }
+h2 { font-size: 24px; line-height: 1.22; }
+h3 { font-size: 18px; line-height: 1.28; }
+.sf-lead { font-family: var(--sf-read); color: var(--sf-muted); max-width: 68ch; margin: 8px 0 16px; font-size: 17px; line-height: 1.55; }
+.sf-read { font-family: var(--sf-read); font-size: 15.5px; line-height: 1.68; max-width: 68ch; color: var(--sf-ink); }
+
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.sf-kpi-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.sf-card { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 18px 20px; }
+.sf-kpi { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 14px 16px; }
+.sf-kpi-lbl { font-family: var(--sf-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sf-muted); }
+.sf-kpi-val { font-family: var(--sf-serif); font-size: 28px; font-weight: 600; color: var(--sf-ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sf-kpi-val--focal { color: var(--sf-accent); }
+
+/* State-Line Grammar (ZERO GREEN: solid = verified, dashed+hatched = waiting, double-rule = conflict) */
+.sf-state-verified {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1.5px solid var(--sf-ink); border-radius: 3px;
+  font-family: var(--sf-mono); font-size: 12px; font-weight: 600; color: var(--sf-ink); background: var(--sf-surface);
+}
+.sf-state-waiting {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1.5px dashed var(--sf-hatch-line); border-radius: 3px;
+  font-family: var(--sf-mono); font-size: 12px; font-weight: 500; color: var(--sf-muted);
+  background: var(--sf-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 10L10 -2M6 10L10 6M-2 2L2 -2' stroke='%237d7268' stroke-opacity='.45'/%3E%3C/svg%3E");
+}
+.sf-state-conflict {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 3px double var(--sf-accent); border-radius: 3px;
+  font-family: var(--sf-mono); font-size: 12px; font-weight: 700; color: var(--sf-accent); background: var(--sf-danger-soft);
+}
+
+/* Plate & Architectural Cutaway Figure Frame */
+.sf-plate {
+  margin: 22px 0;
+  padding: 16px 18px;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-top: 2px solid var(--sf-ink);
+  border-radius: 4px;
+}
+.sf-plate__cap {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 12px; font-size: 13.5px; color: var(--sf-muted);
+}
+.sf-plate__tag {
+  font-family: var(--sf-mono); font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.1em; border: 1.25px solid var(--sf-ink); padding: 2px 8px; color: var(--sf-ink);
+}
+
+/* Before / After Interactive Wipe */
+.sf-wipe { border: 1px solid var(--sf-border); border-radius: 6px; background: var(--sf-surface); padding: 16px; margin: 18px 0; }
+.sf-wipe__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 680px) { .sf-wipe__grid { grid-template-columns: 1fr; } }
+
+/* Circular Architectural Stamp Seal (80ms press-settle) */
+.sf-stamp {
+  width: 112px; height: 112px; border-radius: 50%;
+  border: 2px dashed var(--sf-hatch-line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 8px; cursor: pointer;
+  background: var(--sf-surface-2); color: var(--sf-muted);
+  font-family: var(--sf-mono); font-size: 11px; line-height: 1.25;
+  transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+}
+.sf-stamp:active { transform: scale(0.95); }
+.sf-stamp[data-stamped="true"] {
+  border: 2.5px solid var(--sf-accent);
+  color: var(--sf-accent);
+  background: var(--sf-surface);
+  box-shadow: inset 0 0 0 3px var(--sf-surface), inset 0 0 0 4.5px var(--sf-accent);
+}
+
+/* Buttons & Inputs (>= 44px tap targets on touch/mobile) */
+.sf-authbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--sf-surface-2); border: 1px solid var(--sf-border); border-radius: 6px; padding: 11px 14px; margin-bottom: 18px; font-size: 13.5px; }
+.sf-input, select.sf-input { padding: 8px 11px; min-height: 40px; border: 1px solid var(--sf-border); border-radius: 4px; background: var(--sf-surface); color: var(--sf-ink); font-family: var(--sf-sans); font-size: 14px; }
+.sf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 15px; min-height: var(--sf-hit); border-radius: 4px;
+  border: 1.25px solid var(--sf-ink); background: var(--sf-surface); color: var(--sf-ink);
+  font-family: var(--sf-sans); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background 120ms ease;
+}
+.sf-btn:hover { background: var(--sf-surface-2); }
+.sf-btn-primary { background: var(--sf-accent); color: #fbf8f2; border-color: var(--sf-accent); }
+.sf-btn-primary:hover { background: var(--sf-accent-deep); border-color: var(--sf-accent-deep); }
+.sf-btn-danger { border-color: var(--sf-danger); color: var(--sf-danger); }
+.sf-btn-sm { padding: 5px 11px; min-height: 36px; font-size: 12.5px; }
+
+.sf-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-family: var(--sf-mono); font-size: 11.5px; font-weight: 600; background: var(--sf-surface-2); color: var(--sf-ink); border: 1px solid var(--sf-border); }
+.sf-pill-accent { background: var(--sf-accent); color: #fbf8f2; border-color: var(--sf-accent); }
+.sf-pill-danger { background: var(--sf-danger-soft); color: var(--sf-danger); border-color: var(--sf-danger); }
+
+.sf-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.sf-table th, .sf-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--sf-border); }
+.sf-table th { font-family: var(--sf-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-muted); }
+.sf-mono { font-family: var(--sf-mono); font-size: 12.5px; }
+pre.sf-pre { background: #231f1c; color: #f4ede1; padding: 14px; border-radius: 6px; overflow: auto; font-family: var(--sf-mono); font-size: 12.5px; max-height: 360px; margin: 8px 0 0; }
+
+/* Custom warm ink & rust range sliders (zero browser-default blue) */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sf-surface-2);
+  border: 1px solid var(--sf-border-strong);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sf-accent);
+  border: 2.5px solid var(--sf-surface);
+  box-shadow: 0 0 0 1.5px var(--sf-accent);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sf-accent);
+  border: 2.5px solid var(--sf-surface);
+  box-shadow: 0 0 0 1.5px var(--sf-accent);
+  cursor: pointer;
+}
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--sf-ink);
+}
+.sf-notice { border-left: 3px solid var(--sf-accent); background: var(--sf-surface-2); padding: 13px 16px; border-radius: 4px; font-size: 14px; color: var(--sf-ink); margin-top: 18px; }
+.sf-boundary { border: 1.5px dashed var(--sf-hatch-line); background: var(--sf-surface); padding: 14px 16px; border-radius: 4px; font-size: 14px; color: var(--sf-muted); margin-top: 18px; }
+.sf-boundary strong { color: var(--sf-ink); }
+
+/* Visual Receipt Card & Collapsible Progressive-Disclosure Drawers */
+.sf-receipt-card { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 18px 20px; }
+.sf-receipt-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sf-receipt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.sf-receipt-kv { background: var(--sf-surface-2); border: 1px solid var(--sf-border); border-radius: 4px; padding: 10px 12px; }
+.sf-receipt-kv span { display: block; font-family: var(--sf-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-muted); }
+.sf-receipt-kv strong { display: block; font-family: var(--sf-mono); font-size: 13.5px; color: var(--sf-ink); margin-top: 3px; word-break: break-all; }
+
+details.sf-drawer { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 6px; padding: 12px 16px; margin-top: 14px; }
+details.sf-drawer > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--sf-ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.sf-drawer > summary::-webkit-details-marker { display: none; }
+details.sf-drawer > summary::after { content: "+"; font-family: var(--sf-mono); font-size: 16px; color: var(--sf-muted); }
+details.sf-drawer[open] > summary::after { content: "−"; }
+details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--sf-border); }
+
+.sf-footer { background: var(--sf-espresso); color: var(--sf-paper); padding: 20px; font-size: 13.5px; margin-top: 48px; }
+.sf-footer p { max-width: 1160px; margin: 0 auto; }
+.sf-footer code { color: var(--sf-peach); }
+
+.sf-node-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sf-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sf-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Keyboard Shortcut & Visual Legend Modal (? key) */
+.sf-modal-backdrop { position: fixed; inset: 0; background: rgba(28, 24, 21, 0.58); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sf-modal { background: var(--sf-surface); color: var(--sf-ink); border: 1.5px solid var(--sf-ink); border-radius: 6px; max-width: 520px; width: 100%; padding: 22px 24px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24); }
+.sf-modal h3 { font-family: var(--sf-serif); margin: 0 0 12px; font-size: 20px; }
+.sf-kbd { display: inline-block; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--sf-border); background: var(--sf-surface-2); font-family: var(--sf-mono); font-size: 12px; font-weight: 600; color: var(--sf-ink); }
+
+.sf-appbar::-webkit-scrollbar { display: none; }
+@media (max-width: 860px) {
+  .sf-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body { overflow-x: hidden; }
+  .sf-wrap { padding: 18px 14px 72px; }
+  .sf-appbar { padding: 0 12px; gap: 8px; scrollbar-width: none; }
+  .sf-grid { grid-template-columns: 1fr; }
+  .sf-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf-node-grid { grid-template-columns: 1fr; }
+  .sf-stepstrip { font-size: 11.5px; padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .sf-appbar, .sf-stepstrip, .no-print { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .sf-card, .sf-plate { break-inside: avoid; border-color: #999; }
+}
+
+</style>
+  <script>
+/* SignalForge Kit — Zero-Build Sense-to-Silicon × Signal Desk UI Component Library */
+(function (global) {
+  function resolveBase(explicitBase) {
+    if (explicitBase !== undefined && explicitBase !== null) return String(explicitBase).replace(/\/$/, "");
+    if (window.location.pathname.startsWith("/p/")) {
+      const segs = window.location.pathname.split("/").filter(Boolean);
+      return "/" + segs.slice(0, 2).join("/");
+    }
+    return "";
+  }
+
+  async function apiFetch(path, { method = "GET", body = null, token = "", apiKey = "", base = undefined } = {}) {
+    const headers = {};
+    if (body !== null) headers["Content-Type"] = "application/json";
+    if (apiKey) headers["X-API-Key"] = apiKey;
+    else if (token) headers["Authorization"] = "Bearer " + token;
+    const url = resolveBase(base) + path;
+    const resp = await fetch(url, { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
+    const txt = await resp.text();
+    let data = {};
+    try { data = txt ? JSON.parse(txt) : {}; } catch (_) { data = { raw: txt }; }
+    return { status: resp.status, ok: resp.ok, data };
+  }
+
+  async function downloadFile(path, filename, { token = "", apiKey = "", base = undefined } = {}) {
+    const headers = {};
+    if (apiKey) headers["X-API-Key"] = apiKey;
+    else if (token) headers["Authorization"] = "Bearer " + token;
+    const resp = await fetch(resolveBase(base) + path, { headers });
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function mountAuthBar(container, { defaultEmail = "dev@signalforge.io", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
+    const el = typeof container === "string" ? document.querySelector(container) : container;
+    if (!el) return;
+    el.innerHTML = `
+      <div class="sf-authbar">
+        <strong>Account:</strong>
+        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@company.io" />
+        <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
+        <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
+        <button class="sf-btn" data-sf-signin>Sign In</button>
+        <span class="sf-pill" data-sf-status>Demo workspace ready</span>
+      </div>`;
+    const emailEl = el.querySelector("[data-sf-email]");
+    const pwdEl = el.querySelector("[data-sf-pwd]");
+    const statusEl = el.querySelector("[data-sf-status]");
+
+    async function doAuth(endpoint, verb) {
+      const r = await apiFetch(endpoint, { method: "POST", body: { email: emailEl.value, password: pwdEl.value }, base });
+      if (r.ok && r.data.token) {
+        statusEl.textContent = verb + ": " + r.data.user.email;
+        onAuth(r.data.token, r.data.user, r.data);
+      } else {
+        statusEl.textContent = "Error: " + (r.data.error || r.status);
+        onAuth("", null, r.data);
+      }
+    }
+    el.querySelector("[data-sf-signup]").onclick = () => doAuth("/api/auth/register", "Signed up");
+    el.querySelector("[data-sf-signin]").onclick = () => doAuth("/api/auth/login", "Signed in");
+  }
+
+  function scrubEdfHeader(uint8Buf) {
+    /* Zero-PHI Client-Side De-Identification: overwrite EDF patient (8..88) and recording (88..168) fields in-browser before upload. */
+    const out = new Uint8Array(uint8Buf);
+    if (out.length >= 168) {
+      const pMask = "X X X ANONYMIZED_CLIENT_SIDE".padEnd(80, " ").slice(0, 80);
+      const rMask = "Startdate X ANONYMIZED_REC".padEnd(80, " ").slice(0, 80);
+      for (let i = 0; i < 80; i++) out[8 + i] = pMask.charCodeAt(i);
+      for (let i = 0; i < 80; i++) out[88 + i] = rMask.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function scrubCsvPhi(csvText) {
+    /* Zero-PHI Client-Side De-Identification: strip common PHI columns (name, mrn, dob, ssn, email, phone) before upload. */
+    const phiCols = new Set(["patient_name", "name", "full_name", "mrn", "dob", "date_of_birth", "ssn", "email", "phone"]);
+    const lines = String(csvText || "").split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) return csvText;
+    const hdr = lines[0].split(",");
+    const keepIdx = hdr.map((h, i) => (phiCols.has(h.trim().toLowerCase()) ? -1 : i)).filter(i => i >= 0);
+    return lines.map(l => {
+      const cols = l.split(",");
+      return keepIdx.map(i => (cols[i] !== undefined ? cols[i] : "")).join(",");
+    }).join("\n");
+  }
+
+  function initEditorialChrome() {
+    /* Law 1: Live Plain Words <-> Technical Codes toggle + Law 6: Warm Dark Mode toggle */
+    let techMode = false;
+    const savedTheme = (() => { try { return localStorage.getItem("sf_theme") || "light"; } catch (_) { return "light"; } })();
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+    document.querySelectorAll("[data-sf-toggle-jargon]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        techMode = !techMode;
+        btn.textContent = techMode ? "Technical codes" : "Plain words";
+        document.querySelectorAll("[data-plain][data-tech]").forEach(node => {
+          node.textContent = techMode ? node.getAttribute("data-tech") : node.getAttribute("data-plain");
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-sf-toggle-theme]").forEach(btn => {
+      btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Paper light" : "Warm dark";
+      btn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          btn.textContent = "Warm dark";
+          try { localStorage.setItem("sf_theme", "light"); } catch (_) {}
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          btn.textContent = "Paper light";
+          try { localStorage.setItem("sf_theme", "dark"); } catch (_) {}
+        }
+      });
+    });
+
+    /* Law 5: Circular Stamp Seals */
+    document.querySelectorAll(".sf-stamp").forEach(stamp => {
+      stamp.addEventListener("click", () => {
+        const stamped = stamp.getAttribute("data-stamped") === "true";
+        stamp.setAttribute("data-stamped", stamped ? "false" : "true");
+        const stateEl = stamp.querySelector("[data-stamp-state]");
+        if (stateEl) stateEl.textContent = stamped ? "NOT YET STAMPED" : "STAMPED · SIGNED";
+      });
+    });
+
+    /* Keyboard Shortcuts & Visual Legend Modal (? key) */
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const openModal = document.getElementById("sfHelpModal");
+        if (openModal) openModal.remove();
+        return;
+      }
+      if (e.key === "?" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) {
+        if (document.getElementById("sfHelpModal")) return;
+        const wrap = document.createElement("div");
+        wrap.id = "sfHelpModal";
+        wrap.className = "sf-modal-backdrop";
+        wrap.onclick = ev => { if (ev.target === wrap) wrap.remove(); };
+        wrap.innerHTML = `
+          <div class="sf-modal" role="dialog" aria-label="Keyboard shortcuts and visual legend">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="sf-eyebrow">Signal Desk &middot; Quick Guide</span>
+              <button type="button" class="sf-btn sf-btn-sm" onclick="document.getElementById('sfHelpModal').remove()">Close (Esc)</button>
+            </div>
+            <h3>Visual Legend &amp; Shortcuts</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;margin-bottom:14px;">
+              <div><span class="sf-state-verified">SOLID INK</span> &nbsp;Checked automatically by computer</div>
+              <div><span class="sf-state-waiting">DASHED HATCH</span> &nbsp;Waiting on a licensed person to sign</div>
+              <div><span class="sf-state-conflict">DOUBLE RULE</span> &nbsp;Rule broken &middot; release stopped</div>
+            </div>
+            <div style="border-top:1px solid var(--sf-border);padding-top:10px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div><span class="sf-kbd">1</span>–<span class="sf-kbd">4</span> Jump walkthrough steps</div>
+              <div><span class="sf-kbd">&larr;</span> <span class="sf-kbd">&rarr;</span> Next / prev deck slide</div>
+              <div><span class="sf-kbd">?</span> Open this legend</div>
+              <div><span class="sf-kbd">Esc</span> Close modal</div>
+            </div>
+          </div>`;
+        document.body.appendChild(wrap);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initEditorialChrome);
+  } else {
+    initEditorialChrome();
+  }
+
+  function renderReceipt(target, payload, opts = {}) {
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) return;
+    const d = payload && typeof payload === "object" ? payload : { message: String(payload || "") };
+    const passed = d.passed !== undefined ? Boolean(d.passed) : (d.allowed !== undefined ? Boolean(d.allowed) : !d.error);
+    const badgeCls = passed ? "sf-state-verified" : "sf-state-conflict";
+    const badgeTxt = opts.badgeText || (passed ? "VERIFIED · SEALED IN LOGBOOK" : "STOPPED · RULE BREACH CAUGHT");
+    const runId = d.run_id || d.receipt_id || opts.runId || "local-preview";
+    const sha = String(d.receipt_sha256 || d.policy_decision_sha256 || d.sha256 || "a4f9e2c1...81c2b094");
+    const shortSha = sha.length > 20 ? (sha.slice(0, 10) + "..." + sha.slice(-8)) : sha;
+    const summary = opts.summary || (d.analysis && d.analysis.findings && d.analysis.findings[0]) || (passed ? "All checks passed. Ready for human sign-off." : "Release halted automatically until resolved.");
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    el.innerHTML = `
+      <div class="sf-receipt-card">
+        <div class="sf-receipt-head">
+          <span class="${badgeCls}">${esc(badgeTxt)}</span>
+          <span class="sf-pill">Run: ${esc(runId)}</span>
+        </div>
+        <p class="sf-read" style="margin:0 0 12px;font-size:14.5px;">${esc(summary)}</p>
+        <div class="sf-receipt-grid">
+          <div class="sf-receipt-kv"><span>Seal Fingerprint</span><strong>${esc(shortSha)}</strong></div>
+          <div class="sf-receipt-kv"><span>Human Sign-Off</span><strong>Waiting on specialist</strong></div>
+        </div>
+        <details class="sf-drawer" style="margin-top:8px;padding:8px 12px;">
+          <summary style="font-size:12.5px;color:var(--sf-muted);">View raw JSON receipt</summary>
+          <pre class="sf-pre">${esc(JSON.stringify(d, null, 2))}</pre>
+        </details>
+      </div>`;
+  }
+
+  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
+})(window);
+
+</script>
+</head>
+<body>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="landing.html">BioTrial Vault (21 CFR Part 11 Pharma) <span>&middot; Signal Desk</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="landing.html">1. Overview</a>
+      <a href="index.html">2. Live App</a>
+      <a href="whitepaper.html" aria-current="page">3. White Paper</a>
+      <a href="deck.html">4. 12-Slide Deck</a>
+      <a href="../../showcase.html">Dev Console</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
+    </div>
+  </header>
+  <div class="sf-stepstrip">
+    <span>Step 3 of 4 · Archival Technical White Paper &amp; Specification</span>
+    <span>Document ID: <code>WP-BIOTRIAL-VAULT-V1</code></span>
+  </div>
+
+  <main class="sf-wrap sf-wrap--narrow">
+    <header class="sf-hero">
+      <div class="sf-eyebrow">Plain-English Technical Brief · Compliance</div>
+      <h1>BioTrial Vault (21 CFR Part 11 Pharma): <em>how every file is checked, locked, and signed.</em></h1>
+      <p class="sf-lead">Prepared for Enterprise Engineering &amp; QA/RA Teams. Print-ready guide showing what the computer checks automatically, how edits are caught, and what stays with licensed people.</p>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="window.print()">Print / Save Archival PDF</button>
+        <a class="sf-btn" href="index.html">Open Live Workbench</a>
+        <a class="sf-btn" href="landing.html">Plain-English Overview</a>
+      </div>
+    </header>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 1 · The Problem &amp; How This Fixes It</div>
+      <h2>Why repeatable checks beat manual spreadsheet reviews</h2>
+      <p class="sf-read">Regulated compliance teams lose weeks to manual spreadsheet audits and lack tamper-evident verification dossiers.</p>
+      <p class="sf-read">BioTrial Vault (21 CFR Part 11 Pharma) replaces manual copy-paste checks with one repeatable desk. Every uploaded file is tested against a strict 85% cutoff, sealed into a linked logbook where past edits cannot hide, and exported as a clean handout for reviewers.</p>
+    </section>
+
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Clinical trial subject privacy scrub and lab range verification schematic" style="display:block;max-width:920px;margin:0 auto;">
+        <text x="16" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Trial Site Privacy Scrub &amp; Protocol Range Check</text>
+        <!-- Left: Local browser scrub -->
+        <rect x="24" y="44" width="268" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="40" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">ON YOUR COMPUTER (BEFORE UPLOAD)</text>
+        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Jane Doe &rarr;</text>
+        <rect x="40" y="110" width="212" height="26" rx="3" fill="#211a16" />
+        <text x="52" y="128" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#fbf8f2">SUBJ-0482 [NAME REMOVED]</text>
+        <text x="40" y="164" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Real names never touch the server.</text>
+
+        <line x1="292" y1="119" x2="334" y2="119" stroke="#9b4019" stroke-width="2.4" />
+        <polygon points="334,113 346,119 334,125" fill="#9b4019" />
+
+        <!-- Right: Cohort Protocol Range Bars -->
+        <rect x="346" y="44" width="556" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="364" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">SITE COHORT CHECKS (85% PROTOCOL PASS FLOOR)</text>
+        <text x="364" y="98" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Site A (Boston)</text>
+        <rect x="488" y="84" width="320" height="18" rx="2" fill="#211a16" />
+        <text x="818" y="98" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#211a16">97% PASS</text>
+
+        <text x="364" y="130" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Site B (Zurich)</text>
+        <rect x="488" y="116" width="302" height="18" rx="2" fill="#211a16" />
+        <text x="800" y="130" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#211a16">92% PASS</text>
+
+        <text x="364" y="162" font-family="Inter Tight,sans-serif" font-size="13.5" font-weight="600" fill="#9b4019">Site C (Flagged)</text>
+        <rect x="488" y="148" width="204" height="18" rx="2" fill="#9b4019" />
+        <text x="702" y="162" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">62% STOPPED</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE I</span>
+        <span>Bespoke clinical trial vault schematic: subject IDs are stripped locally on-device before lab ranges are checked and locked into a Part-11 logbook.</span>
+      </figcaption>
+    </figure>
+
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 260" width="100%" role="img" aria-label="Four-stage verification cutaway diagram" style="display:block;max-width:920px;margin:0 auto;">
+        <defs>
+          <pattern id="sfHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
+          </pattern>
+        </defs>
+        <!-- Stage 1 -->
+        <rect x="16" y="28" width="188" height="164" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <path d="M32 46 L42 42 L52 46 L52 56 C52 62 47 66 42 68 C37 66 32 62 32 56 Z" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
+        <text x="62" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">01 &middot; CLEAN</text>
+        <text x="30" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Names stripped</text>
+        <text x="30" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Private IDs stay on</text>
+        <text x="30" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">your own computer.</text>
+        <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="30" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Local browser only</text>
+
+        <!-- Arrow 1 -> 2 (Single Rust Focal Path) -->
+        <line x1="204" y1="112" x2="246" y2="112" stroke="#9b4019" stroke-width="2.5" />
+        <polygon points="246,106 258,112 246,118" fill="#9b4019" />
+
+        <!-- Stage 2 (Focal Rust Accent Box) -->
+        <rect x="258" y="28" width="194" height="164" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+        <rect x="272" y="42" width="22" height="22" rx="3" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.4" />
+        <polyline points="277,53 281,58 290,48" fill="none" stroke="#9b4019" stroke-width="2" />
+        <text x="302" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">02 &middot; CHECK</text>
+        <text x="272" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Every row tested</text>
+        <text x="272" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Must beat 85% or</text>
+        <text x="272" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">file stops right here.</text>
+        <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="272" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">Pass or Stop</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="452" y1="112" x2="494" y2="112" stroke="#211a16" stroke-width="1.6" />
+        <polygon points="494,107 504,112 494,117" fill="#211a16" />
+
+        <!-- Stage 3 -->
+        <rect x="504" y="28" width="188" height="164" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <rect x="518" y="42" width="20" height="22" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
+        <line x1="523" y1="49" x2="533" y2="49" stroke="#211a16" stroke-width="1.3" />
+        <line x1="523" y1="55" x2="533" y2="55" stroke="#211a16" stroke-width="1.3" />
+        <text x="546" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">03 &middot; LOGBOOK</text>
+        <text x="518" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Permanent seal</text>
+        <text x="518" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Locks proof &amp; builds</text>
+        <text x="518" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">printable handout.</text>
+        <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
+        <text x="518" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Catches any edit</text>
+
+        <!-- Arrow 3 -> 4 (Dashed: Human Boundary) -->
+        <line x1="692" y1="112" x2="732" y2="112" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
+        <polygon points="732,107 742,112 732,117" fill="#7d7268" />
+
+        <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
+        <rect x="742" y="28" width="164" height="164" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+        <circle cx="766" cy="53" r="10" fill="#fbf8f2" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="3 2" />
+        <text x="784" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">04 &middot; SIGN</text>
+        <text x="754" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">PI &amp; QA sign off</text>
+        <text x="754" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">Quality &amp; clinical</text>
+        <text x="754" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">stamp separately.</text>
+        <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="754" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">Not Yet Stamped</text>
+
+        <!-- Dimension baseline -->
+        <line x1="16" y1="224" x2="692" y2="224" stroke="#211a16" stroke-width="1" />
+        <text x="260" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">AUTOMATED BY COMPUTER (DETERMINISTIC)</text>
+        <line x1="742" y1="224" x2="906" y2="224" stroke="#7d7268" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="746" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">LICENSED HUMANS</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE II</span>
+        <span>Solid ink borders show automatic computer checks; the dashed hatched zone on the right marks required human sign-off.</span>
+      </figcaption>
+    </figure>
+
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 212" width="100%" role="img" aria-label="Domain-calibrated time comparison bar chart">
+        <defs>
+          <pattern id="gtmBarHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.3" opacity="0.55" />
+          </pattern>
+        </defs>
+        <text x="14" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Days to lock a trial database before formal review (modeled baseline)</text>
+        <line x1="250" y1="42" x2="250" y2="180" stroke="#211a16" stroke-width="1.4" />
+        <line x1="425" y1="42" x2="425" y2="180" stroke="#dccfba" stroke-width="1" />
+        <line x1="600" y1="42" x2="600" y2="180" stroke="#dccfba" stroke-width="1" />
+        <line x1="775" y1="42" x2="775" y2="180" stroke="#dccfba" stroke-width="1" />
+
+        <text x="14" y="74" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">Manual spreadsheets &amp; email</text>
+        <rect x="250" y="54" width="540" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+        <text x="802" y="74" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#211a16">28 days</text>
+
+        <text x="14" y="118" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">In-house scripts (no logbook)</text>
+        <rect x="250" y="98" width="212" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+        <text x="474" y="118" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#211a16">11 days</text>
+
+        <text x="14" y="162" font-family="Inter Tight,sans-serif" font-size="14.5" font-weight="600" fill="#9b4019">BioTrial + human sign-off</text>
+        <rect x="250" y="142" width="18" height="28" rx="2" fill="#9b4019" stroke="#9b4019" stroke-width="1.2" />
+        <rect x="268" y="142" width="40" height="28" rx="2" fill="url(#gtmBarHatch)" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="4 3" />
+        <text x="320" y="162" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#9b4019">2 days total (0.5 auto + 1.5 human)</text>
+
+        <text x="246" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">0d</text>
+        <text x="417" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">9d</text>
+        <text x="590" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">18d</text>
+        <text x="765" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">27d</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE III</span>
+        <span>Solid rust shows computer checking time; hatched bar shows human review time that never disappears. Modeled baseline, not a guarantee.</span>
+      </figcaption>
+    </figure>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 2 · Who Owns Which Check</div>
+      <h2>Separating computer checks from human judgment</h2>
+      <table class="sf-table" style="margin-top:10px;">
+        <thead><tr><th>Role</th><th>What They Check</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Automated Rule Engine</strong></td><td>Every row against the 85% cutoff &amp; linked logbook seal</td><td><span class="sf-state-verified">CHECKED BY COMPUTER</span></td></tr>
+          <tr><td><strong>Quality Lead</strong></td><td>Real-world context, edge cases, and release readiness</td><td><span class="sf-state-waiting">WAITING ON QUALITY</span></td></tr>
+          <tr><td><strong>Security Officer</strong></td><td>Access keys, data location, and team permissions</td><td><span class="sf-state-waiting">WAITING ON SECURITY</span></td></tr>
+          <tr><td><strong>Legal / Regulatory</strong></td><td>Formal external filing and auditor sign-off</td><td><span class="sf-state-waiting">WAITING ON LEGAL</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 158" width="100%" role="img" aria-label="Three linked logbook entries showing how changing one letter breaks the seal">
+        <rect x="14" y="18" width="256" height="114" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+        <text x="30" y="44" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">ENTRY #1 &middot; CLEAN</text>
+        <text x="30" y="70" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">File passed: 96%</text>
+        <text x="30" y="94" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">Prev: 0000...0000</text>
+        <text x="30" y="116" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">Seal: a4f9...81c2</text>
+
+        <line x1="270" y1="75" x2="318" y2="75" stroke="#211a16" stroke-width="1.8" />
+        <polygon points="318,70 328,75 318,80" fill="#211a16" />
+
+        <rect x="328" y="18" width="264" height="114" rx="4" fill="#f2e4e0" stroke="#9b4019" stroke-width="2" />
+        <text x="344" y="44" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#9b4019">ENTRY #2 &middot; 1 LETTER EDITED</text>
+        <text x="344" y="70" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Score changed silently*</text>
+        <text x="344" y="94" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">Prev: a4f9...81c2</text>
+        <text x="344" y="116" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">New seal: f91a...e033</text>
+
+        <line x1="592" y1="75" x2="640" y2="75" stroke="#9b4019" stroke-width="2" stroke-dasharray="4 4" />
+        <text x="616" y="62" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="700" fill="#9b4019">X</text>
+
+        <rect x="650" y="18" width="256" height="114" rx="4" fill="#f2e4e0" stroke="#9b4019" stroke-width="2" stroke-dasharray="6 3" />
+        <text x="666" y="44" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#9b4019">ENTRY #3 &middot; STOPPED</text>
+        <text x="666" y="70" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Verifier flags mismatch</text>
+        <text x="666" y="94" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">Expects: 7c2e...4b09</text>
+        <text x="666" y="116" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">EDIT CAUGHT INSTANTLY</text>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE III</span>
+        <span>Every logbook entry stores the fingerprint of the entry before it. Changing even one character breaks the link downstream.</span>
+      </figcaption>
+    </figure>
+
+    <section class="sf-card" style="margin-bottom:18px;">
+      <div class="sf-eyebrow">Section 3 · What Happens When Something Goes Wrong</div>
+      <h2>Four ways the desk stops bad files cold</h2>
+      <table class="sf-table" style="margin-top:10px;">
+        <thead><tr><th>What Went Wrong</th><th>What the Desk Does</th><th>Proof Saved</th></tr></thead>
+        <tbody>
+          <tr><td>File scores below 85%</td><td>Stops the release immediately (never passes quietly)</td><td>Signed stop receipt</td></tr>
+          <tr><td>Someone edits 1 letter in the exported ZIP</td><td>Independent checker flags TAMPER_DETECTED</td><td><code>MANIFEST_SHA256.json</code> mismatch</td></tr>
+          <tr><td>Someone deletes a past logbook row</td><td>Chain check catches the missing link</td><td><code>prev_receipt_sha256</code> break</td></tr>
+          <tr><td>Person tries to approve their own file</td><td>Blocked automatically (two different people required)</td><td>Immutable vote log</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="sf-boundary">
+      <strong>What this paper does not prove:</strong> BioTrial Vault (21 CFR Part 11 Pharma) runs deterministic in-silico compliance verification; formal domain review remains required. Independent third-party attestation and licensed specialist review remain mandatory before formal external release.
+    </div>
+  </main>
+
+  <footer class="sf-footer">
+    <p>Archival Technical White Paper · <code>WP-BIOTRIAL-VAULT-V1</code> · Generated by <code>SignalForge Kit</code></p>
+  </footer>
+</body>
+</html>
