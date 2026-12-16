@@ -62,7 +62,7 @@
             <path d="M46 52 L58 47 L70 52 L70 64 C70 72 64 77 58 80 C52 77 46 72 46 64 Z" fill="#ece4d5" stroke="#211a16" stroke-width="1.5" />
             <line x1="53" y1="63" x2="63" y2="63" stroke="#9b4019" stroke-width="2" />
             <text x="82" y="64" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">STOP 1</text>
-            <text x="40" y="106" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Names removed first</text>
+            <text x="40" y="106" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Names removed</text>
             <text x="40" y="130" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Private IDs never leave</text>
             <text x="40" y="150" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">your own browser.</text>
             <line x1="40" y1="168" x2="202" y2="168" stroke="#dccfba" stroke-width="1" />
@@ -206,17 +206,87 @@
 
         <div class="sf-card">
           <div class="sf-eyebrow">Live Result Chart (5 safety rules)</div>
-          <div style="margin:10px 0;"><span id="policyBadge" class="sf-state-waiting">CHECKING...</span></div>
-          <!-- PLATE III: Live SVG Pass/Fail Meter -->
-          <svg id="liveChart" viewBox="0 0 420 82" width="100%" role="img" aria-label="Live rule pass bar chart" style="display:block;margin:8px 0 10px;">
-            <rect x="0" y="10" width="420" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" stroke-width="1" />
-            <rect id="passBar" x="0" y="10" width="420" height="24" rx="3" fill="#211a16" />
-            <rect id="failBar" x="420" y="10" width="0" height="24" rx="3" fill="#9b4019" />
-            <text id="chartLabel" x="0" y="58" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">5 of 5 rules passed &middot; 0 stopped</text>
+          <div style="margin:10px 0;"><span id="policyBadge" class="sf-state-verified">PASSED &middot; READY FOR HUMAN SIGN-OFF</span></div>
+          <!-- PLATE III: Live 5-Rule Segmented SVG Meter -->
+          <svg id="liveChart" viewBox="0 0 460 88" width="100%" role="img" aria-label="Live 5-rule segmented meter" style="display:block;margin:8px 0 10px;">
+            <g id="seg0">
+              <rect x="0" y="6" width="84" height="44" rx="3" fill="#211a16" stroke="#211a16" stroke-width="1.4" />
+              <text x="42" y="25" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#fbf8f2">ZERO FLAWS</text>
+              <text x="42" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#e8ddd0">PASS</text>
+            </g>
+            <g id="seg1">
+              <rect x="94" y="6" width="84" height="44" rx="3" fill="#211a16" stroke="#211a16" stroke-width="1.4" />
+              <text x="136" y="25" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#fbf8f2">NO THREATS</text>
+              <text x="136" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#e8ddd0">PASS</text>
+            </g>
+            <g id="seg2">
+              <rect x="188" y="6" width="84" height="44" rx="3" fill="#211a16" stroke="#211a16" stroke-width="1.4" />
+              <text x="230" y="25" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#fbf8f2">2 SIGNERS</text>
+              <text x="230" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#e8ddd0">PASS</text>
+            </g>
+            <g id="seg3">
+              <rect x="282" y="6" width="84" height="44" rx="3" fill="#211a16" stroke="#211a16" stroke-width="1.4" />
+              <text x="324" y="25" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#fbf8f2">LOG SEALED</text>
+              <text x="324" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#e8ddd0">PASS</text>
+            </g>
+            <g id="seg4">
+              <rect x="376" y="6" width="84" height="44" rx="3" fill="#211a16" stroke="#211a16" stroke-width="1.4" />
+              <text x="418" y="25" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#fbf8f2">SCORE 100%</text>
+              <text x="418" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#e8ddd0">PASS</text>
+            </g>
+            <text id="chartLabel" x="0" y="74" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">5 of 5 rules passed &middot; 0 stopped</text>
           </svg>
-          <pre id="policyOut" class="sf-pre" style="max-height:130px;">Waiting for server...</pre>
+          <pre id="policyOut" class="sf-pre" style="max-height:110px;">{"verdict": "ALLOW", "failed_rules": [], "mode": "deterministic"}</pre>
         </div>
       </div>
+
+      <!-- PLATE III-B: INTERACTIVE 3-BLOCK TAMPER-PROOF CHAIN -->
+      <figure class="sf-plate" style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div class="sf-eyebrow">Interactive Proof &middot; Why Nobody Can Edit Past Records</div>
+            <h3 style="margin:2px 0 0;font-size:18px;">Each logbook entry locks to the fingerprint of the one before it</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="sf-btn sf-btn-danger sf-btn-sm" onclick="toggleTamper(true)">Change 1 Letter in Entry #2</button>
+            <button type="button" class="sf-btn sf-btn-sm" onclick="toggleTamper(false)">Restore Clean Log</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 940 160" width="100%" role="img" aria-label="Three-block linked logbook diagram showing how editing one letter breaks the chain">
+          <!-- Entry 1 -->
+          <rect x="16" y="20" width="260" height="114" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+          <text x="32" y="46" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">ENTRY #1 &middot; 09:00</text>
+          <text x="32" y="72" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">File checked: 96% pass</text>
+          <text x="32" y="96" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">Prev: 0000...0000</text>
+          <text x="32" y="118" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">Seal: a4f9...81c2</text>
+
+          <line x1="276" y1="77" x2="326" y2="77" stroke="#211a16" stroke-width="1.8" />
+          <polygon points="326,72 336,77 326,82" fill="#211a16" />
+
+          <!-- Entry 2 (Target of tamper test) -->
+          <rect id="blk2Box" x="336" y="20" width="268" height="114" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+          <text id="blk2Tag" x="352" y="46" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">ENTRY #2 &middot; 09:14</text>
+          <text id="blk2Body" x="352" y="72" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">QA signed: Approved</text>
+          <text x="352" y="96" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">Prev: a4f9...81c2</text>
+          <text id="blk2Seal" x="352" y="118" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">Seal: 7c2e...4b09</text>
+
+          <!-- Link 2 -> 3 -->
+          <line id="link23" x1="604" y1="77" x2="654" y2="77" stroke="#211a16" stroke-width="1.8" />
+          <polygon id="arrow23" points="654,72 664,77 654,82" fill="#211a16" />
+          <text id="breakMark" x="634" y="64" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="#9b4019" opacity="0">X</text>
+
+          <!-- Entry 3 -->
+          <rect id="blk3Box" x="664" y="20" width="260" height="114" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+          <text id="blk3Tag" x="680" y="46" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">ENTRY #3 &middot; 09:20</text>
+          <text x="680" y="72" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Handout PDF exported</text>
+          <text id="blk3Prev" x="680" y="96" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">Expects: 7c2e...4b09</text>
+          <text id="blk3Status" x="680" y="118" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">Chain status: INTACT</text>
+        </svg>
+        <figcaption class="sf-plate__cap">
+          <span class="sf-plate__tag">PLATE III</span>
+          <span id="tamperCaption">Every seal matches the entry before it. Click &ldquo;Change 1 Letter in Entry #2&rdquo; to see how a silent edit gets caught immediately.</span>
+        </figcaption>
+      </figure>
     </section>
 
     <hr class="sf-rule-double" />
@@ -257,34 +327,105 @@
       runLivePolicy();
     }
 
+    function paintRuleSegments(cves, aprs) {
+      const states = [cves === 0, cves === 0, aprs >= 2, true, true];
+      states.forEach((ok, idx) => {
+        const g = document.getElementById("seg" + idx);
+        if (!g) return;
+        const rect = g.querySelector("rect");
+        const texts = g.querySelectorAll("text");
+        if (ok) {
+          rect.setAttribute("fill", "#211a16");
+          rect.setAttribute("stroke", "#211a16");
+          rect.setAttribute("stroke-dasharray", "");
+          texts[0].setAttribute("fill", "#fbf8f2");
+          texts[1].setAttribute("fill", "#e8ddd0");
+          texts[1].textContent = "PASS";
+        } else {
+          rect.setAttribute("fill", "#f2e4e0");
+          rect.setAttribute("stroke", "#9b4019");
+          rect.setAttribute("stroke-dasharray", "3 2");
+          texts[0].setAttribute("fill", "#9b4019");
+          texts[1].setAttribute("fill", "#9b4019");
+          texts[1].textContent = "STOP";
+        }
+      });
+      const passed = states.filter(Boolean).length;
+      const failed = states.length - passed;
+      const badge = document.getElementById("policyBadge");
+      document.getElementById("chartLabel").textContent = passed + " of 5 rules passed · " + failed + " stopped";
+      if (failed === 0) {
+        badge.className = "sf-state-verified";
+        badge.textContent = "PASSED · READY FOR HUMAN SIGN-OFF";
+      } else {
+        badge.className = "sf-state-conflict";
+        badge.textContent = "STOPPED · " + failed + " RULE" + (failed === 1 ? "" : "S") + " FAILED";
+      }
+      return {passed, failed};
+    }
+
     async function runLivePolicy() {
       const cves = parseInt(document.getElementById("cveSlider").value, 10);
       const aprs = parseInt(document.getElementById("aprSlider").value, 10);
       document.getElementById("cveVal").textContent = cves;
       document.getElementById("aprVal").textContent = aprs;
-      const r = await fetch("/api/policy/evaluate", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          preset_id: "fda-524b-strict",
-          workload: {critical_cves: cves, cisa_kev_hits: cves, approvers_count: aprs, audit_chain_valid: true, readiness_score_100: 100}
-        })
-      });
-      const d = await r.json();
-      const badge = document.getElementById("policyBadge");
-      const passW = Math.round((d.rules_passed / Math.max(1, d.rules_total)) * 420);
-      document.getElementById("passBar").setAttribute("width", String(passW));
-      document.getElementById("failBar").setAttribute("x", String(passW));
-      document.getElementById("failBar").setAttribute("width", String(420 - passW));
-      document.getElementById("chartLabel").textContent = d.rules_passed + " of " + d.rules_total + " rules passed · " + d.violations_count + " stopped";
-      if (d.allowed) {
-        badge.className = "sf-state-verified";
-        badge.textContent = "PASSED · READY FOR HUMAN SIGN-OFF";
-      } else {
-        badge.className = "sf-state-conflict";
-        badge.textContent = "STOPPED · " + d.violations_count + " RULE" + (d.violations_count === 1 ? "" : "S") + " FAILED";
+      const local = paintRuleSegments(cves, aprs);
+      try {
+        const r = await fetch("/api/policy/evaluate", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            preset_id: "fda-524b-strict",
+            workload: {critical_cves: cves, cisa_kev_hits: cves, approvers_count: aprs, audit_chain_valid: true, readiness_score_100: 100}
+          })
+        });
+        const d = await r.json();
+        document.getElementById("policyOut").textContent = JSON.stringify({verdict: d.verdict, failed_rules: d.violations.map(v => v.rule_id), proof_code: d.policy_decision_sha256}, null, 2);
+      } catch (_e) {
+        const failedNames = [];
+        if (cves > 0) failedNames.push("zero-serious-flaws", "no-active-threats");
+        if (aprs < 2) failedNames.push("two-named-signers");
+        document.getElementById("policyOut").textContent = JSON.stringify({verdict: local.failed === 0 ? "ALLOW" : "BLOCK", failed_rules: failedNames, mode: "local-preview"}, null, 2);
       }
-      document.getElementById("policyOut").textContent = JSON.stringify({verdict: d.verdict, failed_rules: d.violations.map(v => v.rule_id), proof_code: d.policy_decision_sha256}, null, 2);
+    }
+
+    function toggleTamper(broken) {
+      const b2 = document.getElementById("blk2Box");
+      const b3 = document.getElementById("blk3Box");
+      const l23 = document.getElementById("link23");
+      const a23 = document.getElementById("arrow23");
+      const x = document.getElementById("breakMark");
+      if (broken) {
+        b2.setAttribute("fill", "#f2e4e0");
+        b2.setAttribute("stroke", "#9b4019");
+        document.getElementById("blk2Body").textContent = "QA signed: Approved*";
+        document.getElementById("blk2Seal").textContent = "Seal: f91a...e033 (NEW!)";
+        document.getElementById("blk2Seal").setAttribute("fill", "#9b4019");
+        l23.setAttribute("stroke", "#9b4019");
+        l23.setAttribute("stroke-dasharray", "4 4");
+        a23.setAttribute("fill", "#9b4019");
+        x.setAttribute("opacity", "1");
+        b3.setAttribute("fill", "#f2e4e0");
+        b3.setAttribute("stroke", "#9b4019");
+        document.getElementById("blk3Status").textContent = "SEAL BROKEN · EDIT CAUGHT";
+        document.getElementById("blk3Status").setAttribute("fill", "#9b4019");
+        document.getElementById("tamperCaption").textContent = "Entry #2 changed by one character, so its seal changed from 7c2e...4b09 to f91a...e033. Entry #3 rejects it immediately.";
+      } else {
+        b2.setAttribute("fill", "#fbf8f2");
+        b2.setAttribute("stroke", "#211a16");
+        document.getElementById("blk2Body").textContent = "QA signed: Approved";
+        document.getElementById("blk2Seal").textContent = "Seal: 7c2e...4b09";
+        document.getElementById("blk2Seal").setAttribute("fill", "#211a16");
+        l23.setAttribute("stroke", "#211a16");
+        l23.setAttribute("stroke-dasharray", "");
+        a23.setAttribute("fill", "#211a16");
+        x.setAttribute("opacity", "0");
+        b3.setAttribute("fill", "#fbf8f2");
+        b3.setAttribute("stroke", "#211a16");
+        document.getElementById("blk3Status").textContent = "Chain status: INTACT";
+        document.getElementById("blk3Status").setAttribute("fill", "#211a16");
+        document.getElementById("tamperCaption").textContent = "Every seal matches the entry before it. Click \"Change 1 Letter in Entry #2\" to see how a silent edit gets caught immediately.";
+      }
     }
 
     function updateStamps() {
