@@ -27,6 +27,7 @@ from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sdk import SignalForgeClient
 from signalforge.sentinel import run_sentinel_cycle
 from signalforge.sso import issue_sso_assertion, verify_sso_assertion
+from signalforge.tprm import SubprocessorRegistry
 
 __version__ = "1.0.0"
 
@@ -59,6 +60,7 @@ __all__ = [
     "POLICY_PRESETS",
     "evaluate_policy",
     "list_policy_presets",
+    "SubprocessorRegistry",
     "evaluate_control_plane_readiness",
     "export_readiness_pdf",
     "install_domain_pack",

@@ -42,6 +42,7 @@ from signalforge.runtime import SaaSApp
 from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sdk import SignalForgeClient
 from signalforge.sentinel import run_sentinel_cycle
+from signalforge.tprm import SubprocessorRegistry
 
 SF_DIR = Path(__file__).resolve().parent
 
@@ -717,6 +718,42 @@ def cmd_policy(args: argparse.Namespace) -> int:
     raise SystemExit(f"unknown action: {args.action}")
 
 
+def cmd_tprm(args: argparse.Namespace) -> int:
+    reg = SubprocessorRegistry(Path(args.db_path))
+    try:
+        if args.action == "list":
+            res: Any = reg.list_vendors()
+        elif args.action == "register":
+            res = reg.register_vendor(
+                args.vendor_id,
+                args.name,
+                category=args.category,
+                region=args.region,
+                dpa_signed=bool(args.dpa_signed),
+                baa_signed=bool(args.baa_signed),
+                soc2_status=args.soc2,
+                risk_tier=args.risk_tier,
+            )
+        elif args.action == "suspend":
+            res = reg.suspend_vendor(args.vendor_id, reason=args.reason)
+        elif args.action == "audit":
+            res = reg.audit_compliance(required_region=args.region, require_baa=bool(args.require_baa), require_dpa=True)
+            print(json.dumps(res, indent=2))
+            return 0 if res.get("passed") else 1
+        elif args.action == "export-pdf":
+            pdf = reg.export_schedule_pdf()
+            out_p = Path(args.out_pdf).resolve()
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pdf)
+            res = {"ok": True, "pdf_path": str(out_p), "bytes": len(pdf)}
+        else:
+            raise SystemExit(f"unknown action: {args.action}")
+    finally:
+        reg.close()
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -960,6 +997,22 @@ def main(argv: list[str] | None = None) -> int:
     p_pol.add_argument("--input-file", default="")
     p_pol.add_argument("--input-json", default="{}")
     p_pol.set_defaults(func=cmd_policy)
+
+    p_tp = sub.add_parser("tprm", help="Third-Party Risk Management (TPRM) & Subprocessor Registry")
+    p_tp.add_argument("action", choices=["list", "register", "suspend", "audit", "export-pdf"])
+    p_tp.add_argument("db_path", help="Path to .sqlite3 database")
+    p_tp.add_argument("--vendor-id", default="vendor_1")
+    p_tp.add_argument("--name", default="Cloud Subprocessor")
+    p_tp.add_argument("--category", default="cloud_infra")
+    p_tp.add_argument("--region", default="")
+    p_tp.add_argument("--dpa-signed", action="store_true")
+    p_tp.add_argument("--baa-signed", action="store_true")
+    p_tp.add_argument("--require-baa", action="store_true")
+    p_tp.add_argument("--soc2", default="certified")
+    p_tp.add_argument("--risk-tier", default="LOW")
+    p_tp.add_argument("--reason", default="Risk policy violation")
+    p_tp.add_argument("--out-pdf", default="./subprocessor_schedule.pdf")
+    p_tp.set_defaults(func=cmd_tprm)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
