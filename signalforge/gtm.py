@@ -44,52 +44,59 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
           </pattern>
         </defs>
         <!-- Stage 1 -->
-        <rect x="16" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
-        <text x="30" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">01 &middot; INGEST</text>
-        <text x="30" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Browser Scrub</text>
-        <text x="30" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Removes private IDs</text>
-        <text x="30" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">before upload starts.</text>
+        <rect x="16" y="28" width="188" height="164" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <path d="M32 46 L42 42 L52 46 L52 56 C52 62 47 66 42 68 C37 66 32 62 32 56 Z" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
+        <text x="62" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">01 &middot; CLEAN</text>
+        <text x="30" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Names stripped</text>
+        <text x="30" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Private IDs stay on</text>
+        <text x="30" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">your own computer.</text>
         <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
-        <text x="30" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Zero-PHI Local</text>
+        <text x="30" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Local browser only</text>
 
         <!-- Arrow 1 -> 2 (Single Rust Focal Path) -->
         <line x1="204" y1="112" x2="246" y2="112" stroke="#9b4019" stroke-width="2.5" />
         <polygon points="246,106 258,112 246,118" fill="#9b4019" />
 
         <!-- Stage 2 (Focal Rust Accent Box) -->
-        <rect x="258" y="34" width="194" height="156" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
-        <text x="272" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">02 &middot; FAIL-CLOSED GATE</text>
-        <text x="272" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Rule Verification</text>
-        <text x="272" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Checks every row vs.</text>
-        <text x="272" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{pass_floor_pct:.0f}% release floor.</text>
+        <rect x="258" y="28" width="194" height="164" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+        <rect x="272" y="42" width="22" height="22" rx="3" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.4" />
+        <polyline points="277,53 281,58 290,48" fill="none" stroke="#9b4019" stroke-width="2" />
+        <text x="302" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">02 &middot; CHECK</text>
+        <text x="272" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Every row tested</text>
+        <text x="272" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Must beat {pass_floor_pct:.0f}% or</text>
+        <text x="272" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">file stops right here.</text>
         <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
-        <text x="272" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">PASS or HOLD</text>
+        <text x="272" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">Pass or Stop</text>
 
         <!-- Arrow 2 -> 3 -->
         <line x1="452" y1="112" x2="494" y2="112" stroke="#211a16" stroke-width="1.6" />
         <polygon points="494,107 504,112 494,117" fill="#211a16" />
 
         <!-- Stage 3 -->
-        <rect x="504" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
-        <text x="518" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">03 &middot; AUDIT LEDGER</text>
-        <text x="518" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Tamper-Proof Seal</text>
-        <text x="518" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Links SHA-256 chain</text>
-        <text x="518" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">&amp; exports PDF + ZIP.</text>
+        <rect x="504" y="28" width="188" height="164" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <rect x="518" y="42" width="20" height="22" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
+        <line x1="523" y1="49" x2="533" y2="49" stroke="#211a16" stroke-width="1.3" />
+        <line x1="523" y1="55" x2="533" y2="55" stroke="#211a16" stroke-width="1.3" />
+        <text x="546" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">03 &middot; LOGBOOK</text>
+        <text x="518" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Permanent seal</text>
+        <text x="518" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Locks proof &amp; builds</text>
+        <text x="518" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">printable handout.</text>
         <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
-        <text x="518" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">Checked by CPU</text>
+        <text x="518" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Catches any edit</text>
 
         <!-- Arrow 3 -> 4 (Dashed: Human Boundary) -->
         <line x1="692" y1="112" x2="732" y2="112" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
         <polygon points="732,107 742,112 732,117" fill="#7d7268" />
 
         <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
-        <rect x="742" y="34" width="164" height="156" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
-        <text x="754" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">04 &middot; SIGN-OFF</text>
-        <text x="754" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Human Review</text>
-        <text x="754" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">QA &amp; Security</text>
-        <text x="754" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">four-eyes stamp.</text>
+        <rect x="742" y="28" width="164" height="164" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+        <circle cx="766" cy="53" r="10" fill="#fbf8f2" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="3 2" />
+        <text x="784" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">04 &middot; SIGN</text>
+        <text x="754" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">People sign off</text>
+        <text x="754" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">Quality &amp; security</text>
+        <text x="754" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">stamp separately.</text>
         <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
-        <text x="754" y="177" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">Not Yet Stamped</text>
+        <text x="754" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">Not Yet Stamped</text>
 
         <!-- Dimension baseline -->
         <line x1="16" y1="224" x2="692" y2="224" stroke="#211a16" stroke-width="1" />
@@ -148,20 +155,20 @@ def build_landing_html(
 
     <div class="sf-kpi-bar">
       <div class="sf-kpi">
-        <div class="sf-kpi-lbl" data-plain="Minimum Pass Threshold" data-tech="Fail-Closed Gate Floor">Minimum Pass Threshold</div>
+        <div class="sf-kpi-lbl" data-plain="Pass Cutoff" data-tech="Fail-Closed Gate Floor">Pass Cutoff</div>
         <div class="sf-kpi-val sf-kpi-val--focal">{pass_floor_pct:.0f}%</div>
       </div>
       <div class="sf-kpi">
-        <div class="sf-kpi-lbl" data-plain="Tamper-Proof Receipt" data-tech="21 CFR Part 11 Hash Chain">Tamper-Proof Receipt</div>
-        <div class="sf-kpi-val">SHA-256</div>
+        <div class="sf-kpi-lbl" data-plain="Edit-Proof Log" data-tech="21 CFR Part 11 SHA-256 Chain">Edit-Proof Log</div>
+        <div class="sf-kpi-val" data-plain="Sealed" data-tech="SHA-256">Sealed</div>
       </div>
       <div class="sf-kpi">
-        <div class="sf-kpi-lbl" data-plain="Handout Package" data-tech="PDF 1.4 + Signed ZIP">Handout Package</div>
-        <div class="sf-kpi-val">PDF + ZIP</div>
+        <div class="sf-kpi-lbl" data-plain="Auditor Handout" data-tech="PDF 1.4 + Signed ZIP">Auditor Handout</div>
+        <div class="sf-kpi-val" data-plain="1 Click" data-tech="PDF + ZIP">1 Click</div>
       </div>
       <div class="sf-kpi">
-        <div class="sf-kpi-lbl" data-plain="AI Agent Ready" data-tech="JSON-RPC 2.0 POST /mcp">AI Agent Ready</div>
-        <div class="sf-kpi-val">Auto-MCP</div>
+        <div class="sf-kpi-lbl" data-plain="Safe for AI Tools" data-tech="JSON-RPC 2.0 POST /mcp">Safe for AI Tools</div>
+        <div class="sf-kpi-val" data-plain="Built In" data-tech="Auto-MCP">Built In</div>
       </div>
     </div>
 

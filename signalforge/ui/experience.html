@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk · 4-Step Editorial Experience</title>
+  <title>Signal Desk &middot; Plain-English Walkthrough</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
   <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
   <header class="sf-appbar">
-    <a class="sf-appbar__brand" href="/experience">Signal Desk <span>· Archival Editorial</span></a>
+    <a class="sf-appbar__brand" href="/experience">Signal Desk <span>&middot; Plain-English Guide</span></a>
     <nav class="sf-appbar__nav" aria-label="Four Human Steps">
       <a href="#step-1" aria-current="page">1. Overview</a>
-      <a href="#step-2">2. Explore</a>
-      <a href="#step-3">3. Prove It</a>
-      <a href="#step-4">4. Sign-Off</a>
-      <a href="/control-plane">Control Plane</a>
+      <a href="#step-2">2. How It Works</a>
+      <a href="#step-3">3. Test It Live</a>
+      <a href="#step-4">4. Who Signs</a>
+      <a href="/control-plane">All 25 Tools</a>
     </nav>
     <div class="sf-appbar__tools">
       <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
@@ -24,108 +24,197 @@
   </header>
 
   <div class="sf-stepstrip">
-    <span>Sense-to-Silicon × Signal Desk · 4 Human Steps (Press 1–4 to jump)</span>
-    <span data-plain="Zero green · Solid = checked · Dashed = waiting on human · Double-rule = conflict" data-tech="Palette #f4ede1/#9b4019 · State-Line Grammar · WCAG AA">Zero green · Solid = checked · Dashed = waiting on human · Double-rule = conflict</span>
+    <span>4 plain steps (press 1, 2, 3, or 4 to jump)</span>
+    <span>Solid line = checked by computer &middot; Dashed hatch = waiting on a person &middot; Double line = stopped</span>
   </div>
 
   <main class="sf-wrap">
-    <!-- STEP 1: OVERVIEW -->
+    <!-- STEP 1: PLAIN-ENGLISH OVERVIEW + PLATE II COMPARISON BAR CHART -->
     <section id="step-1" class="sf-hero">
-      <div class="sf-eyebrow" data-plain="Step 1 of 4 · What This Platform Does" data-tech="Step 1 of 4 · SignalForge Regulated OS v1.1">Step 1 of 4 · What This Platform Does</div>
-      <h1>Software that proves its own work, <em>without hiding where humans must decide.</em></h1>
-      <p class="sf-lead">Upload your real files, test them against strict rules, and hand auditors a tamper-proof dossier. Every computer check is drawn in solid ink; every required human review stays visibly dashed until a licensed specialist stamps it.</p>
+      <div class="sf-eyebrow" data-plain="Step 1 of 4 · What this desk does" data-tech="Step 1 of 4 · SignalForge Regulated Runtime v1.1">Step 1 of 4 &middot; What this desk does</div>
+      <h1>Check every file before it ships, <em>and keep proof nobody can alter.</em></h1>
+      <p class="sf-lead">Drop in a spreadsheet or report. This desk removes private names on your own computer, tests every number against your safety rules, locks the result in a permanent logbook, and hands a clean handout to the people who must sign off.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-        <a class="sf-btn sf-btn-primary" href="#step-3">Try Live Proof &rarr;</a>
-        <a class="sf-btn" href="/sandbox">Run 7-Stage Sandbox</a>
-        <a class="sf-btn" href="/proposal">Generate ROI Proposal PDF</a>
+        <a class="sf-btn sf-btn-primary" href="#step-3">Try a Live Check &rarr;</a>
+        <a class="sf-btn" href="/sandbox">Run 7-Step Proof</a>
+        <a class="sf-btn" href="/proposal">Calculate Time Saved</a>
         <button type="button" class="sf-btn" onclick="window.print()">Print Handout</button>
       </div>
     </section>
 
-    <!-- STEP 2: INTERACTIVE ARCHITECTURAL CUTAWAY -->
+    <!-- PLATE I: ILLUSTRATED 4-STAGE CUTAWAY WITH BESPOKE ICONS & DEPTH -->
     <section id="step-2" style="margin-bottom:28px;">
-      <div class="sf-eyebrow">Step 2 of 4 · Explore the Mechanism (Click any stage)</div>
-      <h2>How one file becomes an audit-ready dossier</h2>
+      <div class="sf-eyebrow">Step 2 of 4 &middot; Inside the desk (click any station to inspect)</div>
+      <h2>Four stops from raw file to signed handout</h2>
       <figure class="sf-plate">
-        <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="Interactive four-stage cutaway" style="display:block;max-width:920px;margin:0 auto;">
+        <svg viewBox="0 0 940 270" width="100%" role="img" aria-label="Illustrated four-stage desk cutaway with icons" style="display:block;max-width:940px;margin:0 auto;">
           <defs>
             <pattern id="expHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
             </pattern>
           </defs>
+          <!-- Soft architectural ground plate -->
+          <rect x="10" y="18" width="920" height="202" rx="6" fill="#ece4d5" opacity="0.45" />
+
+          <!-- Station 1: Privacy Shield Icon -->
           <g style="cursor:pointer;" onclick="inspectStage(1)">
-            <rect x="14" y="24" width="190" height="148" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
-            <text x="28" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">01 · SCRUB</text>
-            <text x="28" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Zero-PHI Intake</text>
-            <text x="28" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Strips names &amp; IDs</text>
-            <text x="28" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">in your browser.</text>
+            <rect x="24" y="34" width="194" height="168" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+            <path d="M46 52 L58 47 L70 52 L70 64 C70 72 64 77 58 80 C52 77 46 72 46 64 Z" fill="#ece4d5" stroke="#211a16" stroke-width="1.5" />
+            <line x1="53" y1="63" x2="63" y2="63" stroke="#9b4019" stroke-width="2" />
+            <text x="82" y="64" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">STOP 1</text>
+            <text x="40" y="106" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Names removed first</text>
+            <text x="40" y="130" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Private IDs never leave</text>
+            <text x="40" y="150" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">your own browser.</text>
+            <line x1="40" y1="168" x2="202" y2="168" stroke="#dccfba" stroke-width="1" />
+            <text x="40" y="188" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Runs on your device</text>
           </g>
-          <line x1="204" y1="98" x2="246" y2="98" stroke="#9b4019" stroke-width="2.5" />
-          <polygon points="246,92 258,98 246,104" fill="#9b4019" />
+
+          <!-- Rust focal arrow -->
+          <line x1="218" y1="118" x2="254" y2="118" stroke="#9b4019" stroke-width="2.6" />
+          <polygon points="254,112 266,118 254,124" fill="#9b4019" />
+
+          <!-- Station 2: Rule Balance / Caliper Icon (Focal Rust) -->
           <g style="cursor:pointer;" onclick="inspectStage(2)">
-            <rect x="258" y="24" width="194" height="148" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
-            <text x="272" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">02 · POLICY GATE</text>
-            <text x="272" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Fail-Closed Math</text>
-            <text x="272" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Blocks bad files &amp;</text>
-            <text x="272" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">known CVEs fast.</text>
+            <rect x="266" y="34" width="198" height="168" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+            <rect x="282" y="48" width="28" height="28" rx="3" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.5" />
+            <polyline points="288,62 294,68 304,56" fill="none" stroke="#9b4019" stroke-width="2.2" />
+            <text x="320" y="64" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">STOP 2 &middot; CHECK</text>
+            <text x="282" y="106" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Every row tested</text>
+            <text x="282" y="130" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">One broken rule stops</text>
+            <text x="282" y="150" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">the whole release.</text>
+            <line x1="282" y1="168" x2="448" y2="168" stroke="#dccfba" stroke-width="1" />
+            <text x="282" y="188" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">Stops bad files fast</text>
           </g>
-          <line x1="452" y1="98" x2="494" y2="98" stroke="#211a16" stroke-width="1.6" />
-          <polygon points="494,93 504,98 494,103" fill="#211a16" />
+
+          <line x1="464" y1="118" x2="500" y2="118" stroke="#211a16" stroke-width="1.6" />
+          <polygon points="500,113 510,118 500,123" fill="#211a16" />
+
+          <!-- Station 3: Linked Logbook Icon -->
           <g style="cursor:pointer;" onclick="inspectStage(3)">
-            <rect x="504" y="24" width="190" height="148" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
-            <text x="518" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">03 · HASH CHAIN</text>
-            <text x="518" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Sealed Ledger</text>
-            <text x="518" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Catches any 1-byte</text>
-            <text x="518" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">edit or deletion.</text>
+            <rect x="510" y="34" width="194" height="168" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6" />
+            <rect x="526" y="48" width="24" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.5" />
+            <line x1="532" y1="56" x2="544" y2="56" stroke="#211a16" stroke-width="1.4" />
+            <line x1="532" y1="62" x2="544" y2="62" stroke="#211a16" stroke-width="1.4" />
+            <line x1="532" y1="68" x2="540" y2="68" stroke="#211a16" stroke-width="1.4" />
+            <text x="560" y="64" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">STOP 3</text>
+            <text x="526" y="106" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Locked in logbook</text>
+            <text x="526" y="130" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Each entry links to the</text>
+            <text x="526" y="150" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">one before it.</text>
+            <line x1="526" y1="168" x2="688" y2="168" stroke="#dccfba" stroke-width="1" />
+            <text x="526" y="188" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Catches silent edits</text>
           </g>
-          <line x1="694" y1="98" x2="732" y2="98" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
-          <polygon points="732,93 742,98 732,103" fill="#7d7268" />
+
+          <line x1="704" y1="118" x2="736" y2="118" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
+          <polygon points="736,113 746,118 736,123" fill="#7d7268" />
+
+          <!-- Station 4: Circular Wax Seal Icon (Hatched Human Zone) -->
           <g style="cursor:pointer;" onclick="inspectStage(4)">
-            <rect x="742" y="24" width="164" height="148" rx="4" fill="url(#expHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
-            <text x="754" y="52" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">04 · SIGN-OFF</text>
-            <text x="754" y="82" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Human Stamp</text>
-            <text x="754" y="112" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">Licensed team</text>
-            <text x="754" y="132" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">releases output.</text>
+            <rect x="746" y="34" width="170" height="168" rx="4" fill="url(#expHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+            <circle cx="774" cy="62" r="13" fill="#fbf8f2" stroke="#7d7268" stroke-width="1.5" stroke-dasharray="3 2" />
+            <text x="796" y="66" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">STOP 4</text>
+            <text x="760" y="106" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Two people sign</text>
+            <text x="760" y="130" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">Named reviewers</text>
+            <text x="760" y="150" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">approve release.</text>
+            <line x1="760" y1="168" x2="902" y2="168" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
+            <text x="760" y="188" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">Waiting on humans</text>
           </g>
-          <text x="16" y="208" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">TIP: Click any stage box above to inspect what fails if that safeguard is removed.</text>
+
+          <!-- Dimension caliper labels -->
+          <line x1="24" y1="234" x2="704" y2="234" stroke="#211a16" stroke-width="1.2" />
+          <line x1="24" y1="228" x2="24" y2="240" stroke="#211a16" stroke-width="1.2" />
+          <line x1="704" y1="228" x2="704" y2="240" stroke="#211a16" stroke-width="1.2" />
+          <text x="245" y="256" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">DONE BY COMPUTER (AUTOMATIC)</text>
+
+          <line x1="746" y1="234" x2="916" y2="234" stroke="#7d7268" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="752" y="256" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">DONE BY PEOPLE</text>
         </svg>
         <figcaption class="sf-plate__cap">
           <span class="sf-plate__tag">PLATE I</span>
-          <span id="stageExplain">Click a stage above to read its plain-English guarantee.</span>
+          <span id="stageExplain">Click any of the four stations above to see what breaks if you skip it.</span>
+        </figcaption>
+      </figure>
+
+      <!-- PLATE II: S2S ATLAS HORIZONTAL BAR CHART (WEEKS TO PREPARE AN AUDIT) -->
+      <figure class="sf-plate">
+        <svg viewBox="0 0 940 220" width="100%" role="img" aria-label="Bar chart comparing audit prep time in days" style="display:block;max-width:940px;margin:0 auto;">
+          <defs>
+            <pattern id="barHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" stroke-opacity="0.55" />
+            </pattern>
+          </defs>
+          <text x="14" y="26" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Days needed to gather proof before a formal review (modeled baseline)</text>
+          <!-- Gridlines -->
+          <line x1="250" y1="44" x2="250" y2="176" stroke="#211a16" stroke-width="1.2" />
+          <line x1="425" y1="44" x2="425" y2="176" stroke="#dccfba" stroke-width="1" />
+          <line x1="600" y1="44" x2="600" y2="176" stroke="#dccfba" stroke-width="1" />
+          <line x1="775" y1="44" x2="775" y2="176" stroke="#dccfba" stroke-width="1" />
+
+          <!-- Row 1: Manual Spreadsheets (28 days) -->
+          <text x="14" y="76" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">Manual spreadsheets &amp; email</text>
+          <rect x="250" y="56" width="560" height="30" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+          <text x="822" y="76" font-family="JetBrains Mono,monospace" font-size="14.5" font-weight="600" fill="#211a16">28 days</text>
+
+          <!-- Row 2: Custom in-house scripts (11 days) -->
+          <text x="14" y="122" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">In-house scripts (no logbook)</text>
+          <rect x="250" y="102" width="220" height="30" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+          <text x="482" y="122" font-family="JetBrains Mono,monospace" font-size="14.5" font-weight="600" fill="#211a16">11 days</text>
+
+          <!-- Row 3: Signal Desk (0.5 day computer + 1.5 day human sign-off hatched) -->
+          <text x="14" y="166" font-family="Inter Tight,sans-serif" font-size="14.5" font-weight="600" fill="#9b4019">This desk + human sign-off</text>
+          <rect x="250" y="146" width="18" height="30" rx="2" fill="#9b4019" stroke="#9b4019" stroke-width="1.2" />
+          <rect x="268" y="146" width="42" height="30" rx="2" fill="url(#barHatch)" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="4 3" />
+          <text x="322" y="166" font-family="JetBrains Mono,monospace" font-size="14.5" font-weight="600" fill="#9b4019">2 days total (0.5 auto + 1.5 human)</text>
+
+          <!-- Axis ticks -->
+          <text x="246" y="198" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">0d</text>
+          <text x="415" y="198" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">9d</text>
+          <text x="588" y="198" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">18d</text>
+          <text x="762" y="198" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">27d</text>
+        </svg>
+        <figcaption class="sf-plate__cap">
+          <span class="sf-plate__tag">PLATE II</span>
+          <span>Solid rust bar shows computer checks; hatched bar shows human review time that never disappears. Modeled example, not a guarantee.</span>
         </figcaption>
       </figure>
     </section>
 
     <hr class="sf-rule-double" />
 
-    <!-- STEP 3: LIVE PROOF & TEST-A-FAILURE LEVERS -->
+    <!-- STEP 3: LIVE INTERACTIVE LEVERS + REAL-TIME SVG CHART -->
     <section id="step-3" style="margin-bottom:28px;">
-      <div class="sf-eyebrow">Step 3 of 4 · Prove It Yourself (Live Backend Math)</div>
-      <h2>Move the levers or test a failure right now</h2>
+      <div class="sf-eyebrow">Step 3 of 4 &middot; Test it yourself (live server check)</div>
+      <h2>Drag a slider or test a broken file right now</h2>
       <div class="sf-grid">
         <div class="sf-card">
           <label for="cveSlider" style="display:block;font-weight:600;margin-bottom:6px;">
-            <span data-plain="Unpatched Critical Security Flaws:" data-tech="critical_cves (FDA 524B):">Unpatched Critical Security Flaws:</span>
+            <span data-plain="Unfixed serious safety flaws:" data-tech="critical_cves (FDA 524B):">Unfixed serious safety flaws:</span>
             <strong id="cveVal" style="color:var(--sf-accent);">0</strong>
           </label>
           <input id="cveSlider" type="range" min="0" max="5" value="0" style="width:100%;" oninput="runLivePolicy()" />
 
           <label for="aprSlider" style="display:block;font-weight:600;margin:14px 0 6px;">
-            <span data-plain="Independent Human Approvers Signed:" data-tech="approvers_count (Four-Eyes Quorum):">Independent Human Approvers Signed:</span>
+            <span data-plain="Named people who signed off:" data-tech="approvers_count (Four-Eyes Quorum):">Named people who signed off:</span>
             <strong id="aprVal" style="color:var(--sf-accent);">2</strong>
           </label>
           <input id="aprSlider" type="range" min="0" max="4" value="2" style="width:100%;" oninput="runLivePolicy()" />
 
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sf-btn sf-btn-primary" onclick="setPreset(0,2)">Reset Clean (ALLOW)</button>
-            <button type="button" class="sf-btn sf-btn-danger" onclick="setPreset(2,1)">Test a Failure (DENY)</button>
+            <button type="button" class="sf-btn sf-btn-primary" onclick="setPreset(0,2)">Reset Clean (Pass)</button>
+            <button type="button" class="sf-btn sf-btn-danger" onclick="setPreset(2,1)">Test a Failure (Stop)</button>
           </div>
         </div>
 
         <div class="sf-card">
-          <div class="sf-eyebrow">Live Policy Engine Verdict (/api/policy/evaluate)</div>
-          <div style="margin:12px 0;"><span id="policyBadge" class="sf-state-waiting">EVALUATING...</span></div>
-          <pre id="policyOut" class="sf-pre" style="max-height:190px;">Waiting for backend response...</pre>
+          <div class="sf-eyebrow">Live Result Chart (5 safety rules)</div>
+          <div style="margin:10px 0;"><span id="policyBadge" class="sf-state-waiting">CHECKING...</span></div>
+          <!-- PLATE III: Live SVG Pass/Fail Meter -->
+          <svg id="liveChart" viewBox="0 0 420 82" width="100%" role="img" aria-label="Live rule pass bar chart" style="display:block;margin:8px 0 10px;">
+            <rect x="0" y="10" width="420" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" stroke-width="1" />
+            <rect id="passBar" x="0" y="10" width="420" height="24" rx="3" fill="#211a16" />
+            <rect id="failBar" x="420" y="10" width="0" height="24" rx="3" fill="#9b4019" />
+            <text id="chartLabel" x="0" y="58" font-family="JetBrains Mono,monospace" font-size="14" fill="#211a16">5 of 5 rules passed &middot; 0 stopped</text>
+          </svg>
+          <pre id="policyOut" class="sf-pre" style="max-height:130px;">Waiting for server...</pre>
         </div>
       </div>
     </section>
@@ -134,31 +223,31 @@
 
     <!-- STEP 4: MULTI-SME CIRCULAR STAMP SIGN-OFF -->
     <section id="step-4">
-      <div class="sf-eyebrow">Step 4 of 4 · Licensed Specialist Sign-Off</div>
-      <h2>Every discipline stamps its own boundary</h2>
-      <p class="sf-read" id="stampCount">0 of 4 licensed specialists stamped. Click any circular seal below to simulate review sign-off.</p>
+      <div class="sf-eyebrow">Step 4 of 4 &middot; People who must sign</div>
+      <h2>Each specialist signs only what they own</h2>
+      <p class="sf-read" id="stampCount">0 of 4 specialists have stamped this file. Click any circular seal to try signing.</p>
       <div style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0;">
-        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>QUALITY LEAD</strong><span data-stamp-state>NOT YET STAMPED</span></button>
-        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>SECURITY CISO</strong><span data-stamp-state>NOT YET STAMPED</span></button>
-        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>CLINICAL SME</strong><span data-stamp-state>NOT YET STAMPED</span></button>
-        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>LEGAL COUNSEL</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>QUALITY</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>SECURITY</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>CLINICAL</strong><span data-stamp-state>NOT YET STAMPED</span></button>
+        <button type="button" class="sf-stamp" data-stamped="false" onclick="setTimeout(updateStamps, 10)"><strong>LEGAL</strong><span data-stamp-state>NOT YET STAMPED</span></button>
       </div>
       <div class="sf-boundary">
-        <strong>What this screen does not show:</strong> Simulated stamps on this interactive walkthrough demonstrate the UI sign-off workflow; production cryptographic four-eyes certificates are persisted in <a href="/approvals">/approvals</a> and verified in <a href="/attestation">/attestation</a>.
+        <strong>What this page does not show:</strong> Clicking a seal here is a safe practice preview. Real signed approvals are saved permanently in <a href="/approvals">Approvals</a> and checked in <a href="/attestation">File Verifier</a>.
       </div>
     </section>
   </main>
 
   <footer class="sf-footer">
-    <p>Sense-to-Silicon × Signal Desk Editorial Experience · <code>/experience</code> · Zero Green · Print &amp; Phone Ready</p>
+    <p>Signal Desk &middot; Sense-to-Silicon Editorial Walkthrough &middot; <code>/experience</code> &middot; Plain words first, technical codes one click away.</p>
   </footer>
 
   <script>
     const stageCopy = {
-      1: "Stage 01 (Zero-PHI Intake): Strips patient names, MRNs, and private headers inside your browser before any bytes touch the network.",
-      2: "Stage 02 (Fail-Closed Policy Gate): Runs deterministic math against CVE and regulatory floors; missing fields always fail closed.",
-      3: "Stage 03 (Hash-Chained Ledger): Links every receipt to the previous SHA-256 digest so even a database insider cannot silently delete history.",
-      4: "Stage 04 (Human Stamp): Computer checks never impersonate licensed human accountability; QA, Security, Clinical, and Legal stamp separately."
+      1: "Stop 1 (Names removed first): If you skip this, private customer or patient names leave your computer unredacted.",
+      2: "Stop 2 (Every row tested): If you skip this, a file with broken numbers or known security flaws can ship silently.",
+      3: "Stop 3 (Locked in logbook): If you skip this, someone could edit or erase a past record with nobody noticing.",
+      4: "Stop 4 (Two people sign): Computers check math, not legal or clinical judgment. Two named people still must sign."
     };
     function inspectStage(n) { document.getElementById("stageExplain").textContent = stageCopy[n]; }
 
@@ -183,20 +272,25 @@
       });
       const d = await r.json();
       const badge = document.getElementById("policyBadge");
+      const passW = Math.round((d.rules_passed / Math.max(1, d.rules_total)) * 420);
+      document.getElementById("passBar").setAttribute("width", String(passW));
+      document.getElementById("failBar").setAttribute("x", String(passW));
+      document.getElementById("failBar").setAttribute("width", String(420 - passW));
+      document.getElementById("chartLabel").textContent = d.rules_passed + " of " + d.rules_total + " rules passed · " + d.violations_count + " stopped";
       if (d.allowed) {
         badge.className = "sf-state-verified";
-        badge.textContent = "VERIFIED ALLOW · " + d.rules_passed + "/" + d.rules_total + " RULES PASSED";
+        badge.textContent = "PASSED · READY FOR HUMAN SIGN-OFF";
       } else {
         badge.className = "sf-state-conflict";
-        badge.textContent = "CONFLICT · DENIED (" + d.violations_count + " VIOLATION" + (d.violations_count === 1 ? "" : "S") + ")";
+        badge.textContent = "STOPPED · " + d.violations_count + " RULE" + (d.violations_count === 1 ? "" : "S") + " FAILED";
       }
-      document.getElementById("policyOut").textContent = JSON.stringify({verdict: d.verdict, violations: d.violations, receipt_sha256: d.policy_decision_sha256}, null, 2);
+      document.getElementById("policyOut").textContent = JSON.stringify({verdict: d.verdict, failed_rules: d.violations.map(v => v.rule_id), proof_code: d.policy_decision_sha256}, null, 2);
     }
 
     function updateStamps() {
       const all = document.querySelectorAll(".sf-stamp");
       const done = Array.from(all).filter(s => s.getAttribute("data-stamped") === "true").length;
-      document.getElementById("stampCount").textContent = done + " of " + all.length + " licensed specialists stamped.";
+      document.getElementById("stampCount").textContent = done + " of " + all.length + " specialists have stamped this file.";
     }
 
     document.addEventListener("keydown", e => {
