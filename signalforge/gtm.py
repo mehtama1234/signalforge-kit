@@ -34,8 +34,254 @@ def _editorial_appbar(name: str, active: str) -> str:
   </header>"""
 
 
-def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
-    """Scaled architectural cutaway SVG plate (ink, sand, single rust focal path, hatched human-review zone, >= 14px type)."""
+def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> Dict[str, object]:
+    """Return bespoke Sense-to-Silicon visual schematic, station copy, and domain-calibrated chart data per startup."""
+    key = f"{slug} {template}".lower()
+    if any(k in key for k in ("robo", "iso-10218", "10218", "kinemat")):
+        return {
+            "domain": "robotics",
+            "plate0_tag": "SCHEMATIC",
+            "plate0_cap": "Bespoke robot cell force-envelope schematic: every joint torque and speed reading is tested against the safety wall before release.",
+            "schematic_svg": f"""      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Robotic arm force and zone envelope schematic" style="display:block;max-width:920px;margin:0 auto;">
+        <defs>
+          <pattern id="roboHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" opacity="0.5" />
+          </pattern>
+        </defs>
+        <text x="16" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Robot Cell Force &amp; Zone Envelope (Live Safety Boundary)</text>
+        <!-- Workcell base & articulated arm -->
+        <rect x="24" y="42" width="380" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" />
+        <rect x="44" y="164" width="88" height="18" rx="2" fill="#211a16" />
+        <line x1="88" y1="164" x2="146" y2="96" stroke="#211a16" stroke-width="7" stroke-linecap="round" />
+        <line x1="146" y1="96" x2="238" y2="82" stroke="#211a16" stroke-width="6" stroke-linecap="round" />
+        <line x1="238" y1="82" x2="290" y2="118" stroke="#9b4019" stroke-width="5" stroke-linecap="round" />
+        <circle cx="88" cy="164" r="9" fill="#ece4d5" stroke="#211a16" stroke-width="2" />
+        <circle cx="146" cy="96" r="8" fill="#ece4d5" stroke="#211a16" stroke-width="2" />
+        <circle cx="238" cy="82" r="7" fill="#f2e4e0" stroke="#9b4019" stroke-width="2" />
+        <!-- Safe radius arc & pinch stop wall -->
+        <path d="M 190 54 A 92 92 0 0 1 322 152" fill="none" stroke="#9b4019" stroke-width="2" stroke-dasharray="6 4" />
+        <rect x="330" y="54" width="60" height="128" rx="3" fill="url(#roboHatch)" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="4 3" />
+        <text x="360" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#211a16">HUMAN</text>
+        <text x="360" y="130" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#5a5047">ZONE</text>
+        <text x="42" y="64" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">J1-J6 TORQUE STREAM</text>
+        <text x="206" y="148" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">MAX 150 N LIMIT</text>
+
+        <!-- Arrow to torque sparkline -->
+        <line x1="404" y1="120" x2="446" y2="120" stroke="#9b4019" stroke-width="2.4" />
+        <polygon points="446,114 458,120 446,126" fill="#9b4019" />
+
+        <!-- Right panel: Joint torque envelope chart -->
+        <rect x="458" y="42" width="446" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" />
+        <text x="476" y="66" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">FORCE TRACE vs. {pass_floor_pct:.0f}% SAFETY FLOOR</text>
+        <line x1="476" y1="92" x2="884" y2="92" stroke="#9b4019" stroke-width="1.6" stroke-dasharray="5 4" />
+        <text x="882" y="86" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#9b4019">STOP WALL (150 N)</text>
+        <polyline points="476,158 518,144 558,148 598,122 638,136 678,108 718,132 758,118 798,138 838,126 882,134" fill="none" stroke="#211a16" stroke-width="2.2" />
+        <circle cx="678" cy="108" r="4.5" fill="#9b4019" />
+        <text x="476" y="182" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">0 ms &middot; Peak 128 N &lt; 150 N &middot; Black-box sealed</text>
+      </svg>""",
+            "s1_tag": "01 &middot; LOGS", "s1_t": "Joint logs clean", "s1_d1": "Strip plant IDs on", "s1_d2": "your own laptop.", "s1_f": "Local edge scrub",
+            "s2_tag": "02 &middot; ENVELOPE", "s2_t": "Force &amp; speed tested", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "cell firmware stops.", "s2_f": "Stops unsafe code",
+            "s3_tag": "03 &middot; RECORDER", "s3_t": "Black-box sealed", "s3_d1": "Locks run trace &amp;", "s3_d2": "prints safety file.", "s3_f": "Catches any edit",
+            "s4_tag": "04 &middot; SIGN", "s4_t": "Safety eng signs", "s4_d1": "Cell safety lead", "s4_d2": "stamps final ok.", "s4_f": "Not Yet Stamped",
+            "chart_title": "Hours to certify a robot cell after a firmware update (modeled baseline)",
+            "r1_lbl": "Manual cell re-test &amp; binders", "r1_w": 540, "r1_val": "72 hrs",
+            "r2_lbl": "Ad-hoc Python log scripts", "r2_w": 180, "r2_val": "24 hrs",
+            "r3_lbl": "RoboSafe + safety eng sign-off", "r3_a": 14, "r3_h": 34, "r3_val": "4 hrs total (0.5 auto + 3.5 human)",
+            "ticks": ("0h", "24h", "48h", "72h"),
+        }
+    if any(k in key for k in ("fin", "audit", "sox", "aml", "ledger", "bank")):
+        return {
+            "domain": "finance",
+            "plate0_tag": "SCHEMATIC",
+            "plate0_cap": "Bespoke double-entry reconciliation schematic: bank feeds and ERP ledgers are matched penny-for-penny before CPA review.",
+            "schematic_svg": f"""      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Double-entry ledger reconciliation schematic" style="display:block;max-width:920px;margin:0 auto;">
+        <text x="16" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Double-Entry Tie-Out &amp; Variance Gate (Penny-Exact Match)</text>
+        <!-- Left: Bank & ERP Feeds -->
+        <rect x="24" y="46" width="220" height="62" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="40" y="70" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">SOURCE A &middot; BANK FEED</text>
+        <text x="40" y="94" font-family="Fraunces,Georgia,serif" font-size="15.5" font-weight="600" fill="#211a16">14,820 cleared rows</text>
+
+        <rect x="24" y="128" width="220" height="62" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="40" y="152" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">SOURCE B &middot; ERP JOURNAL</text>
+        <text x="40" y="176" font-family="Fraunces,Georgia,serif" font-size="15.5" font-weight="600" fill="#211a16">14,820 booked entries</text>
+
+        <!-- Converging lines to Balance Scale -->
+        <path d="M 244 77 L 288 77 L 288 118 L 326 118" fill="none" stroke="#9b4019" stroke-width="2.2" />
+        <path d="M 244 159 L 288 159 L 288 118" fill="none" stroke="#9b4019" stroke-width="2.2" />
+        <polygon points="326,112 338,118 326,124" fill="#9b4019" />
+
+        <!-- Center: Balance Scale Matcher -->
+        <rect x="338" y="46" width="248" height="144" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
+        <line x1="462" y1="68" x2="462" y2="104" stroke="#9b4019" stroke-width="2" />
+        <line x1="422" y1="78" x2="502" y2="78" stroke="#9b4019" stroke-width="2.2" />
+        <path d="M 412 96 L 422 78 L 432 96 Z" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.4" />
+        <path d="M 492 96 L 502 78 L 512 96 Z" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.4" />
+        <text x="462" y="128" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Exact Match Gate ({pass_floor_pct:.0f}%)</text>
+        <text x="462" y="150" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Any $0.01 gap or duplicate</text>
+        <text x="462" y="170" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">STOPS CLOSE IMMEDIATELY</text>
+
+        <line x1="586" y1="118" x2="628" y2="118" stroke="#211a16" stroke-width="1.8" />
+        <polygon points="628,113 638,118 628,123" fill="#211a16" />
+
+        <!-- Right: Sealed Workpaper Output -->
+        <rect x="638" y="46" width="264" height="144" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="656" y="72" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">OUTPUT &middot; AUDITOR WORKPAPER</text>
+        <text x="656" y="98" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Variance: $0.00</text>
+        <rect x="656" y="114" width="228" height="12" rx="2" fill="#211a16" />
+        <text x="656" y="146" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">100% matched &middot; 0 silent edits</text>
+        <text x="656" y="170" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">Ready for Controller + CPA stamp</text>
+      </svg>""",
+            "s1_tag": "01 &middot; MASK", "s1_t": "Account IDs clean", "s1_d1": "Client PII stays on", "s1_d2": "your own laptop.", "s1_f": "Local browser scrub",
+            "s2_tag": "02 &middot; MATCH", "s2_t": "Every penny checked", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "close stops here.", "s2_f": "Catches any gap",
+            "s3_tag": "03 &middot; BINDER", "s3_t": "Workpaper sealed", "s3_d1": "Locks journal chain", "s3_d2": "&amp; prints PDF binder.", "s3_f": "Edit-proof logbook",
+            "s4_tag": "04 &middot; SIGN", "s4_t": "CPA &amp; CFO sign", "s4_d1": "Controller &amp; auditor", "s4_d2": "stamp separately.", "s4_f": "Not Yet Stamped",
+            "chart_title": "Hours spent preparing quarter-end audit workpapers (modeled baseline)",
+            "r1_lbl": "Manual spreadsheet tie-outs", "r1_w": 540, "r1_val": "240 hrs",
+            "r2_lbl": "Macros &amp; ad-hoc SQL queries", "r2_w": 216, "r2_val": "96 hrs",
+            "r3_lbl": "FinAudit + CPA review time", "r3_a": 14, "r3_h": 36, "r3_val": "18 hrs total (4 auto + 14 CPA)",
+            "ticks": ("0h", "80h", "160h", "240h"),
+        }
+    if any(k in key for k in ("iot-", "telemetry", "sensor", "fleet")) or template.lower() == "iot":
+        return {
+            "domain": "iot",
+            "plate0_tag": "SCHEMATIC",
+            "plate0_cap": "Bespoke multi-channel sensor drift schematic: live edge streams are checked against tolerance bands to isolate bad batches in minutes.",
+            "schematic_svg": f"""      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Multi-channel IoT sensor drift strip chart schematic" style="display:block;max-width:920px;margin:0 auto;">
+        <text x="16" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Live Edge Sensor Fleet &amp; Drift Tolerance Band</text>
+        <!-- Left: 3 Sensor Nodes -->
+        <rect x="24" y="44" width="210" height="42" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" />
+        <circle cx="44" cy="65" r="6" fill="#211a16" />
+        <text x="60" y="70" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">NODE-01 &middot; 22.4 C</text>
+
+        <rect x="24" y="98" width="210" height="42" rx="4" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.8" />
+        <circle cx="44" cy="119" r="6" fill="#9b4019" />
+        <text x="60" y="124" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">NODE-02 &middot; DRIFT!</text>
+
+        <rect x="24" y="152" width="210" height="42" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" />
+        <circle cx="44" cy="173" r="6" fill="#211a16" />
+        <text x="60" y="178" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#211a16">NODE-03 &middot; 22.1 C</text>
+
+        <line x1="234" y1="119" x2="278" y2="119" stroke="#9b4019" stroke-width="2.4" />
+        <polygon points="278,113 290,119 278,125" fill="#9b4019" />
+
+        <!-- Right: Strip-chart with tolerance band & spike caught -->
+        <rect x="290" y="44" width="612" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <rect x="310" y="88" width="572" height="58" fill="#ece4d5" opacity="0.65" />
+        <line x1="310" y1="88" x2="882" y2="88" stroke="#9b4019" stroke-width="1.4" stroke-dasharray="5 4" />
+        <line x1="310" y1="146" x2="882" y2="146" stroke="#7d7268" stroke-width="1.2" stroke-dasharray="5 4" />
+        <text x="314" y="72" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">CALIBRATION BAND ({pass_floor_pct:.0f}% FLEET PASS CUTOFF)</text>
+        <polyline points="310,118 370,115 430,122 490,114 550,120 610,116 670,118 730,114 790,120 882,116" fill="none" stroke="#211a16" stroke-width="2" />
+        <polyline points="310,124 370,126 430,119 490,106 550,94 610,64 670,68 730,74 790,82 882,80" fill="none" stroke="#9b4019" stroke-width="2.4" />
+        <circle cx="610" cy="64" r="5" fill="#9b4019" />
+        <text x="622" y="68" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" fill="#9b4019">OUTLIER CAUGHT &middot; BATCH QUARANTINED</text>
+        <text x="314" y="178" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">00:00 &rarr; 24:00 &middot; Every calibration slip sealed in logbook</text>
+      </svg>""",
+            "s1_tag": "01 &middot; EDGE", "s1_t": "Site IDs scrubbed", "s1_d1": "Strip customer site", "s1_d2": "tags before upload.", "s1_f": "Local edge scrub",
+            "s2_tag": "02 &middot; DRIFT", "s2_t": "Every sensor tested", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "batch stops here.", "s2_f": "Quarantines drift",
+            "s3_tag": "03 &middot; LOGBOOK", "s3_t": "Calibration sealed", "s3_d1": "Locks strip-chart &amp;", "s3_d2": "prints QA report.", "s3_f": "Catches any edit",
+            "s4_tag": "04 &middot; SIGN", "s4_t": "Field eng signs", "s4_d1": "Reliability &amp; QA", "s4_d2": "stamp release.", "s4_f": "Not Yet Stamped",
+            "chart_title": "Minutes to isolate a bad sensor firmware batch (modeled baseline)",
+            "r1_lbl": "Manual CSV log hunting", "r1_w": 540, "r1_val": "480 min",
+            "r2_lbl": "Custom grep &amp; notebook scripts", "r2_w": 158, "r2_val": "140 min",
+            "r3_lbl": "Telemetry QC + engineer sign-off", "r3_a": 10, "r3_h": 24, "r3_val": "12 min total (2 auto + 10 human)",
+            "ticks": ("0m", "160m", "320m", "480m"),
+        }
+    if any(k in key for k in ("med", "13485", "fda", "device", "510k", "bci", "neural")):
+        return {
+            "domain": "medical",
+            "plate0_tag": "SCHEMATIC",
+            "plate0_cap": "Bespoke bench-to-filing medical device schematic: oscilloscope test runs flow directly into the Design History File before QA & clinical sign-off.",
+            "schematic_svg": f"""      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Medical device bench test waveform to design history file schematic" style="display:block;max-width:920px;margin:0 auto;">
+        <text x="16" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Bench Test Waveform &rarr; Design History File Gate</text>
+        <!-- Left: Oscilloscope Bench Trace -->
+        <rect x="24" y="44" width="380" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="40" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">BENCH RIG &middot; HARDWARE VERIFICATION TRACE</text>
+        <line x1="40" y1="122" x2="388" y2="122" stroke="#dccfba" stroke-width="1" />
+        <polyline points="40,122 68,122 82,84 96,154 110,122 152,122 166,82 180,152 194,122 236,122 250,86 264,150 278,122 320,122 334,84 348,154 362,122 388,122" fill="none" stroke="#9b4019" stroke-width="2.2" />
+        <text x="40" y="178" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Signal-to-noise clean &middot; Zero safety spikes</text>
+
+        <line x1="404" y1="119" x2="446" y2="119" stroke="#9b4019" stroke-width="2.4" />
+        <polygon points="446,113 458,119 446,125" fill="#9b4019" />
+
+        <!-- Right: Design History File Checklist -->
+        <rect x="458" y="44" width="444" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="476" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">DESIGN HISTORY PACKET ({pass_floor_pct:.0f}% CUTOFF)</text>
+        <rect x="476" y="84" width="196" height="40" rx="3" fill="#211a16" />
+        <text x="574" y="109" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" fill="#fbf8f2">BENCH MATH: PASSED</text>
+        <rect x="688" y="84" width="196" height="40" rx="3" fill="#ece4d5" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="4 3" />
+        <text x="786" y="109" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">CLINICAL SIGN-OFF</text>
+        <text x="476" y="152" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Links raw bench CSV, requirement ID, and signed PDF.</text>
+        <text x="476" y="176" font-family="JetBrains Mono,monospace" font-size="12" fill="#9b4019">Stops incomplete filings before FDA / ISO review</text>
+      </svg>""",
+            "s1_tag": "01 &middot; SCRUB", "s1_t": "Patient IDs removed", "s1_d1": "Private records stay", "s1_d2": "on your own machine.", "s1_f": "Local browser scrub",
+            "s2_tag": "02 &middot; BENCH", "s2_t": "Every test verified", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "filing stops here.", "s2_f": "Pass or Stop",
+            "s3_tag": "03 &middot; DHF", "s3_t": "History file sealed", "s3_d1": "Locks trace matrix &amp;", "s3_d2": "prints review binder.", "s3_f": "Catches any edit",
+            "s4_tag": "04 &middot; SIGN", "s4_t": "QA &amp; MD sign off", "s4_d1": "Quality &amp; clinical", "s4_d2": "leads stamp release.", "s4_f": "Not Yet Stamped",
+            "chart_title": "Weeks to assemble a clean Design History / 510(k) packet (modeled baseline)",
+            "r1_lbl": "Manual Word &amp; Excel binders", "r1_w": 540, "r1_val": "16 wks",
+            "r2_lbl": "Scattered scripts &amp; shared drives", "r2_w": 236, "r2_val": "7 wks",
+            "r3_lbl": "MedReg + QA/clinical sign-off", "r3_a": 12, "r3_h": 42, "r3_val": "1.5 wks total (0.2 auto + 1.3 human)",
+            "ticks": ("0w", "5w", "10w", "16w"),
+        }
+    # Default: Pharma / Clinical Trial Vault (BioTrial Vault & compliance)
+    return {
+        "domain": "pharma",
+        "plate0_tag": "SCHEMATIC",
+        "plate0_cap": "Bespoke clinical trial vault schematic: subject IDs are stripped locally on-device before lab ranges are checked and locked into a Part-11 logbook.",
+        "schematic_svg": f"""      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Clinical trial subject privacy scrub and lab range verification schematic" style="display:block;max-width:920px;margin:0 auto;">
+        <text x="16" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Trial Site Privacy Scrub &amp; Protocol Range Check</text>
+        <!-- Left: Local browser scrub -->
+        <rect x="24" y="44" width="268" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="40" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">ON YOUR COMPUTER (BEFORE UPLOAD)</text>
+        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Jane Doe &rarr;</text>
+        <rect x="40" y="110" width="212" height="26" rx="3" fill="#211a16" />
+        <text x="52" y="128" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#fbf8f2">SUBJ-0482 [NAME REMOVED]</text>
+        <text x="40" y="164" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Real names never touch the server.</text>
+
+        <line x1="292" y1="119" x2="334" y2="119" stroke="#9b4019" stroke-width="2.4" />
+        <polygon points="334,113 346,119 334,125" fill="#9b4019" />
+
+        <!-- Right: Cohort Protocol Range Bars -->
+        <rect x="346" y="44" width="556" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+        <text x="364" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">SITE COHORT CHECKS ({pass_floor_pct:.0f}% PROTOCOL PASS FLOOR)</text>
+        <text x="364" y="98" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Site A (Boston)</text>
+        <rect x="488" y="84" width="320" height="18" rx="2" fill="#211a16" />
+        <text x="818" y="98" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#211a16">97% PASS</text>
+
+        <text x="364" y="130" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Site B (Zurich)</text>
+        <rect x="488" y="116" width="302" height="18" rx="2" fill="#211a16" />
+        <text x="800" y="130" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#211a16">92% PASS</text>
+
+        <text x="364" y="162" font-family="Inter Tight,sans-serif" font-size="13.5" font-weight="600" fill="#9b4019">Site C (Flagged)</text>
+        <rect x="488" y="148" width="204" height="18" rx="2" fill="#9b4019" />
+        <text x="702" y="162" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="600" fill="#9b4019">62% STOPPED</text>
+      </svg>""",
+        "s1_tag": "01 &middot; CLEAN", "s1_t": "Names stripped", "s1_d1": "Private IDs stay on", "s1_d2": "your own computer.", "s1_f": "Local browser only",
+        "s2_tag": "02 &middot; CHECK", "s2_t": "Every row tested", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "file stops right here.", "s2_f": "Pass or Stop",
+        "s3_tag": "03 &middot; LOGBOOK", "s3_t": "Permanent seal", "s3_d1": "Locks proof &amp; builds", "s3_d2": "printable handout.", "s3_f": "Catches any edit",
+        "s4_tag": "04 &middot; SIGN", "s4_t": "PI &amp; QA sign off", "s4_d1": "Quality &amp; clinical", "s4_d2": "stamp separately.", "s4_f": "Not Yet Stamped",
+        "chart_title": "Days to lock a trial database before formal review (modeled baseline)",
+        "r1_lbl": "Manual spreadsheets &amp; email", "r1_w": 540, "r1_val": "28 days",
+        "r2_lbl": "In-house scripts (no logbook)", "r2_w": 212, "r2_val": "11 days",
+        "r3_lbl": "BioTrial + human sign-off", "r3_a": 18, "r3_h": 40, "r3_val": "2 days total (0.5 auto + 1.5 human)",
+        "ticks": ("0d", "9d", "18d", "27d"),
+    }
+
+
+def _domain_schematic_svg(slug: str, template: str, pass_floor_pct: float, plate_tag: str = "PLATE I") -> str:
+    prof = _startup_visual_profile(slug, template, pass_floor_pct)
+    return f"""    <figure class="sf-plate">
+{prof["schematic_svg"]}
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">{plate_tag}</span>
+        <span>{prof["plate0_cap"]}</span>
+      </figcaption>
+    </figure>"""
+
+
+def _architecture_cutaway_svg(pass_floor_pct: float, slug: str = "", template: str = "", plate_tag: str = "PLATE II") -> str:
+    """Scaled architectural cutaway SVG plate tailored to each startup vertical."""
+    prof = _startup_visual_profile(slug, template, pass_floor_pct)
     return f"""    <figure class="sf-plate">
       <svg viewBox="0 0 920 260" width="100%" role="img" aria-label="Four-stage verification cutaway diagram" style="display:block;max-width:920px;margin:0 auto;">
         <defs>
@@ -46,12 +292,12 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
         <!-- Stage 1 -->
         <rect x="16" y="28" width="188" height="164" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
         <path d="M32 46 L42 42 L52 46 L52 56 C52 62 47 66 42 68 C37 66 32 62 32 56 Z" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
-        <text x="62" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">01 &middot; CLEAN</text>
-        <text x="30" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Names stripped</text>
-        <text x="30" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Private IDs stay on</text>
-        <text x="30" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">your own computer.</text>
+        <text x="62" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">{prof["s1_tag"]}</text>
+        <text x="30" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">{prof["s1_t"]}</text>
+        <text x="30" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{prof["s1_d1"]}</text>
+        <text x="30" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{prof["s1_d2"]}</text>
         <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
-        <text x="30" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Local browser only</text>
+        <text x="30" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">{prof["s1_f"]}</text>
 
         <!-- Arrow 1 -> 2 (Single Rust Focal Path) -->
         <line x1="204" y1="112" x2="246" y2="112" stroke="#9b4019" stroke-width="2.5" />
@@ -61,12 +307,12 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
         <rect x="258" y="28" width="194" height="164" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
         <rect x="272" y="42" width="22" height="22" rx="3" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.4" />
         <polyline points="277,53 281,58 290,48" fill="none" stroke="#9b4019" stroke-width="2" />
-        <text x="302" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">02 &middot; CHECK</text>
-        <text x="272" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Every row tested</text>
-        <text x="272" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Must beat {pass_floor_pct:.0f}% or</text>
-        <text x="272" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">file stops right here.</text>
+        <text x="302" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">{prof["s2_tag"]}</text>
+        <text x="272" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">{prof["s2_t"]}</text>
+        <text x="272" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{prof["s2_d1"]}</text>
+        <text x="272" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{prof["s2_d2"]}</text>
         <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
-        <text x="272" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">Pass or Stop</text>
+        <text x="272" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">{prof["s2_f"]}</text>
 
         <!-- Arrow 2 -> 3 -->
         <line x1="452" y1="112" x2="494" y2="112" stroke="#211a16" stroke-width="1.6" />
@@ -77,12 +323,12 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
         <rect x="518" y="42" width="20" height="22" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
         <line x1="523" y1="49" x2="533" y2="49" stroke="#211a16" stroke-width="1.3" />
         <line x1="523" y1="55" x2="533" y2="55" stroke="#211a16" stroke-width="1.3" />
-        <text x="546" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">03 &middot; LOGBOOK</text>
-        <text x="518" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Permanent seal</text>
-        <text x="518" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Locks proof &amp; builds</text>
-        <text x="518" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">printable handout.</text>
+        <text x="546" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">{prof["s3_tag"]}</text>
+        <text x="518" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">{prof["s3_t"]}</text>
+        <text x="518" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{prof["s3_d1"]}</text>
+        <text x="518" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{prof["s3_d2"]}</text>
         <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
-        <text x="518" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">Catches any edit</text>
+        <text x="518" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#211a16">{prof["s3_f"]}</text>
 
         <!-- Arrow 3 -> 4 (Dashed: Human Boundary) -->
         <line x1="692" y1="112" x2="732" y2="112" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="5 4" />
@@ -91,12 +337,12 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
         <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
         <rect x="742" y="28" width="164" height="164" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
         <circle cx="766" cy="53" r="10" fill="#fbf8f2" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="3 2" />
-        <text x="784" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">04 &middot; SIGN</text>
-        <text x="754" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">People sign off</text>
-        <text x="754" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">Quality &amp; security</text>
-        <text x="754" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">stamp separately.</text>
+        <text x="784" y="58" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">{prof["s4_tag"]}</text>
+        <text x="754" y="94" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">{prof["s4_t"]}</text>
+        <text x="754" y="118" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">{prof["s4_d1"]}</text>
+        <text x="754" y="138" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">{prof["s4_d2"]}</text>
         <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
-        <text x="754" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">Not Yet Stamped</text>
+        <text x="754" y="178" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">{prof["s4_f"]}</text>
 
         <!-- Dimension baseline -->
         <line x1="16" y1="224" x2="692" y2="224" stroke="#211a16" stroke-width="1" />
@@ -105,43 +351,49 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
         <text x="746" y="246" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">LICENSED HUMANS</text>
       </svg>
       <figcaption class="sf-plate__cap">
-        <span class="sf-plate__tag">PLATE I</span>
+        <span class="sf-plate__tag">{plate_tag}</span>
         <span>Solid ink borders show automatic computer checks; the dashed hatched zone on the right marks required human sign-off.</span>
       </figcaption>
     </figure>"""
 
 
-def _time_comparison_chart_svg(plate_tag: str = "PLATE II") -> str:
+def _time_comparison_chart_svg(plate_tag: str = "PLATE III", slug: str = "", template: str = "", pass_floor_pct: float = 95.0) -> str:
+    prof = _startup_visual_profile(slug, template, pass_floor_pct)
+    r1_w = int(prof["r1_w"])
+    r2_w = int(prof["r2_w"])
+    r3_a = int(prof["r3_a"])
+    r3_h = int(prof["r3_h"])
+    t0, t1, t2, t3 = prof["ticks"]
     return f"""    <figure class="sf-plate">
-      <svg viewBox="0 0 920 212" width="100%" role="img" aria-label="Horizontal bar chart comparing 28 days manual spreadsheets, 11 days scripts, and 2 days with this desk plus human review">
+      <svg viewBox="0 0 920 212" width="100%" role="img" aria-label="Domain-calibrated time comparison bar chart">
         <defs>
           <pattern id="gtmBarHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.3" opacity="0.55" />
           </pattern>
         </defs>
-        <text x="14" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">Days spent gathering proof before a formal review (modeled baseline)</text>
+        <text x="14" y="24" font-family="Fraunces,Georgia,serif" font-size="17" font-weight="600" fill="#211a16">{prof["chart_title"]}</text>
         <line x1="250" y1="42" x2="250" y2="180" stroke="#211a16" stroke-width="1.4" />
         <line x1="425" y1="42" x2="425" y2="180" stroke="#dccfba" stroke-width="1" />
         <line x1="600" y1="42" x2="600" y2="180" stroke="#dccfba" stroke-width="1" />
         <line x1="775" y1="42" x2="775" y2="180" stroke="#dccfba" stroke-width="1" />
 
-        <text x="14" y="74" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">Manual spreadsheets &amp; email</text>
-        <rect x="250" y="54" width="540" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
-        <text x="802" y="74" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#211a16">28 days</text>
+        <text x="14" y="74" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">{prof["r1_lbl"]}</text>
+        <rect x="250" y="54" width="{r1_w}" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+        <text x="{250 + r1_w + 12}" y="74" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#211a16">{prof["r1_val"]}</text>
 
-        <text x="14" y="118" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">In-house scripts (no logbook)</text>
-        <rect x="250" y="98" width="212" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
-        <text x="474" y="118" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#211a16">11 days</text>
+        <text x="14" y="118" font-family="Inter Tight,sans-serif" font-size="14.5" fill="#211a16">{prof["r2_lbl"]}</text>
+        <rect x="250" y="98" width="{r2_w}" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
+        <text x="{250 + r2_w + 12}" y="118" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#211a16">{prof["r2_val"]}</text>
 
-        <text x="14" y="162" font-family="Inter Tight,sans-serif" font-size="14.5" font-weight="600" fill="#9b4019">This desk + human sign-off</text>
-        <rect x="250" y="142" width="18" height="28" rx="2" fill="#9b4019" stroke="#9b4019" stroke-width="1.2" />
-        <rect x="268" y="142" width="40" height="28" rx="2" fill="url(#gtmBarHatch)" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="4 3" />
-        <text x="320" y="162" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#9b4019">2 days total (0.5 auto + 1.5 human)</text>
+        <text x="14" y="162" font-family="Inter Tight,sans-serif" font-size="14.5" font-weight="600" fill="#9b4019">{prof["r3_lbl"]}</text>
+        <rect x="250" y="142" width="{r3_a}" height="28" rx="2" fill="#9b4019" stroke="#9b4019" stroke-width="1.2" />
+        <rect x="{250 + r3_a}" y="142" width="{r3_h}" height="28" rx="2" fill="url(#gtmBarHatch)" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="4 3" />
+        <text x="{250 + r3_a + r3_h + 12}" y="162" font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="#9b4019">{prof["r3_val"]}</text>
 
-        <text x="246" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">0d</text>
-        <text x="417" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">9d</text>
-        <text x="590" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">18d</text>
-        <text x="765" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">27d</text>
+        <text x="246" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">{t0}</text>
+        <text x="417" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">{t1}</text>
+        <text x="590" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">{t2}</text>
+        <text x="765" y="198" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">{t3}</text>
       </svg>
       <figcaption class="sf-plate__cap">
         <span class="sf-plate__tag">{plate_tag}</span>
@@ -245,7 +497,9 @@ def build_landing_html(
       </div>
     </div>
 
-{_architecture_cutaway_svg(pass_floor_pct)}
+{_domain_schematic_svg(slug, template, pass_floor_pct, "PLATE I")}
+
+{_architecture_cutaway_svg(pass_floor_pct, slug, template, "PLATE II")}
 
     <!-- Law 5: 2-Second Aha Before/After Wipe + Interactive Test-a-Failure -->
     <section class="sf-wipe">
@@ -269,7 +523,7 @@ def build_landing_html(
       </div>
     </section>
 
-{_time_comparison_chart_svg("PLATE II")}
+{_time_comparison_chart_svg("PLATE III", slug, template, pass_floor_pct)}
 
     <!-- Law 2: Honest Multi-SME Accountability Strip -->
     <section class="sf-card" style="margin-bottom:20px;">
@@ -337,11 +591,11 @@ def build_deck_html(
     s_name, s_slug, s_tpl = _esc(name), _esc(slug), _esc(template.title())
     s_pain, s_buyer, s_charter = _esc(pain_point), _esc(buyer), _esc(charter_note)
     slides = [
-        ("01", f"{s_name}", f"Check every {s_tpl.lower()} file before it ships — built for {s_buyer}.", f"Slug: {s_slug} · Plain words first, technical codes one click away", ""),
-        ("02", "Why Teams Lose Weeks", s_pain, "Manual spreadsheets leave no edit history and slow down every formal review.", _time_comparison_chart_svg("SLIDE 2 CHART")),
+        ("01", f"{s_name}", f"Check every {s_tpl.lower()} file before it ships — built for {s_buyer}.", f"Slug: {s_slug} · Plain words first, technical codes one click away", _domain_schematic_svg(slug, template, pass_floor_pct, "SLIDE 1 SCHEMATIC")),
+        ("02", "Why Teams Lose Weeks", s_pain, "Manual spreadsheets leave no edit history and slow down every formal review.", _time_comparison_chart_svg("SLIDE 2 CHART", slug, template, pass_floor_pct)),
         ("03", "The 2-Second Check", f"Drop in a file, check every row against the {pass_floor_pct:.0f}% cutoff, and print a clean handout for reviewers.", "Solid ink marks computer checks; dashed hatching marks work waiting on people.", ""),
         ("04", "Who Uses This", f"Built for {s_buyer}.", "Fits directly into existing quality, security, and review workflows.", ""),
-        ("05", "Four Steps From File to Handout", "1. Remove private names locally -> 2. Check every row -> 3. Lock in logbook -> 4. Two named people sign.", "Every step produces a receipt anyone can verify later.", _architecture_cutaway_svg(pass_floor_pct)),
+        ("05", "Four Steps From File to Handout", "1. Remove private names locally -> 2. Check every row -> 3. Lock in logbook -> 4. Two named people sign.", "Every step produces a receipt anyone can verify later.", _architecture_cutaway_svg(pass_floor_pct, slug, template, "SLIDE 5 CUTAWAY")),
         ("06", "Private & Isolated by Default", "Each customer gets isolated storage, expiring login keys, and revocable access tokens.", "Customer data never mixes across teams.", ""),
         ("07", "How Any 1-Letter Edit Gets Caught", "Every logbook entry stores the fingerprint of the entry before it, plus a printable PDF and signed ZIP.", "Change even one character and the verifier stops immediately.", _tamper_chain_svg("SLIDE 7 PROOF")),
         ("08", "Safe for Developers & AI Tools", "Includes clean Python and TypeScript clients plus a safe AI tool endpoint with strict spend limits.", "AI tools can read and check files without bypassing human sign-off.", ""),
@@ -454,9 +708,11 @@ def build_whitepaper_html(
       <p class="sf-read">{s_name} replaces manual copy-paste checks with one repeatable desk. Every uploaded file is tested against a strict {pass_floor_pct:.0f}% cutoff, sealed into a linked logbook where past edits cannot hide, and exported as a clean handout for reviewers.</p>
     </section>
 
-{_architecture_cutaway_svg(pass_floor_pct)}
+{_domain_schematic_svg(slug, template, pass_floor_pct, "PLATE I")}
 
-{_time_comparison_chart_svg("PLATE II")}
+{_architecture_cutaway_svg(pass_floor_pct, slug, template, "PLATE II")}
+
+{_time_comparison_chart_svg("PLATE III", slug, template, pass_floor_pct)}
 
     <section class="sf-card" style="margin-bottom:18px;">
       <div class="sf-eyebrow">Section 2 · Who Owns Which Check</div>
