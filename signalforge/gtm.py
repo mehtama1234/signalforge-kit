@@ -171,9 +171,10 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
         <line x1="310" y1="146" x2="882" y2="146" stroke="#7d7268" stroke-width="1.2" stroke-dasharray="5 4" />
         <text x="314" y="72" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">CALIBRATION BAND ({pass_floor_pct:.0f}% FLEET PASS CUTOFF)</text>
         <polyline points="310,118 370,115 430,122 490,114 550,120 610,116 670,118 730,114 790,120 882,116" fill="none" stroke="#211a16" stroke-width="2" />
-        <polyline points="310,124 370,126 430,119 490,106 550,94 610,64 670,68 730,74 790,82 882,80" fill="none" stroke="#9b4019" stroke-width="2.4" />
-        <circle cx="610" cy="64" r="5" fill="#9b4019" />
-        <text x="622" y="68" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" fill="#9b4019">OUTLIER CAUGHT &middot; BATCH QUARANTINED</text>
+        <polyline points="310,124 370,126 430,119 490,106 550,94 610,72 670,76 730,80 790,84 882,82" fill="none" stroke="#9b4019" stroke-width="2.4" />
+        <circle cx="610" cy="72" r="5" fill="#9b4019" />
+        <rect x="618" y="48" width="262" height="20" rx="3" fill="#f2e4e0" stroke="#9b4019" stroke-width="1" />
+        <text x="626" y="62" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#9b4019">OUTLIER CAUGHT &middot; BATCH QUARANTINED</text>
         <text x="314" y="178" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">00:00 &rarr; 24:00 &middot; Every calibration slip sealed in logbook</text>
       </svg>""",
             "s1_tag": "01 &middot; EDGE", "s1_t": "Site IDs scrubbed", "s1_d1": "Strip customer site", "s1_d2": "tags before upload.", "s1_f": "Local edge scrub",
@@ -815,10 +816,12 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         badge.className = "sf-state-conflict";
         badge.textContent = "E-STOP TRIGGERED · FIRMWARE BLOCKED";
         document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · SAFETY WALL BREACHED";
+        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: false, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "E-STOP" }, { badgeText: "STOPPED · 150 N SAFETY WALL BREACHED", summary: "Peak joint torque (" + tq + " N) or speed (" + sp + " mm/s) exceeded cell limits. Firmware release blocked." });
       } else {
         badge.className = "sf-state-verified";
         badge.textContent = "SAFE ENVELOPE · READY FOR SAFETY ENG";
         document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · 0 breaches";
+        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: true, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "SAFE" }, { badgeText: "VERIFIED · WITHIN 150 N ENVELOPE", summary: "Peak joint torque (" + tq + " N) and speed (" + sp + " mm/s) are inside safe cell limits." });
       }
     }
     async function submitRoboRun() {
@@ -828,7 +831,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
       const st2 = sp > 250 ? "fail" : "pass";
       const csv = "joint,metric,status\\nJ1-J6_torque," + tq + "," + st1 + "\\nTCP_speed," + sp + "," + st2 + "\\nE_stop_circuit,100,pass";
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }"""
     elif domain == "finance":
         hero_eyebrow = "Live Product Workbench &middot; Bank vs. ERP Tie-Out Desk"
@@ -873,7 +876,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
       const csv = "entry_id,variance,status\\nTX-4018,0.00,pass\\nTX-4019,0.00,pass\\nTX-4020," + (hasGap ? "0.01,fail" : "0.00,pass") + "\\nTX-4021,0.00,pass";
       if (tok) {
         const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+        showReceipt(r.data);
       }
     }"""
     elif domain == "iot":
@@ -892,7 +895,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
           <button type="button" class="sf-btn sf-btn-sm" onclick="quarantineNode(false)">Reset Live Stream</button>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;">
         <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-01</div><strong style="font-size:20px;">22.4 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
         <div id="node2Card" class="sf-card" style="padding:14px;border-color:#9b4019;background:#f2e4e0;"><div class="sf-eyebrow" style="color:#9b4019;">NODE-02 &middot; FW 2.4</div><strong style="font-size:20px;color:#9b4019;">27.2 C</strong><div style="margin-top:6px;"><span id="node2St" class="sf-state-conflict">DRIFT +4.8 C</span></div></div>
         <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-03</div><strong style="font-size:20px;">22.1 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
@@ -917,7 +920,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
       const csv = "node_id,temp_c,status\\nNODE-01,22.4,pass\\nNODE-02,27.2," + (iso ? "pass" : "fail") + "\\nNODE-03,22.1,pass\\nNODE-04,22.3,pass";
       if (tok) {
         const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+        showReceipt(r.data);
       }
     }"""
     elif domain == "medical":
@@ -958,7 +961,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
       const csv = "req_id,value,status\\nREQ-001,2.1,pass\\nREQ-002," + (medFault ? "43.6,fail" : "38.4,pass") + "\\nREQ-003,0,pass\\nREQ-004,1,pass";
       if (tok) {
         const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+        showReceipt(r.data);
       }
     }"""
     else:
@@ -996,7 +999,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     async function uploadScrubbed() {
       const csv = scrubPhi();
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     window.addEventListener("DOMContentLoaded", scrubPhi);"""
 
@@ -1031,23 +1034,24 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
 
 {workspace_body}
 
-    <div class="sf-grid" style="margin-bottom:20px;">
-      <div class="sf-card">
-        <div class="sf-eyebrow">Batch CSV Verification</div>
-        <h3>Upload Your Own CSV File</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <div class="sf-eyebrow">Signed Logbook Receipt</div>
-        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
-      </div>
-    </div>
+    <section style="margin-bottom:18px;">
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt</div>
+      <div id="receiptHost"></div>
+    </section>
 
-    <div id="authHost"></div>
+    <details class="sf-drawer">
+      <summary>Upload Your Own CSV File (Batch Verification)</summary>
+      <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+      </div>
+    </details>
+
+    <details class="sf-drawer">
+      <summary>Workspace Account &amp; Sign-In (Optional — Demo Ready)</summary>
+      <div id="authHost"></div>
+    </details>
 
     <div class="sf-boundary">
       <strong>What this workbench does not replace:</strong> {s_name} runs automatic {s_tpl.lower()} checks and seals the logbook; licensed human specialists still stamp final release.
@@ -1059,9 +1063,13 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   </footer>
   <script>
     let tok = "";
+    function showReceipt(data, opts) {{
+      if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {{}});
+    }}
     window.addEventListener("DOMContentLoaded", () => {{
       if (window.SignalDesk) {{
-        SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});
+        SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; showReceipt(raw); }} }});
+        showReceipt({{ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }}, {{ summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." }});
         init();
       }}
     }});
@@ -1075,12 +1083,12 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       const f = document.getElementById("csvFile").files[0];
       if (!f) {{ alert("Choose a .csv file first."); return; }}
       const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }}
     async function uploadSample() {{
       const csv = "item_id,metric,status\\nITM-01,98.4,pass\\nITM-02,96.1,pass\\nITM-03,99.0,pass\\nITM-04,95.2,pass";
       const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csv }}, token: tok }});
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }}
 {workspace_js}
   </script>

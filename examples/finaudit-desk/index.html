@@ -63,23 +63,24 @@
       </table>
     </section>
 
-    <div class="sf-grid" style="margin-bottom:20px;">
-      <div class="sf-card">
-        <div class="sf-eyebrow">Batch CSV Verification</div>
-        <h3>Upload Your Own CSV File</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <div class="sf-eyebrow">Signed Logbook Receipt</div>
-        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
-      </div>
-    </div>
+    <section style="margin-bottom:18px;">
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt</div>
+      <div id="receiptHost"></div>
+    </section>
 
-    <div id="authHost"></div>
+    <details class="sf-drawer">
+      <summary>Upload Your Own CSV File (Batch Verification)</summary>
+      <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+      </div>
+    </details>
+
+    <details class="sf-drawer">
+      <summary>Workspace Account &amp; Sign-In (Optional — Demo Ready)</summary>
+      <div id="authHost"></div>
+    </details>
 
     <div class="sf-boundary">
       <strong>What this workbench does not replace:</strong> FinAudit Desk (SOX &amp; AML) runs automatic finance checks and seals the logbook; licensed human specialists still stamp final release.
@@ -91,9 +92,13 @@
   </footer>
   <script>
     let tok = "";
+    function showReceipt(data, opts) {
+      if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {});
+    }
     window.addEventListener("DOMContentLoaded", () => {
       if (window.SignalDesk) {
-        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; showReceipt(raw); } });
+        showReceipt({ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }, { summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." });
         init();
       }
     });
@@ -107,12 +112,12 @@
       const f = document.getElementById("csvFile").files[0];
       if (!f) { alert("Choose a .csv file first."); return; }
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: await f.text() }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     async function uploadSample() {
       const csv = "item_id,metric,status\nITM-01,98.4,pass\nITM-02,96.1,pass\nITM-03,99.0,pass\nITM-04,95.2,pass";
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     async function toggleFinGap(hasGap) {
       document.getElementById("finVar").textContent = hasGap ? "$0.01 (STOPPED)" : "$0.00";
@@ -131,7 +136,7 @@
       const csv = "entry_id,variance,status\nTX-4018,0.00,pass\nTX-4019,0.00,pass\nTX-4020," + (hasGap ? "0.01,fail" : "0.00,pass") + "\nTX-4021,0.00,pass";
       if (tok) {
         const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+        showReceipt(r.data);
       }
     }
   </script>

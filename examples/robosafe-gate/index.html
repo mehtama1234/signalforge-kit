@@ -69,23 +69,24 @@
       </section>
     </div>
 
-    <div class="sf-grid" style="margin-bottom:20px;">
-      <div class="sf-card">
-        <div class="sf-eyebrow">Batch CSV Verification</div>
-        <h3>Upload Your Own CSV File</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <div class="sf-eyebrow">Signed Logbook Receipt</div>
-        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
-      </div>
-    </div>
+    <section style="margin-bottom:18px;">
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt</div>
+      <div id="receiptHost"></div>
+    </section>
 
-    <div id="authHost"></div>
+    <details class="sf-drawer">
+      <summary>Upload Your Own CSV File (Batch Verification)</summary>
+      <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+      </div>
+    </details>
+
+    <details class="sf-drawer">
+      <summary>Workspace Account &amp; Sign-In (Optional — Demo Ready)</summary>
+      <div id="authHost"></div>
+    </details>
 
     <div class="sf-boundary">
       <strong>What this workbench does not replace:</strong> RoboSafe Gate (ISO 10218 Robotics) runs automatic telemetry checks and seals the logbook; licensed human specialists still stamp final release.
@@ -97,9 +98,13 @@
   </footer>
   <script>
     let tok = "";
+    function showReceipt(data, opts) {
+      if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {});
+    }
     window.addEventListener("DOMContentLoaded", () => {
       if (window.SignalDesk) {
-        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; showReceipt(raw); } });
+        showReceipt({ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }, { summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." });
         init();
       }
     });
@@ -113,12 +118,12 @@
       const f = document.getElementById("csvFile").files[0];
       if (!f) { alert("Choose a .csv file first."); return; }
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: await f.text() }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     async function uploadSample() {
       const csv = "item_id,metric,status\nITM-01,98.4,pass\nITM-02,96.1,pass\nITM-03,99.0,pass\nITM-04,95.2,pass";
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     function setRoboPreset(tq, sp) {
       document.getElementById("tqSlider").value = tq;
@@ -140,10 +145,12 @@
         badge.className = "sf-state-conflict";
         badge.textContent = "E-STOP TRIGGERED · FIRMWARE BLOCKED";
         document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · SAFETY WALL BREACHED";
+        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: false, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "E-STOP" }, { badgeText: "STOPPED · 150 N SAFETY WALL BREACHED", summary: "Peak joint torque (" + tq + " N) or speed (" + sp + " mm/s) exceeded cell limits. Firmware release blocked." });
       } else {
         badge.className = "sf-state-verified";
         badge.textContent = "SAFE ENVELOPE · READY FOR SAFETY ENG";
         document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · 0 breaches";
+        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: true, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "SAFE" }, { badgeText: "VERIFIED · WITHIN 150 N ENVELOPE", summary: "Peak joint torque (" + tq + " N) and speed (" + sp + " mm/s) are inside safe cell limits." });
       }
     }
     async function submitRoboRun() {
@@ -153,7 +160,7 @@
       const st2 = sp > 250 ? "fail" : "pass";
       const csv = "joint,metric,status\nJ1-J6_torque," + tq + "," + st1 + "\nTCP_speed," + sp + "," + st2 + "\nE_stop_circuit,100,pass";
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
   </script>
 </body>

@@ -52,7 +52,7 @@
           <button type="button" class="sf-btn sf-btn-sm" onclick="quarantineNode(false)">Reset Live Stream</button>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;">
         <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-01</div><strong style="font-size:20px;">22.4 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
         <div id="node2Card" class="sf-card" style="padding:14px;border-color:#9b4019;background:#f2e4e0;"><div class="sf-eyebrow" style="color:#9b4019;">NODE-02 &middot; FW 2.4</div><strong style="font-size:20px;color:#9b4019;">27.2 C</strong><div style="margin-top:6px;"><span id="node2St" class="sf-state-conflict">DRIFT +4.8 C</span></div></div>
         <div class="sf-card" style="padding:14px;"><div class="sf-eyebrow">NODE-03</div><strong style="font-size:20px;">22.1 C</strong><div style="margin-top:6px;"><span class="sf-state-verified">IN BAND</span></div></div>
@@ -62,23 +62,24 @@
       </div>
     </section>
 
-    <div class="sf-grid" style="margin-bottom:20px;">
-      <div class="sf-card">
-        <div class="sf-eyebrow">Batch CSV Verification</div>
-        <h3>Upload Your Own CSV File</h3>
-        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-          <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
-        </div>
-      </div>
-      <div class="sf-card">
-        <div class="sf-eyebrow">Signed Logbook Receipt</div>
-        <pre class="sf-pre" id="out" style="max-height:150px;">Ready &middot; Click any control above to mint a signed receipt.</pre>
-      </div>
-    </div>
+    <section style="margin-bottom:18px;">
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt</div>
+      <div id="receiptHost"></div>
+    </section>
 
-    <div id="authHost"></div>
+    <details class="sf-drawer">
+      <summary>Upload Your Own CSV File (Batch Verification)</summary>
+      <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button type="button" class="sf-btn" onclick="uploadSample()">Run Sample Batch</button>
+      </div>
+    </details>
+
+    <details class="sf-drawer">
+      <summary>Workspace Account &amp; Sign-In (Optional — Demo Ready)</summary>
+      <div id="authHost"></div>
+    </details>
 
     <div class="sf-boundary">
       <strong>What this workbench does not replace:</strong> IoT Telemetry QC (Edge Sensors) runs automatic telemetry checks and seals the logbook; licensed human specialists still stamp final release.
@@ -90,9 +91,13 @@
   </footer>
   <script>
     let tok = "";
+    function showReceipt(data, opts) {
+      if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {});
+    }
     window.addEventListener("DOMContentLoaded", () => {
       if (window.SignalDesk) {
-        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+        SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; showReceipt(raw); } });
+        showReceipt({ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }, { summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." });
         init();
       }
     });
@@ -106,12 +111,12 @@
       const f = document.getElementById("csvFile").files[0];
       if (!f) { alert("Choose a .csv file first."); return; }
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: await f.text() }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     async function uploadSample() {
       const csv = "item_id,metric,status\nITM-01,98.4,pass\nITM-02,96.1,pass\nITM-03,99.0,pass\nITM-04,95.2,pass";
       const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+      showReceipt(r.data);
     }
     async function quarantineNode(iso) {
       const c = document.getElementById("node2Card");
@@ -129,7 +134,7 @@
       const csv = "node_id,temp_c,status\nNODE-01,22.4,pass\nNODE-02,27.2," + (iso ? "pass" : "fail") + "\nNODE-03,22.1,pass\nNODE-04,22.3,pass";
       if (tok) {
         const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+        showReceipt(r.data);
       }
     }
   </script>

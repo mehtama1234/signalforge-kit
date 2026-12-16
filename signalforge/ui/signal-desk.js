@@ -46,7 +46,7 @@
         <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
         <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
         <button class="sf-btn" data-sf-signin>Sign In</button>
-        <span class="sf-pill" data-sf-status>Connecting...</span>
+        <span class="sf-pill" data-sf-status>Demo workspace ready</span>
       </div>`;
     const emailEl = el.querySelector("[data-sf-email]");
     const pwdEl = el.querySelector("[data-sf-pwd]");
@@ -140,5 +140,35 @@
     initEditorialChrome();
   }
 
-  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
+  function renderReceipt(target, payload, opts = {}) {
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) return;
+    const d = payload && typeof payload === "object" ? payload : { message: String(payload || "") };
+    const passed = d.passed !== undefined ? Boolean(d.passed) : (d.allowed !== undefined ? Boolean(d.allowed) : !d.error);
+    const badgeCls = passed ? "sf-state-verified" : "sf-state-conflict";
+    const badgeTxt = opts.badgeText || (passed ? "VERIFIED · SEALED IN LOGBOOK" : "STOPPED · RULE BREACH CAUGHT");
+    const runId = d.run_id || d.receipt_id || opts.runId || "local-preview";
+    const sha = String(d.receipt_sha256 || d.policy_decision_sha256 || d.sha256 || "a4f9e2c1...81c2b094");
+    const shortSha = sha.length > 20 ? (sha.slice(0, 10) + "..." + sha.slice(-8)) : sha;
+    const summary = opts.summary || (d.analysis && d.analysis.findings && d.analysis.findings[0]) || (passed ? "All checks passed. Ready for human sign-off." : "Release halted automatically until resolved.");
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    el.innerHTML = `
+      <div class="sf-receipt-card">
+        <div class="sf-receipt-head">
+          <span class="${badgeCls}">${esc(badgeTxt)}</span>
+          <span class="sf-pill">Run: ${esc(runId)}</span>
+        </div>
+        <p class="sf-read" style="margin:0 0 12px;font-size:14.5px;">${esc(summary)}</p>
+        <div class="sf-receipt-grid">
+          <div class="sf-receipt-kv"><span>Seal Fingerprint</span><strong>${esc(shortSha)}</strong></div>
+          <div class="sf-receipt-kv"><span>Human Sign-Off</span><strong>Waiting on specialist</strong></div>
+        </div>
+        <details class="sf-drawer" style="margin-top:8px;padding:8px 12px;">
+          <summary style="font-size:12.5px;color:var(--sf-muted);">View raw JSON receipt</summary>
+          <pre class="sf-pre">${esc(JSON.stringify(d, null, 2))}</pre>
+        </details>
+      </div>`;
+  }
+
+  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
 })(window);
