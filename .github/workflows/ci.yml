@@ -24,3 +24,31 @@ jobs:
         run: python tests/test_packaging_wheel_entrypoint_and_mcp_chaos.py
       - name: Property Fuzzing (150 cases), p50/p95/p99 HTTP SLA, OpenAPI 3.1 Security Headers & TPRM/RFP
         run: python tests/test_property_fuzz_perf_sla_and_openapi_contract.py
+      - name: Production WSGI (413 DoS Cap + Prometheus Histograms), KMS Envelope Encryption & CycloneDX 1.5 SBOM
+        run: python tests/test_production_wsgi_kms_sbom_observability.py
+  postgres-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: signalforge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]"
+      - name: Live PostgreSQL 16 Row-Level Security (RLS) Cross-Tenant Isolation
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/signalforge_test
+        run: python tests/test_postgres_rls_live.py
