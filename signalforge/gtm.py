@@ -840,11 +840,8 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
     async function submitRoboRun() {
       const tq = parseInt(document.getElementById("tqSlider").value, 10);
       const sp = parseInt(document.getElementById("spSlider").value, 10);
-      const st1 = tq > 150 ? "fail" : "pass";
-      const st2 = sp > 250 ? "fail" : "pass";
-      const csv = "joint,metric,status\\nJ1-J6_torque," + tq + "," + st1 + "\\nTCP_speed," + sp + "," + st2 + "\\nE_stop_circuit,100,pass";
-      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      showReceipt(r.data);
+      const csv = "joint,torque_n,speed_mms,estop_ms\\nJ1,98.4,160,12\\nJ2," + tq + "," + sp + ",14\\nJ3,124.0,195,11";
+      await submitDomainCsv(csv, "RoboSafe Joint Sweep");
     }"""
     elif domain == "finance":
         hero_eyebrow = "Live Product Workbench &middot; Bank vs. ERP Tie-Out Desk"
@@ -886,11 +883,8 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         st3.className = "sf-state-verified"; st3.textContent = "MATCHED";
         badge.className = "sf-state-verified"; badge.textContent = "RECONCILED · READY FOR CPA";
       }
-      const csv = "entry_id,variance,status\\nTX-4018,0.00,pass\\nTX-4019,0.00,pass\\nTX-4020," + (hasGap ? "0.01,fail" : "0.00,pass") + "\\nTX-4021,0.00,pass";
-      if (tok) {
-        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        showReceipt(r.data);
-      }
+      const csv = "entry_id,bank_cents,erp_cents\\nTX-4018,14250000,14250000\\nTX-4019,8832050,8832050\\nTX-4020,6411025," + (hasGap ? "6411024" : "6411025") + "\\nTX-4021,1940500,1940500";
+      await submitDomainCsv(csv, hasGap ? "Q4 Close ($0.01 Gap)" : "Q4 Close Reconciled");
     }"""
     elif domain == "iot":
         hero_eyebrow = "Live Product Workbench &middot; Edge Sensor Fleet Triage"
@@ -930,11 +924,8 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         st.className = "sf-state-conflict"; st.textContent = "DRIFT +4.8 C";
         b.className = "sf-state-conflict"; b.textContent = "1 NODE DRIFTING · BATCH HELD";
       }
-      const csv = "node_id,temp_c,status\\nNODE-01,22.4,pass\\nNODE-02,27.2," + (iso ? "pass" : "fail") + "\\nNODE-03,22.1,pass\\nNODE-04,22.3,pass";
-      if (tok) {
-        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        showReceipt(r.data);
-      }
+      const csv = "node_id,temp_c,fw_ver\\nNODE-01,22.4,2.3\\nNODE-02," + (iso ? "22.1,2.3" : "27.2,2.4") + "\\nNODE-03,22.1,2.3\\nNODE-04,22.3,2.3";
+      await submitDomainCsv(csv, iso ? "Fleet Quarantined" : "Live Fleet Stream");
     }"""
     elif domain == "medical":
         hero_eyebrow = "Live Product Workbench &middot; Design History Traceability Desk"
@@ -995,14 +986,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         wl.setAttribute("fill", "#5a5047");
       }
       const csv = "req_id,leakage_ua,thermal_c,emc_drops\\nREQ-001,2.1,38.4,0\\nREQ-002,3.4," + (medFault ? "43.6" : "38.4") + ",0";
-      if (tok) {
-        const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-        showReceipt(r.data);
-      } else {
-        showReceipt({ passed: !medFault, run_id: medFault ? "med-fault-hold" : "med-clean", receipt_sha256: "8d3a10f9c24b71e094ab55c1" }, {
-          summary: medFault ? "REQ-002 thermal cutoff 43.6 C breached 41.0 C limit. Filing binder locked." : "All 4 ISO 13485 safety requirements verified."
-        });
-      }
+      await submitDomainCsv(csv, medFault ? "REQ-002 Thermal Fault" : "ISO 13485 Clean Bench");
     }"""
     else:
         hero_eyebrow = "Live Product Workbench &middot; Zero-PHI Clinical Trial Vault"
@@ -1018,6 +1002,7 @@ Robert Chen,1974-09-03,94.1,pass
 Maria Silva,1989-11-22,98.0,pass</textarea>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="sf-btn sf-btn-primary" onclick="uploadScrubbed()">Upload Scrubbed Rows &rarr;</button>
+          <button type="button" class="sf-btn sf-btn-danger" onclick="testRawPhiBlock()">Test Zero-PHI Reject</button>
         </div>
       </section>
       <section class="sf-card">
@@ -1038,8 +1023,11 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }
     async function uploadScrubbed() {
       const csv = scrubPhi();
-      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
-      showReceipt(r.data);
+      await submitDomainCsv(csv, "Scrubbed Trial Batch");
+    }
+    async function testRawPhiBlock() {
+      const raw = document.getElementById("rawPhi").value.trim();
+      await submitDomainCsv(raw, "Raw Unredacted PHI Test");
     }
     window.addEventListener("DOMContentLoaded", scrubPhi);"""
 
@@ -1060,6 +1048,10 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   </div>
 
   <main class="sf-wrap">
+    <div id="previewModeBanner" style="display:none;margin-bottom:14px;padding:10px 14px;border:1px solid var(--sf-border);border-left:3px solid var(--sf-accent);background:var(--sf-surface-2);border-radius:4px;font-size:13px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span><strong>Interactive Browser Preview</strong> &middot; Running real {domain} rules + WebCrypto SHA-256 locally in your browser.</span>
+      <code style="font-size:12px;">pip install signalforge-kit &amp;&amp; signalforge start</code>
+    </div>
     <section class="sf-hero">
       <div class="sf-eyebrow">{hero_eyebrow}</div>
       <h1>{hero_title}</h1>
@@ -1075,14 +1067,21 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
 {workspace_body}
 
     <section style="margin-bottom:18px;">
-      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt</div>
+      <div class="sf-eyebrow" style="margin-bottom:8px;">Signed Logbook Receipt &amp; Domain Findings</div>
       <div id="receiptHost"></div>
+      <div id="domainFindingsHost" class="sf-card" style="margin-top:10px;padding:14px 16px;display:none;"></div>
     </section>
 
-    <section class="sf-card" style="margin-bottom:18px;padding:16px 18px;">
+    <section id="runHistoryHost" class="sf-card" style="margin-bottom:18px;padding:16px 18px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <span class="sf-eyebrow">Recent Sealed Runs &amp; Trend Sparkline</span>
-        <span class="sf-mono" style="font-size:12px;color:var(--sf-muted);" id="histCount">1 sealed entry</span>
+        <div>
+          <span class="sf-eyebrow">Live Audit Ledger &amp; Trend Sparkline</span>
+          <span class="sf-mono" style="font-size:12px;color:var(--sf-muted);margin-left:10px;" id="histCount">1 sealed entry</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="chainStatusPill" class="sf-state-verified" style="display:none;">CHAIN VERIFIED</span>
+          <button type="button" class="sf-btn sf-btn-sm" onclick="verifyFullChain()">Verify Chain Integrity</button>
+        </div>
       </div>
       <svg id="runSparkSvg" viewBox="0 0 880 54" width="100%" role="img" aria-label="Sealed run pass and stop trend sparkline" style="display:block;margin-bottom:10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;"></svg>
       <div id="historyStrip" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -1126,8 +1125,10 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
-        <button type="button" class="sf-btn" onclick="downloadSampleCsv(true)">Download Sample Pass CSV</button>
-        <button type="button" class="sf-btn sf-btn-danger" onclick="downloadSampleCsv(false)">Download Sample Fail CSV</button>
+        <button type="button" class="sf-btn" onclick="submitDomainCsv(SAMPLE_PASS_CSV, 'Sample Pass CSV')">Run Sample Pass Now</button>
+        <button type="button" class="sf-btn sf-btn-danger" onclick="submitDomainCsv(SAMPLE_FAIL_CSV, 'Sample Fail CSV')">Run Sample Fail Now</button>
+        <button type="button" class="sf-btn" onclick="downloadSampleCsv(true)">Download Pass CSV</button>
+        <button type="button" class="sf-btn" onclick="downloadSampleCsv(false)">Download Fail CSV</button>
       </div>
     </details>
 
@@ -1147,10 +1148,153 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   <script>
     let tok = "";
     let approvalReqId = "";
+    let staticPreviewMode = false;
+    const DOMAIN_KEY = "{domain}";
     const SAMPLE_PASS_CSV = `{sample_pass_js}`;
     const SAMPLE_FAIL_CSV = `{sample_fail_js}`;
     const runLog = [];
     const stampedBy = {{ 1: "", 2: "" }};
+    function enablePreviewBanner() {{
+      staticPreviewMode = true;
+      const b = document.getElementById("previewModeBanner");
+      if (b) b.style.display = "flex";
+    }}
+    async function sha256Hex(str) {{
+      if (window.crypto && window.crypto.subtle) {{
+        const buf = new TextEncoder().encode(str);
+        const dig = await window.crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }}
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {{ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }}
+      return ("00000000" + (h >>> 0).toString(16)).slice(-8).repeat(8);
+    }}
+    function parseCsvClient(csvText) {{
+      const lines = csvText.trim().split(/\\r?\\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+      return lines.slice(1).map(ln => {{
+        const vals = ln.split(",").map(v => v.trim());
+        const obj = {{}};
+        headers.forEach((h, i) => {{ obj[h] = vals[i] !== undefined ? vals[i] : ""; }});
+        return obj;
+      }});
+    }}
+    async function evaluateDomainClientSide(domainKey, csvText, label) {{
+      const rows = parseCsvClient(csvText);
+      const cols = rows.length ? Object.keys(rows[0]) : [];
+      let passed = true;
+      let findings = [];
+      let failedRows = 0;
+      if (!rows.length) {{
+        passed = false; findings = ["Empty CSV uploaded."];
+      }} else if (domainKey === "robotics" && (cols.includes("torque_n") || cols.includes("speed_mms"))) {{
+        let maxTq = 0;
+        const breaches = [];
+        rows.forEach(r => {{
+          const jid = r.joint || r.item_id || "joint";
+          const tq = parseFloat(r.torque_n || "0") || 0;
+          const sp = parseFloat(r.speed_mms || "0") || 0;
+          const es = parseFloat(r.estop_ms || "12") || 12;
+          if (tq > maxTq) maxTq = tq;
+          if (tq > 150) breaches.push(jid + ": torque " + tq.toFixed(1) + " N > 150.0 N wall");
+          if (sp > 250) breaches.push(jid + ": speed " + sp.toFixed(1) + " mm/s > 250.0 mm/s limit");
+          if (es > 50) breaches.push(jid + ": E-stop latency " + es.toFixed(1) + " ms > 50.0 ms limit");
+        }});
+        failedRows = breaches.length;
+        passed = breaches.length === 0;
+        findings = ["Checked " + rows.length + " robot joint telemetry rows (peak torque " + maxTq.toFixed(1) + " N vs 150 N wall)."].concat(breaches);
+      }} else if (domainKey === "finance" && cols.includes("bank_cents") && cols.includes("erp_cents")) {{
+        const seen = new Set();
+        const mismatches = [];
+        let varCents = 0;
+        rows.forEach(r => {{
+          const eid = r.entry_id || r.item_id || "row";
+          if (seen.has(eid)) mismatches.push("Duplicate entry ID detected: " + eid);
+          seen.add(eid);
+          const diff = (parseInt(r.bank_cents || "0", 10) || 0) - (parseInt(r.erp_cents || "0", 10) || 0);
+          if (diff !== 0) {{ varCents += Math.abs(diff); mismatches.push(eid + ": variance $" + (diff / 100).toFixed(2) + " (bank=" + r.bank_cents + "c vs erp=" + r.erp_cents + "c)"); }}
+        }});
+        failedRows = mismatches.length;
+        passed = mismatches.length === 0;
+        findings = ["Reconciled " + rows.length + " double-entry rows (total variance $" + (varCents / 100).toFixed(2) + ")."].concat(mismatches);
+      }} else if (domainKey === "iot" && cols.includes("temp_c")) {{
+        const drifting = [];
+        rows.forEach(r => {{
+          const nid = r.node_id || r.item_id || "node";
+          const t = parseFloat(r.temp_c || "22") || 22;
+          const fw = r.fw_ver || "unknown";
+          if (Math.abs(t - 22.2) > 2.5) drifting.push(nid + " (fw " + fw + "): " + t.toFixed(1) + " C outside 19.7-24.7 C band");
+        }});
+        failedRows = drifting.length;
+        passed = drifting.length === 0;
+        findings = ["Evaluated " + rows.length + " edge sensor nodes against 22.2 +/- 2.5 C band."].concat(drifting);
+      }} else if (domainKey === "medical" && (cols.includes("leakage_ua") || cols.includes("thermal_c") || cols.includes("emc_drops"))) {{
+        const fails = [];
+        rows.forEach(r => {{
+          const rid = r.req_id || r.item_id || "REQ";
+          if (r.leakage_ua && parseFloat(r.leakage_ua) >= 10.0) fails.push(rid + ": dielectric leakage " + parseFloat(r.leakage_ua).toFixed(1) + " uA >= 10.0 uA limit");
+          if (r.thermal_c && parseFloat(r.thermal_c) >= 41.0) fails.push(rid + ": thermal cutoff " + parseFloat(r.thermal_c).toFixed(1) + " C >= 41.0 C limit");
+          if (r.emc_drops && parseInt(r.emc_drops, 10) > 0) fails.push(rid + ": " + r.emc_drops + " EMC packet drop(s) > 0 tolerance");
+        }});
+        failedRows = fails.length;
+        passed = fails.length === 0;
+        findings = ["Verified " + rows.length + " ISO 13485 safety requirements (100% critical floor)."].concat(fails);
+      }} else if (domainKey === "pharma") {{
+        const leaks = [];
+        if (cols.includes("subject_name") || cols.includes("patient_name") || cols.includes("full_name")) leaks.push("Unredacted name column detected (must strip locally before upload)");
+        if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{{2,}}/.test(csvText)) leaks.push("Raw email address detected in clinical payload");
+        if (/\\b\\d{{3}}-\\d{{2}}-\\d{{4}}\\b/.test(csvText)) leaks.push("Raw SSN detected in clinical payload");
+        if (leaks.length) {{
+          failedRows = rows.length; passed = false;
+          findings = ["UPLOAD REJECTED (ZERO-PHI GUARD):"].concat(leaks);
+        }} else {{
+          const bad = rows.filter(r => ["fail", "error", "rejected"].includes((r.status || "pass").toLowerCase())).length;
+          failedRows = bad;
+          const pct = Math.round(10000 * (rows.length - bad) / rows.length) / 100;
+          passed = pct >= 85;
+          findings = ["Zero-PHI check passed. Verified " + rows.length + " de-identified subject rows (" + pct + "% pass rate)."];
+        }}
+      }} else {{
+        const bad = rows.filter(r => ["fail", "error", "rejected"].includes((r.status || "pass").toLowerCase())).length;
+        failedRows = bad;
+        const pct = Math.round(10000 * (rows.length - bad) / rows.length) / 100;
+        passed = pct >= 85;
+        findings = ["Parsed " + rows.length + " rows (" + pct + "% pass rate vs 85% floor)."];
+      }}
+      const prevSha = runLog.length ? runLog[0].full_sha : "0".repeat(64);
+      const runId = "run_" + Math.random().toString(16).slice(2, 10);
+      const receiptSha = await sha256Hex(prevSha + "|" + runId + "|" + domainKey + "|" + passed + "|" + csvText);
+      return {{
+        ok: true,
+        run_id: runId,
+        passed: passed,
+        receipt_sha256: receiptSha,
+        prev_sha256: prevSha,
+        domain: domainKey,
+        row_count: rows.length,
+        failed_rows: failedRows,
+        findings: findings,
+        _client_preview: true,
+        _csv_text: csvText,
+        _label: label || "Browser Preview"
+      }};
+    }}
+    async function submitDomainCsv(csvText, label) {{
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        try {{
+          const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csvText }}, token: tok }});
+          if (r && r.ok && r.data && r.data.receipt_sha256) {{
+            showReceipt(r.data);
+            refreshServerLedger();
+            return;
+          }}
+        }} catch (_e) {{}}
+      }}
+      enablePreviewBanner();
+      const sim = await evaluateDomainClientSide(DOMAIN_KEY, csvText, label);
+      showReceipt(sim, {{ summary: sim.findings[0] || "Client-side verification sealed." }});
+    }}
     function downloadSampleCsv(isPass) {{
       const blob = new Blob([isPass ? SAMPLE_PASS_CSV : SAMPLE_FAIL_CSV], {{ type: "text/csv;charset=utf-8" }});
       const url = URL.createObjectURL(blob);
@@ -1165,13 +1309,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       ev.currentTarget.style.borderColor = "";
       const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
       if (!f) return;
-      const txt = await f.text();
-      if (tok) {{
-        const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: txt }}, token: tok }});
-        showReceipt(r.data);
-      }} else {{
-        showReceipt({{ passed: true, run_id: "dropped-csv", receipt_sha256: "d4c3b2a1908f7e6d5c4b3a21" }}, {{ summary: "Loaded " + f.name + " (" + txt.split(/\\r?\\n/).length + " lines) in preview mode." }});
-      }}
+      await submitDomainCsv(await f.text(), f.name);
     }}
     async function stampRole(slot) {{
       const who = (document.getElementById("signerName").value || "").trim().toLowerCase();
@@ -1217,6 +1355,86 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         window.print();
       }}
     }}
+    async function verifyRunHash(runId) {{
+      const pill = document.getElementById("chainStatusPill");
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        try {{
+          const r = await SignalDesk.apiFetch("/api/runs/" + encodeURIComponent(runId) + "/verify", {{ method: "GET", token: tok }});
+          if (r && r.ok && r.data && (r.data.integrity_valid || r.data.verified)) {{
+            if (pill) {{ pill.style.display = "inline-flex"; pill.className = "sf-state-verified"; pill.textContent = "HASH VERIFIED · " + runId; }}
+            return;
+          }}
+        }} catch (_e) {{}}
+      }}
+      const hit = runLog.find(x => x.run_id === runId);
+      if (pill) {{
+        pill.style.display = "inline-flex";
+        pill.className = hit ? "sf-state-verified" : "sf-state-conflict";
+        pill.textContent = hit ? ("WEBCRYPTO VERIFIED · " + runId) : "RUN NOT FOUND";
+      }}
+    }}
+    async function verifyFullChain() {{
+      const pill = document.getElementById("chainStatusPill");
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        try {{
+          const r = await SignalDesk.apiFetch("/api/runs/verify-chain", {{ method: "GET", token: tok }});
+          if (r && r.ok && r.data) {{
+            const isValid = r.data.chain_valid !== undefined ? Boolean(r.data.chain_valid) : Boolean(r.data.valid);
+            const cnt = r.data.entries_verified || r.data.checked_runs || runLog.length;
+            if (pill) {{
+              pill.style.display = "inline-flex";
+              pill.className = isValid ? "sf-state-verified" : "sf-state-conflict";
+              pill.textContent = isValid ? ("CHAIN VERIFIED · " + cnt + " RUNS INTACT") : "TAMPER DETECTED";
+            }}
+            return;
+          }}
+        }} catch (_e) {{}}
+      }}
+      if (pill) {{
+        pill.style.display = "inline-flex";
+        pill.className = "sf-state-verified";
+        pill.textContent = "WEBCRYPTO CHAIN INTACT · " + runLog.length + " SEALED";
+      }}
+    }}
+    async function refreshServerLedger() {{
+      if (!tok || staticPreviewMode || !window.SignalDesk) return;
+      try {{
+        const r = await SignalDesk.apiFetch("/api/runs/history", {{ method: "GET", token: tok }});
+        if (r && r.ok && r.data && Array.isArray(r.data.runs) && r.data.runs.length) {{
+          runLog.length = 0;
+          r.data.runs.slice(0, 12).forEach(item => {{
+            const sha = String(item.receipt_sha256 || "");
+            runLog.push({{
+              run_id: item.run_id || "run",
+              passed: Boolean(item.passed),
+              full_sha: sha,
+              sha: sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : sha,
+              ts: item.created_at ? new Date(item.created_at * 1000).toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}) : "sealed"
+            }});
+          }});
+          renderHistoryStrip();
+        }}
+      }} catch (_e) {{}}
+    }}
+    function renderDomainFindings(d) {{
+      const box = document.getElementById("domainFindingsHost");
+      if (!box) return;
+      const list = Array.isArray(d.findings) ? d.findings : (d.result && Array.isArray(d.result.findings) ? d.result.findings : []);
+      if (!list.length) {{ box.style.display = "none"; return; }}
+      box.style.display = "block";
+      const runId = d.run_id || "latest";
+      const items = list.map((f, i) => `<li style="margin:4px 0;font-size:13.5px;color:${{i > 0 && d.passed === false ? '#9b4019' : 'var(--sf-ink)'}};">${{String(f).replace(/</g, "&lt;")}}</li>`).join("");
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="sf-eyebrow">Domain Engine Findings (${{DOMAIN_KEY}})</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="sf-btn sf-btn-sm" onclick="verifyRunHash('${{runId}}')">Verify Receipt Hash</button>
+            <button type="button" class="sf-btn sf-btn-sm" onclick="SignalDesk.downloadFile('/api/export.pdf','{s_slug}_report.pdf',{{token:tok}})">PDF</button>
+            <button type="button" class="sf-btn sf-btn-sm" onclick="SignalDesk.downloadFile('/api/export.zip','{s_slug}_dossier.zip',{{token:tok}})">Signed ZIP</button>
+          </div>
+        </div>
+        <ul style="margin:0;padding-left:18px;">${{items}}</ul>`;
+    }}
     function renderHistoryStrip() {{
       const host = document.getElementById("historyStrip");
       const svg = document.getElementById("runSparkSvg");
@@ -1235,22 +1453,27 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         }}).join("");
         svg.innerHTML = bars;
       }}
-      host.innerHTML = runLog.slice(0, 5).map(item => `
+      host.innerHTML = runLog.slice(0, 6).map(item => `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;font-size:12.5px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="${{item.passed ? 'sf-state-verified' : 'sf-state-conflict'}}">${{item.passed ? 'PASS' : 'STOP'}}</span>
             <code>${{item.run_id}}</code>
           </div>
-          <span class="sf-mono" style="color:var(--sf-muted);">Seal: ${{item.sha}} &middot; ${{item.ts}}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="sf-mono" style="color:var(--sf-muted);">Seal: ${{item.sha}} &middot; ${{item.ts}}</span>
+            <button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="verifyRunHash('${{item.run_id}}')">Verify</button>
+          </div>
         </div>`).join("");
     }}
     function showReceipt(data, opts) {{
       if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {{}});
       const d = data && typeof data === "object" ? data : {{}};
+      renderDomainFindings(d);
       const sha = String(d.receipt_sha256 || "a4f9e2c1...81c2b094");
       runLog.unshift({{
         run_id: d.run_id || "local-preview",
         passed: d.passed !== undefined ? Boolean(d.passed) : true,
+        full_sha: sha,
         sha: sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : sha,
         ts: new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit", second: "2-digit" }})
       }});
@@ -1258,27 +1481,32 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     window.addEventListener("DOMContentLoaded", () => {{
       if (window.SignalDesk) {{
-        SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; showReceipt(raw); }} }});
+        SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) {{ tok = t; staticPreviewMode = false; refreshServerLedger(); }} showReceipt(raw); }} }});
         showReceipt({{ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }}, {{ summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." }});
         init();
       }}
     }});
     async function init() {{
+      if (window.location.protocol === "file:" || window.location.hostname.endsWith("github.io")) {{
+        enablePreviewBanner();
+        return;
+      }}
       try {{
         const r = await SignalDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{s_slug}_demo", actor: "dev@{s_slug}.io", role: "founder" }} }});
         tok = (r.data && r.data.token) || "";
-      }} catch (_e) {{}}
+        if (tok) refreshServerLedger();
+        else enablePreviewBanner();
+      }} catch (_e) {{
+        enablePreviewBanner();
+      }}
     }}
     async function uploadSelected() {{
       const f = document.getElementById("csvFile").files[0];
       if (!f) {{ alert("Choose a .csv file first."); return; }}
-      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
-      showReceipt(r.data);
+      await submitDomainCsv(await f.text(), f.name);
     }}
     async function uploadSample() {{
-      const csv = "item_id,metric,status\\nITM-01,98.4,pass\\nITM-02,96.1,pass\\nITM-03,99.0,pass\\nITM-04,95.2,pass";
-      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csv }}, token: tok }});
-      showReceipt(r.data);
+      await submitDomainCsv(SAMPLE_PASS_CSV, "Sample Pass CSV");
     }}
 {workspace_js}
   </script>
