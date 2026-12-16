@@ -392,13 +392,13 @@ class TenantStore:
 
     def record_run(self, tenant_id: str, actor: str, workflow: str, arguments: Dict[str, Any], result: Dict[str, Any], passed: bool) -> Dict[str, Any]:
         rid = f"run_{uuid.uuid4().hex[:14]}"
-        now = time.time()
         arg_s = json.dumps(arguments, sort_keys=True)
         res_s = json.dumps(result, sort_keys=True)
         receipt = hashlib.sha256(f"{tenant_id}|{workflow}|{arg_s}|{res_s}".encode("utf-8")).hexdigest()
         with self._lock:
+            now = time.time()
             prev_row = self._conn.execute(
-                "SELECT chain_sha256 FROM sf_runs WHERE tenant_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                "SELECT chain_sha256 FROM sf_runs WHERE tenant_id = ? ORDER BY rowid DESC LIMIT 1",
                 (tenant_id,),
             ).fetchone()
             prev_hash = prev_row["chain_sha256"] if (prev_row is not None and prev_row["chain_sha256"]) else "GENESIS"
@@ -418,7 +418,7 @@ class TenantStore:
         """Cryptographically verify the entire append-only hash chain for a tenant (catches edits or deleted rows!)."""
         with self._lock:
             rows = self._conn.execute(
-                "SELECT * FROM sf_runs WHERE tenant_id = ? ORDER BY created_at ASC, rowid ASC",
+                "SELECT * FROM sf_runs WHERE tenant_id = ? ORDER BY rowid ASC",
                 (tenant_id,),
             ).fetchall()
         prev = "GENESIS"

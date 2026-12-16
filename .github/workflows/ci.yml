@@ -3,9 +3,15 @@ on: [push, pull_request]
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - run: python tests/test_standalone_kit.py
+          python-version: ${{ matrix.python-version }}
+      - name: Standalone 5-Vertical Kit Verification
+        run: python tests/test_standalone_kit.py
+      - name: Industrial Modularity, CLI, SDK, Mutation (100% Kill), 24-Thread Concurrency, Fuzz & Chaos DR
+        run: python tests/test_industrial_chaos_mutation_sdk_e2e.py

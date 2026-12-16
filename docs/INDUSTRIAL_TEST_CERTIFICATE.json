@@ -1,0 +1,39 @@
+{
+  "schema": "signalforge.industrial_test_certificate.v1",
+  "tier1_ast_modularity": {
+    "modules_audited": 39,
+    "third_party_imports": 0,
+    "bci_leaks": 0
+  },
+  "tier2_cli_lifecycle": {
+    "cli_commands_verified": [
+      "init",
+      "verify",
+      "export-sdk",
+      "doctor"
+    ],
+    "node_js_sdk_checked": true
+  },
+  "tier3_sdk_e2e": {
+    "sdk_methods_verified": 12,
+    "pdf_verified": true,
+    "zip_verified": true,
+    "revoked_key_blocked": true
+  },
+  "tier4_mutation_testing": {
+    "mutants_total": 7,
+    "mutants_killed": 7,
+    "kill_score_pct": 100.0
+  },
+  "tier5_concurrency_fuzz_chaos_dr": {
+    "concurrent_threads": 24,
+    "concurrent_uploads": 72,
+    "hammer_elapsed_ms": 784.6,
+    "fuzz_cases_zero_500": 5,
+    "rate_limit_exact": true,
+    "chaos_dr_restored_100pct": true
+  },
+  "total_elapsed_sec": 7.28,
+  "verdict": "INDUSTRIAL_GRADE_PASS",
+  "certificate_sha256": "4b7ad35979a69a4e5e713ed1d3520dde2f70f3f7cce4aba41cbd23c267b10a9c"
+}
