@@ -19,7 +19,7 @@ def _editorial_appbar(name: str, active: str) -> str:
         return f'<a href="{href}"{cur}>{label}</a>'
 
     return f"""  <header class="sf-appbar">
-    <a class="sf-appbar__brand" href="/landing">{name} <span>· Signal Desk</span></a>
+    <a class="sf-appbar__brand" href="/landing">{name} <span>&middot; Signal Desk</span></a>
     <nav class="sf-appbar__nav" aria-label="Primary">
       {_link("/landing", "1. Overview", "landing")}
       {_link("/", "2. Live App", "app")}
@@ -45,8 +45,8 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
         </defs>
         <!-- Stage 1 -->
         <rect x="16" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
-        <text x="30" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">01 · INGEST</text>
-        <text x="30" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Browser Scrub</text>
+        <text x="30" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">01 &middot; INGEST</text>
+        <text x="30" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Browser Scrub</text>
         <text x="30" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Removes private IDs</text>
         <text x="30" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">before upload starts.</text>
         <line x1="30" y1="158" x2="188" y2="158" stroke="#dccfba" stroke-width="1" />
@@ -58,8 +58,8 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
 
         <!-- Stage 2 (Focal Rust Accent Box) -->
         <rect x="258" y="34" width="194" height="156" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2.2" />
-        <text x="272" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#9b4019">02 · FAIL-CLOSED GATE</text>
-        <text x="272" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Rule Verification</text>
+        <text x="272" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#9b4019">02 &middot; FAIL-CLOSED GATE</text>
+        <text x="272" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Rule Verification</text>
         <text x="272" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Checks every row vs.</text>
         <text x="272" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">{pass_floor_pct:.0f}% release floor.</text>
         <line x1="272" y1="158" x2="438" y2="158" stroke="#dccfba" stroke-width="1" />
@@ -71,8 +71,8 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
 
         <!-- Stage 3 -->
         <rect x="504" y="34" width="188" height="156" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
-        <text x="518" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">03 · AUDIT LEDGER</text>
-        <text x="518" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Tamper-Proof Seal</text>
+        <text x="518" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">03 &middot; AUDIT LEDGER</text>
+        <text x="518" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Tamper-Proof Seal</text>
         <text x="518" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">Links SHA-256 chain</text>
         <text x="518" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#5a5047">&amp; exports PDF + ZIP.</text>
         <line x1="518" y1="158" x2="678" y2="158" stroke="#dccfba" stroke-width="1" />
@@ -84,8 +84,8 @@ def _architecture_cutaway_svg(pass_floor_pct: float) -> str:
 
         <!-- Stage 4 (Hatched Dashed Human Accountability Zone) -->
         <rect x="742" y="34" width="164" height="156" rx="4" fill="url(#sfHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
-        <text x="754" y="60" font-family="JetBrains Mono,monospace" font-size="14" fill="#5a5047">04 · SIGN-OFF</text>
-        <text x="754" y="88" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="600" fill="#211a16">Human Review</text>
+        <text x="754" y="60" font-family="JetBrains Mono,monospace" font-size="13.5" fill="#5a5047">04 &middot; SIGN-OFF</text>
+        <text x="754" y="88" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">Human Review</text>
         <text x="754" y="114" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">QA &amp; Security</text>
         <text x="754" y="134" font-family="Inter Tight,sans-serif" font-size="14" fill="#211a16">four-eyes stamp.</text>
         <line x1="754" y1="158" x2="894" y2="158" stroke="#7d7268" stroke-width="1" stroke-dasharray="3 3" />
