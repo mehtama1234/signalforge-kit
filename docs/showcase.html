@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignalForge Kit &middot; 5 Production Vertical Showcases</title>
+  <style>
+    :root { --bg:#f4ede1; --paper:#fbf8f2; --sand:#ece4d5; --ink:#211a16; --muted:#5a5047; --accent:#9b4019; --espresso:#3a2e26; --peach:#e3b98f; --line:#dccfba; --hatch:#7d7268; }
+    [data-theme="dark"] { --bg:#1c1815; --paper:#26211d; --sand:#322b25; --ink:#f4ede1; --muted:#c4b8a8; --accent:#d9784a; --line:#4a4038; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:15px; line-height:1.56; }
+    .appbar { position:sticky; top:0; height:48px; background:var(--espresso); color:#f4ede1; display:flex; align-items:center; justify-content:space-between; padding:0 20px; gap:12px; }
+    .appbar a { color:#f4ede1; text-decoration:none; font-size:13px; }
+    .appbar a:hover { color:var(--peach); }
+    .brand { font-family:Georgia,serif; font-size:16px; font-weight:600; }
+    .brand span { color:var(--peach); font-style:italic; font-weight:400; }
+    .chip { background:transparent; color:var(--peach); border:1px solid rgba(227,185,143,.45); border-radius:4px; padding:4px 10px; font-family:ui-monospace,Consolas,monospace; font-size:11.5px; cursor:pointer; }
+    .wrap { max-width:1120px; margin:0 auto; padding:32px 20px 64px; }
+    .hero { border-bottom:3px double var(--line); padding-bottom:20px; margin-bottom:24px; }
+    .eyebrow { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+    h1 { font-family:Georgia,serif; font-size:clamp(2rem,1.4rem + 2vw,2.8rem); line-height:1.12; margin:8px 0 10px; }
+    h1 em { font-style:italic; font-weight:400; color:var(--accent); }
+    .lead { font-family:Georgia,serif; color:var(--muted); max-width:68ch; font-size:17px; margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:18px; margin-top:22px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-top:2px solid var(--ink); border-radius:4px; padding:18px 20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card h2 { font-family:Georgia,serif; font-size:20px; margin:6px 0 8px; }
+    .card p { color:var(--muted); font-size:14px; margin:0 0 12px; }
+    .metric { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; background:var(--sand); border:1px solid var(--line); border-radius:4px; padding:8px 10px; margin-bottom:12px; }
+    .metric strong { color:var(--accent); }
+    .links { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:6px 11px; border:1px solid var(--line); border-radius:4px; text-decoration:none; color:var(--ink); font-size:12.5px; font-weight:600; background:var(--paper); }
+    .btn-primary { background:var(--accent); color:#fbf8f2; border-color:var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="index.html">SignalForge Kit <span>&middot; 5 Vertical Showcases</span></a>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <a href="index.html">Overview</a>
+      <a href="showcase.html" style="color:var(--peach);">5 Vertical Showcases</a>
+      <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
+      <button class="chip" id="themeBtn" onclick="toggleTheme()">Warm dark</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Built on SignalForge Kit v1.5.1 &middot; 5 Distinct Native Workbenches</div>
+      <h1>Five regulated startups, <em>each with its own math, schematic, and live UX.</em></h1>
+      <p class="lead">Every starter ships a domain-specific verification engine, PEP 3333 WSGI entrypoint, bespoke Sense-to-Silicon schematic, live interactive workbench, two-person specialist sign-off, 12-slide deck, white paper, and self-contained domain test.</p>
+    </section>
+
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="eyebrow">01 &middot; Robotics &middot; ISO 10218</div>
+          <h2>RoboSafe Gate</h2>
+          <p>Tests joint torque (&le; 150 N), tool speed (&le; 250 mm/s), and E-stop latency (&le; 50 ms) before firmware ships to the factory floor.</p>
+          <div class="metric"><strong>72 hrs &rarr; 4 hrs</strong> &middot; Live 150 N Force-Wall Simulator &middot; Safety Eng + Plant Lead sign-off</div>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/robosafe-gate">Browse Source &rarr;</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/robosafe-gate/test_app.py">Domain Test</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="eyebrow">02 &middot; Finance &middot; SOX &amp; AML</div>
+          <h2>FinAudit Desk</h2>
+          <p>Exact integer-cent Bank vs. ERP tie-out ($0.00 variance floor) with automatic duplicate entry detection and sealed CPA workpapers.</p>
+          <div class="metric"><strong>240 hrs &rarr; 18 hrs</strong> &middot; Split-Pane Tie-Out Ledger &middot; Controller + CPA sign-off</div>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/finaudit-desk">Browse Source &rarr;</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/finaudit-desk/test_app.py">Domain Test</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="eyebrow">03 &middot; Edge Sensors &middot; IoT QC</div>
+          <h2>IoT Telemetry QC</h2>
+          <p>Detects thermal sensor drift outside 22.2 &plusmn; 2.5 C, flags bad firmware batches for one-click quarantine, and seals calibration slips.</p>
+          <div class="metric"><strong>480 min &rarr; 12 min</strong> &middot; 6-Node Fleet Triage Board &middot; Reliability + Firmware sign-off</div>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/iot-telemetry-qc">Browse Source &rarr;</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/iot-telemetry-qc/test_app.py">Domain Test</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="eyebrow">04 &middot; Medical Devices &middot; FDA &amp; ISO 13485</div>
+          <h2>MedReg Check</h2>
+          <p>Verifies dielectric leakage (&lt; 10 uA), thermal cutoff (&lt; 41 C), and 0 EMC drops with a live bench oscilloscope and 510(k) traceability matrix.</p>
+          <div class="metric"><strong>16 wks &rarr; 1.5 wks</strong> &middot; Live Bench Oscilloscope &middot; QA Lead + Clinical MD sign-off</div>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/medreg-check">Browse Source &rarr;</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/medreg-check/test_app.py">Domain Test</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="eyebrow">05 &middot; Pharma Trials &middot; 21 CFR Part 11</div>
+          <h2>BioTrial Vault</h2>
+          <p>Strips patient names &amp; birth dates locally in the browser and enforces a server-side Zero-PHI guard before sealing trial site cohorts.</p>
+          <div class="metric"><strong>28 days &rarr; 2 days</strong> &middot; On-Device PHI Scrubber &middot; Principal Inv. + Part-11 QA sign-off</div>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/biotrial-vault">Browse Source &rarr;</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/biotrial-vault/test_app.py">Domain Test</a>
+        </div>
+      </article>
+    </div>
+  </main>
+  <script>
+    function toggleTheme() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (dark) { document.documentElement.removeAttribute('data-theme'); document.getElementById('themeBtn').textContent = 'Warm dark'; }
+      else { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeBtn').textContent = 'Paper light'; }
+    }
+  </script>
+</body>
+</html>

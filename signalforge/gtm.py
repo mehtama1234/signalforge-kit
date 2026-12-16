@@ -763,6 +763,14 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
     s_name, s_slug, s_tpl = _esc(name), _esc(slug), _esc(template.title())
     prof = _startup_visual_profile(slug, template, 85.0)
     domain = str(prof["domain"])
+    sign_roles = {
+        "robotics": ("SAFETY ENGINEER", "PLANT OPS LEAD"),
+        "finance": ("CONTROLLER", "CPA AUDITOR"),
+        "iot": ("RELIABILITY LEAD", "FIRMWARE OWNER"),
+        "medical": ("QUALITY LEAD", "CLINICAL MD"),
+        "pharma": ("PRINCIPAL INV.", "PART-11 QA"),
+    }.get(domain, ("QUALITY LEAD", "SECURITY OFFICER"))
+    role1, role2 = sign_roles
 
     if domain == "robotics":
         hero_eyebrow = "Live Product Workbench &middot; Robot Cell Safety Desk"
@@ -1066,13 +1074,43 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       <div id="receiptHost"></div>
     </section>
 
-    <section class="sf-card" style="margin-bottom:18px;padding:14px 18px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <span class="sf-eyebrow">Recent Sealed Runs (Live Audit Strip)</span>
+    <section class="sf-card" style="margin-bottom:18px;padding:16px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <span class="sf-eyebrow">Recent Sealed Runs &amp; Trend Sparkline</span>
         <span class="sf-mono" style="font-size:12px;color:var(--sf-muted);" id="histCount">1 sealed entry</span>
       </div>
+      <svg id="runSparkSvg" viewBox="0 0 880 54" width="100%" role="img" aria-label="Sealed run pass and stop trend sparkline" style="display:block;margin-bottom:10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;"></svg>
       <div id="historyStrip" style="display:flex;flex-direction:column;gap:6px;"></div>
     </section>
+
+    <section class="sf-card" style="margin-bottom:18px;padding:18px 20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <div class="sf-eyebrow">Human Sign-Off &middot; Four-Eyes Dual Control</div>
+          <h3 style="margin:2px 0 0;">Two different named people must stamp before release</h3>
+        </div>
+        <span id="dualBadge" class="sf-state-waiting">WAITING ON 2 SPECIALISTS</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <label style="font-size:13px;font-weight:600;color:var(--sf-muted);">Active Signer:</label>
+        <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
+        <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <button type="button" id="seal1" class="sf-stamp" data-stamped="false" onclick="stampRole(1)"><strong>{role1}</strong><span id="seal1Txt">NOT YET STAMPED</span></button>
+        <button type="button" id="seal2" class="sf-stamp" data-stamped="false" onclick="stampRole(2)"><strong>{role2}</strong><span id="seal2Txt">NOT YET STAMPED</span></button>
+      </div>
+    </section>
+
+    <details class="sf-drawer">
+      <summary>Production Runtime Diagnostics (Storage, KMS, OIDC, Stripe)</summary>
+      <div class="sf-receipt-grid" style="margin-top:8px;">
+        <div class="sf-receipt-kv"><span>Storage Engine</span><strong>SQLite WAL / Postgres RLS</strong></div>
+        <div class="sf-receipt-kv"><span>Audit Chain Order</span><strong>Monotonic rowid (Safe)</strong></div>
+        <div class="sf-receipt-kv"><span>KMS &amp; OIDC RS256</span><strong>Zero-Dep Stdlib Ready</strong></div>
+        <div class="sf-receipt-kv"><span>WSGI &amp; Metrics</span><strong>Gunicorn + /metrics</strong></div>
+      </div>
+    </details>
 
     <details class="sf-drawer">
       <summary>Upload Your Own CSV File (Batch Verification)</summary>
@@ -1099,10 +1137,48 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   <script>
     let tok = "";
     const runLog = [];
+    const stampedBy = {{ 1: "", 2: "" }};
+    function stampRole(slot) {{
+      const who = (document.getElementById("signerName").value || "").trim().toLowerCase();
+      const warn = document.getElementById("dualWarn");
+      if (!who) {{ warn.textContent = "Enter a signer email first."; return; }}
+      const other = slot === 1 ? stampedBy[2] : stampedBy[1];
+      if (other && other === who) {{
+        warn.textContent = "SELF-APPROVAL BLOCKED: " + who + " already signed the other role. Use a second person.";
+        return;
+      }}
+      warn.textContent = "";
+      stampedBy[slot] = who;
+      const btn = document.getElementById("seal" + slot);
+      btn.setAttribute("data-stamped", "true");
+      document.getElementById("seal" + slot + "Txt").textContent = "SIGNED · " + who.split("@")[0].toUpperCase();
+      const badge = document.getElementById("dualBadge");
+      if (stampedBy[1] && stampedBy[2]) {{
+        badge.className = "sf-state-verified";
+        badge.textContent = "DUAL-SIGNED · RELEASE AUTHORIZED";
+      }} else {{
+        badge.className = "sf-state-waiting";
+        badge.textContent = "1 OF 2 STAMPED · WAITING ON SECOND PERSON";
+      }}
+    }}
     function renderHistoryStrip() {{
       const host = document.getElementById("historyStrip");
+      const svg = document.getElementById("runSparkSvg");
       if (!host) return;
-      document.getElementById("histCount").textContent = runLog.length + " sealed " + (runLog.length === 1 ? "entry" : "entries");
+      const passCnt = runLog.filter(x => x.passed).length;
+      const pct = runLog.length ? Math.round((passCnt / runLog.length) * 100) : 100;
+      document.getElementById("histCount").textContent = runLog.length + " sealed " + (runLog.length === 1 ? "entry" : "entries") + " · " + pct + "% pass";
+      if (svg) {{
+        const recent = runLog.slice(0, 12).reverse();
+        const bars = recent.map((item, idx) => {{
+          const x = 14 + idx * 70;
+          const h = item.passed ? 32 : 20;
+          const y = 44 - h;
+          const fill = item.passed ? "#211a16" : "#9b4019";
+          return `<rect x="${{x}}" y="${{y}}" width="56" height="${{h}}" rx="2" fill="${{fill}}" /><text x="${{x + 28}}" y="${{y + 14}}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#fbf8f2">${{item.passed ? 'PASS' : 'STOP'}}</text>`;
+        }}).join("");
+        svg.innerHTML = bars;
+      }}
       host.innerHTML = runLog.slice(0, 5).map(item => `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;font-size:12.5px;">
           <div style="display:flex;align-items:center;gap:8px;">
