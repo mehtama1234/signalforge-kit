@@ -20,3 +20,5 @@ jobs:
         run: python tests/test_industrial_chaos_mutation_sdk_e2e.py
       - name: Enterprise Subsystems Chaos, Mutation & Live Node.js SDK E2E
         run: python tests/test_enterprise_subsystems_chaos_mutation.py
+      - name: Packaging, Entrypoint, MCP JSON-RPC 2.0 Chaos, Residency, Federation & Sentinel
+        run: python tests/test_packaging_wheel_entrypoint_and_mcp_chaos.py
