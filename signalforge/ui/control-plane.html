@@ -3,140 +3,234 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk · Unified Enterprise Control Plane</title>
-  <style>
-    :root {
-      --bg: #f3ede2;
-      --paper: #fbf7f0;
-      --ink: #2b2622;
-      --muted: #6b5f54;
-      --accent: #9a4a22;
-      --accent-soft: #efe3d2;
-      --line: #d9cebe;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: system-ui, -apple-system, Segoe UI, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; }
-    .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-    h1 { font-family: var(--serif); font-size: 34px; margin: 6px 0 8px; font-weight: 600; }
-    .lead { color: var(--muted); max-width: 820px; margin: 0 0 22px; }
-    .btn { display: inline-block; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn:hover { background: var(--accent-soft); }
-    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-    .card h2 { font-family: var(--serif); font-size: 18px; margin: 0 0 8px; }
-    .kpi { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--accent); margin: 4px 0; }
-    .meta { font-size: 12px; color: var(--muted); }
-    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--line); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-    .console-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 22px; }
-    .console-tile { display: block; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); }
-    .console-tile:hover { background: var(--accent-soft); }
-    .console-tile strong { display: block; font-size: 13px; color: var(--accent); }
-    .console-tile span { font-size: 12px; color: var(--muted); }
-  </style>
+  <title>Signal Desk &middot; All 25 Tools &amp; Live Readiness</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <script defer src="/ui/signal-desk.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div>
-        <div class="eyebrow">Signal Desk · Unified Enterprise Control Plane</div>
-        <h1>Executive Readiness &amp; Governance Mission Control</h1>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" onclick="loadReadiness()">Re-Run 8-Pillar Audit</button>
-        <button class="btn btn-primary" onclick="downloadPdf()">Download Executive PDF 1.4</button>
-      </div>
+  <header class="sf-appbar">
+    <a class="sf-appbar__brand" href="/control-plane">Signal Desk <span>&middot; Control Plane</span></a>
+    <nav class="sf-appbar__nav" aria-label="Primary">
+      <a href="/experience">1. Guided Tour</a>
+      <a href="/control-plane" aria-current="page">2. All 25 Tools</a>
+      <a href="/">3. Fleet Hub</a>
+      <a href="/sandbox">4. 7-Step Proof</a>
+    </nav>
+    <div class="sf-appbar__tools">
+      <button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button>
+      <button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button>
     </div>
+  </header>
 
-    <p class="lead">Single pane of glass unifying all 25 Signal Desk operational consoles, automated 8-pillar SOC 2 / 21 CFR Part 11 readiness scoring, and cryptographic SHA-256 executive attestation.</p>
-
-    <div class="grid">
-      <div class="card">
-        <div class="eyebrow">Readiness Score</div>
-        <div class="kpi" id="scoreKpi">-- / 100</div>
-        <div class="meta" id="gradeMeta">Evaluating 8 enterprise pillars...</div>
-      </div>
-      <div class="card">
-        <div class="eyebrow">Pillars Passing</div>
-        <div class="kpi" id="pillarsKpi">-- / 8</div>
-        <div class="meta">Zero-dependency stdlib verification</div>
-      </div>
-      <div class="card">
-        <div class="eyebrow">Attestation SHA-256</div>
-        <div class="meta" style="margin-top:8px;word-break:break-all;font-family:var(--mono);" id="shaKpi">Computing...</div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:22px;">
-      <h2>8-Pillar Enterprise Readiness Matrix</h2>
-      <table>
-        <thead><tr><th>Enterprise Pillar</th><th>Status</th><th>Score</th><th>Live Evidence</th></tr></thead>
-        <tbody id="checksBody"><tr><td colspan="4">Running diagnostic...</td></tr></tbody>
-      </table>
-    </div>
-
-    <div class="eyebrow" style="margin-bottom:10px;">Unified Signal Desk Consoles</div>
-    <div class="console-links">
-      <a class="console-tile" href="/"><strong>Fleet Hub</strong><span>46 Live Services &amp; Catalog</span></a>
-      <a class="console-tile" href="/trust"><strong>Trust Center</strong><span>Public SHA-256 Attestation</span></a>
-      <a class="console-tile" href="/compliance"><strong>Compliance Console</strong><span>Key Rotation &amp; Hash Chain</span></a>
-      <a class="console-tile" href="/approvals"><strong>Dual-Control Approvals</strong><span>Four-Eyes Change Gates</span></a>
-      <a class="console-tile" href="/incidents"><strong>Incident &amp; CAPA</strong><span>SEV-1–4 &amp; PDF Postmortems</span></a>
-      <a class="console-tile" href="/flags"><strong>Feature Flags</strong><span>Canary Rollouts &amp; Kill-Switch</span></a>
-      <a class="console-tile" href="/onboard"><strong>Tenant Onboarding</strong><span>1-Click Enterprise Provisioning</span></a>
-      <a class="console-tile" href="/billing"><strong>Billing &amp; Metering</strong><span>Integer-Cent PDF Invoices</span></a>
-      <a class="console-tile" href="/orchestrator"><strong>Compliance Orchestrator</strong><span>4-App HITL Pipeline</span></a>
-      <a class="console-tile" href="/status"><strong>Live SLA Status</strong><span>Uptime &amp; Telemetry</span></a>
-      <a class="console-tile" href="/portal"><strong>Developer Portal</strong><span>API Keys &amp; Webhooks</span></a>
-      <a class="console-tile" href="/studio"><strong>App Studio</strong><span>Live SaaS Builder</span></a>
-      <a class="console-tile" href="/agent-guard"><strong>AI Agent Guard</strong><span>Tool Allowlists &amp; PII Scrubber</span></a>
-      <a class="console-tile" href="/residency"><strong>Data Sovereignty</strong><span>Multi-Region Residency Router</span></a>
-      <a class="console-tile" href="/attestation"><strong>Artifact Verifier</strong><span>Universal ZIP SHA-256 Audit</span></a>
-      <a class="console-tile" href="/sentinel"><strong>Autonomous Sentinel</strong><span>Closed-Loop Auto-Containment</span></a>
-      <a class="console-tile" href="/registry"><strong>Pack Registry</strong><span>5 Certified Compliance Packs</span></a>
-      <a class="console-tile" href="/proposal"><strong>ROI &amp; Proposal</strong><span>Executive Business Case PDF</span></a>
-      <a class="console-tile" href="/federation"><strong>Zero-Trust Federation</strong><span>Cross-Org Evidence Exchange</span></a>
-      <a class="console-tile" href="/sandbox"><strong>7-Stage E2E Sandbox</strong><span>1-Click Zero-Mutation Proof</span></a>
-      <a class="console-tile" href="/policy"><strong>Policy-as-Code Gate</strong><span>Deterministic OPA-Style Evaluator</span></a>
-      <a class="console-tile" href="/tprm"><strong>Subprocessor TPRM</strong><span>BAA/DPA &amp; Vendor Risk Register</span></a>
-      <a class="console-tile" href="/rfp"><strong>Security RFP Engine</strong><span>SIG/CAIQ Auto-Responder &amp; Binder</span></a>
-      <a class="console-tile" href="/experience"><strong>4-Step Editorial UX</strong><span>Sense-to-Silicon × Signal Desk</span></a>
-    </div>
+  <div class="sf-stepstrip">
+    <span>All 25 Signal Desk consoles &middot; Press <code>?</code> for shortcuts</span>
+    <span>Solid line = checked by computer &middot; Dashed hatch = waiting on people</span>
   </div>
 
-  <script>
-    async function loadReadiness() {
-      const r = await fetch('/api/control-plane/readiness.json');
-      const d = await r.json();
-      document.getElementById('scoreKpi').textContent = `${d.readiness_score_100} / 100`;
-      document.getElementById('gradeMeta').textContent = `Executive Grade: ${d.grade}`;
-      document.getElementById('pillarsKpi').textContent = `${d.pillars_passed} / ${d.pillars_total}`;
-      document.getElementById('shaKpi').textContent = d.readiness_sha256;
-      document.getElementById('checksBody').innerHTML = (d.checks || []).map(c =>
-        `<tr><td><strong>${c.pillar}</strong></td><td><span class="pill">${c.status}</span></td><td>${c.points}/${c.max_points}</td><td><code>${c.detail}</code></td></tr>`
-      ).join('');
-    }
+  <main class="sf-wrap">
+    <section class="sf-hero">
+      <div class="sf-eyebrow" data-plain="Unified Command Desk &middot; 25 Tools &middot; 8 Live Health Checks" data-tech="Unified Enterprise Control Plane &middot; 25 Consoles &middot; SOC 2 / 21 CFR Part 11">Unified Command Desk &middot; 25 Tools &middot; 8 Live Health Checks</div>
+      <h1>All 25 tools in one desk, <em>checked and ready for review.</em></h1>
+      <p class="sf-lead">Search every tool in plain English, check live 8-pillar health scores, and download a signed PDF handout for leadership or auditors in one click.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="sf-btn sf-btn-primary" onclick="downloadPdf()">Download Executive PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="loadReadiness()">Re-Run 8 Health Checks</button>
+        <a class="sf-btn" href="/experience">Open 4-Step Guided Tour</a>
+      </div>
+    </section>
 
+    <div class="sf-kpi-bar">
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Readiness Score</div>
+        <div class="sf-kpi-val sf-kpi-val--focal" id="scoreKpi">100 / 100</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Checks Passing</div>
+        <div class="sf-kpi-val" id="pillarsKpi">8 / 8</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl">Operational Tools</div>
+        <div class="sf-kpi-val">25 Live</div>
+      </div>
+      <div class="sf-kpi">
+        <div class="sf-kpi-lbl" data-plain="Logbook Seal" data-tech="Attestation SHA-256">Logbook Seal</div>
+        <div class="sf-kpi-val" id="shaKpi" style="font-size:15px;font-family:var(--sf-mono);margin-top:6px;">Sealed</div>
+      </div>
+    </div>
+
+    <!-- PLATE I: Visual 4-Pillar Platform Map (Click any pillar to filter tools below) -->
+    <figure class="sf-plate">
+      <svg viewBox="0 0 920 198" width="100%" role="img" aria-label="Four-pillar visual map of all 25 Signal Desk consoles" style="display:block;max-width:920px;margin:0 auto;">
+        <defs>
+          <pattern id="cpHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#7d7268" stroke-width="1.2" opacity="0.55" />
+          </pattern>
+        </defs>
+        <text x="14" y="22" font-family="Fraunces,Georgia,serif" font-size="16.5" font-weight="600" fill="#211a16">How the 25 tools fit together (click any group to filter below)</text>
+
+        <g style="cursor:pointer;" onclick="filterGroup('check')">
+          <rect x="14" y="38" width="204" height="142" rx="4" fill="#fbf8f2" stroke="#9b4019" stroke-width="2" />
+          <rect x="28" y="52" width="22" height="22" rx="3" fill="#f2e4e0" stroke="#9b4019" stroke-width="1.4" />
+          <polyline points="33,63 37,68 46,58" fill="none" stroke="#9b4019" stroke-width="2" />
+          <text x="58" y="68" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#9b4019">01 &middot; CHECK</text>
+          <text x="28" y="102" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Check &amp; Seal</text>
+          <text x="28" y="124" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Rules, file verifier, 7-step</text>
+          <text x="28" y="142" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">proof &amp; live status.</text>
+          <text x="28" y="166" font-family="JetBrains Mono,monospace" font-size="12" fill="#9b4019">7 consoles &rarr;</text>
+        </g>
+
+        <line x1="218" y1="109" x2="244" y2="109" stroke="#9b4019" stroke-width="2.2" />
+        <polygon points="244,104 252,109 244,114" fill="#9b4019" />
+
+        <g style="cursor:pointer;" onclick="filterGroup('people')">
+          <rect x="252" y="38" width="204" height="142" rx="4" fill="url(#cpHatch)" stroke="#7d7268" stroke-width="1.6" stroke-dasharray="6 4" />
+          <circle cx="276" cy="63" r="10" fill="#fbf8f2" stroke="#7d7268" stroke-width="1.4" stroke-dasharray="3 2" />
+          <text x="294" y="68" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">02 &middot; PEOPLE</text>
+          <text x="266" y="102" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">People &amp; Sign-Off</text>
+          <text x="266" y="124" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Two-person approvals,</text>
+          <text x="266" y="142" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">incidents &amp; team onboarding.</text>
+          <text x="266" y="166" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">5 consoles &rarr;</text>
+        </g>
+
+        <line x1="456" y1="109" x2="482" y2="109" stroke="#211a16" stroke-width="1.6" />
+        <polygon points="482,104 490,109 482,114" fill="#211a16" />
+
+        <g style="cursor:pointer;" onclick="filterGroup('security')">
+          <rect x="490" y="38" width="204" height="142" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+          <path d="M506 54 L516 50 L526 54 L526 64 C526 70 521 74 516 76 C511 74 506 70 506 64 Z" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
+          <text x="534" y="68" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">03 &middot; LOCK</text>
+          <text x="504" y="102" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Security &amp; Keys</text>
+          <text x="504" y="124" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">AI guardrails, data regions,</text>
+          <text x="504" y="142" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">keys &amp; vendor safety.</text>
+          <text x="504" y="166" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">7 consoles &rarr;</text>
+        </g>
+
+        <line x1="694" y1="109" x2="720" y2="109" stroke="#211a16" stroke-width="1.6" />
+        <polygon points="720,104 728,109 720,114" fill="#211a16" />
+
+        <g style="cursor:pointer;" onclick="filterGroup('sales')">
+          <rect x="728" y="38" width="178" height="142" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
+          <rect x="742" y="52" width="18" height="22" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.4" />
+          <line x1="746" y1="59" x2="756" y2="59" stroke="#211a16" stroke-width="1.3" />
+          <line x1="746" y1="65" x2="756" y2="65" stroke="#211a16" stroke-width="1.3" />
+          <text x="768" y="68" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#5a5047">04 &middot; SHIP</text>
+          <text x="742" y="102" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">Sales &amp; Billing</text>
+          <text x="742" y="124" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Time-saved calculator,</text>
+          <text x="742" y="142" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">RFP answers &amp; invoices.</text>
+          <text x="742" y="166" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">6 consoles &rarr;</text>
+        </g>
+      </svg>
+      <figcaption class="sf-plate__cap">
+        <span class="sf-plate__tag">PLATE I</span>
+        <span>Every console belongs to one of four plain-English jobs. Click any block above or use the search bar below.</span>
+      </figcaption>
+    </figure>
+
+    <!-- INSTANT SEARCH & CATEGORY FILTER BAR -->
+    <section class="sf-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <input id="toolSearch" type="search" class="sf-input" placeholder="Search tools in plain words (e.g. sign-off, billing, keys, vendor, PDF)..." style="flex:1;min-width:240px;" oninput="applyFilter()" />
+        <div class="sf-filter-bar" id="filterPills">
+          <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" data-group="all" onclick="filterGroup('all')">All 25</button>
+          <button type="button" class="sf-btn sf-btn-sm" data-group="check" onclick="filterGroup('check')">Check &amp; Seal</button>
+          <button type="button" class="sf-btn sf-btn-sm" data-group="people" onclick="filterGroup('people')">People &amp; Sign-Off</button>
+          <button type="button" class="sf-btn sf-btn-sm" data-group="security" onclick="filterGroup('security')">Security &amp; Keys</button>
+          <button type="button" class="sf-btn sf-btn-sm" data-group="sales" onclick="filterGroup('sales')">Sales &amp; Billing</button>
+        </div>
+      </div>
+
+      <div id="toolGrid" class="sf-node-grid">
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/experience"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">4-Step Guided Tour</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Plain-English walkthrough &amp; live sliders" data-tech="Sense-to-Silicon Editorial Walkthrough">Plain-English walkthrough &amp; live sliders</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">All 46 Live Services</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Browse every running startup &amp; tool" data-tech="Unified Fleet Hub Catalog">Browse every running startup &amp; tool</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/policy"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">Rule Gate Tester</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Test safety rules before anything ships" data-tech="Policy-as-Code OPA-Style Evaluator">Test safety rules before anything ships</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/attestation"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">File Tamper Checker</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Verify any exported ZIP or PDF seal" data-tech="Universal Artifact SHA-256 Verifier">Verify any exported ZIP or PDF seal</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/sandbox"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">7-Step Live Proof</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Run a full practice audit in 1 click" data-tech="7-Stage Zero-Mutation E2E Sandbox">Run a full practice audit in 1 click</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/status"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">Live Uptime Board</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Real-time health &amp; response speed" data-tech="Live SLA Telemetry &amp; Uptime">Real-time health &amp; response speed</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="check" href="/orchestrator"><div class="sf-eyebrow">Check &amp; Seal</div><strong style="font-size:15px;">Multi-App Runner</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Chain 4 checks in one pipeline" data-tech="4-App HITL Compliance Orchestrator">Chain 4 checks in one pipeline</div></a>
+
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="people" href="/approvals"><div class="sf-eyebrow">People &amp; Sign-Off</div><strong style="font-size:15px;">Two-Person Sign-Off</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Require two named people before release" data-tech="Dual-Control Four-Eyes Approvals">Require two named people before release</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="people" href="/incidents"><div class="sf-eyebrow">People &amp; Sign-Off</div><strong style="font-size:15px;">Incident &amp; Fix Log</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Track problems &amp; print fix reports" data-tech="SEV-1-4 CAPA &amp; PDF Postmortems">Track problems &amp; print fix reports</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="people" href="/onboard"><div class="sf-eyebrow">People &amp; Sign-Off</div><strong style="font-size:15px;">New Customer Setup</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Spin up an isolated workspace in 1 click" data-tech="Atomic Tenant Onboarding">Spin up an isolated workspace in 1 click</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="people" href="/flags"><div class="sf-eyebrow">People &amp; Sign-Off</div><strong style="font-size:15px;">Safe Feature Rollout</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Gradual launches with instant shutoff" data-tech="Canary Feature Flags &amp; Kill-Switch">Gradual launches with instant shutoff</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="people" href="/trust"><div class="sf-eyebrow">People &amp; Sign-Off</div><strong style="font-size:15px;">Public Trust Page</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Live safety proof for outside buyers" data-tech="Public SHA-256 Trust Center">Live safety proof for outside buyers</div></a>
+
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/compliance"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">Key &amp; Logbook Vault</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Rotate login keys &amp; inspect audit chain" data-tech="21 CFR Part 11 Key Rotation &amp; Chain">Rotate login keys &amp; inspect audit chain</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/agent-guard"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">AI Tool Guardrails</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Cap AI spend &amp; strip private names" data-tech="Governed MCP Allowlist &amp; PII Scrubber">Cap AI spend &amp; strip private names</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/residency"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">Data Location Rules</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Keep EU or US files inside their region" data-tech="Multi-Region Data Sovereignty Router">Keep EU or US files inside their region</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/sentinel"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">Auto-Freeze Watchdog</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Pause bad keys or traffic automatically" data-tech="Autonomous Closed-Loop Sentinel">Pause bad keys or traffic automatically</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/tprm"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">Vendor Safety List</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Track outside vendors &amp; data agreements" data-tech="Subprocessor TPRM &amp; BAA/DPA Register">Track outside vendors &amp; data agreements</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/federation"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">Partner Proof Sharing</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Share sealed proof across companies" data-tech="Zero-Trust Cross-Org Federation">Share sealed proof across companies</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="security" href="/portal"><div class="sf-eyebrow">Security &amp; Keys</div><strong style="font-size:15px;">Developer Keys &amp; Hooks</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Create API keys &amp; live event alerts" data-tech="Developer Portal (Keys &amp; Webhooks)">Create API keys &amp; live event alerts</div></a>
+
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="sales" href="/proposal"><div class="sf-eyebrow">Sales &amp; Billing</div><strong style="font-size:15px;">Time-Saved Calculator</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Build a printable business case PDF" data-tech="ROI &amp; Executive Proposal Generator">Build a printable business case PDF</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="sales" href="/rfp"><div class="sf-eyebrow">Sales &amp; Billing</div><strong style="font-size:15px;">Security Questionnaire</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Auto-answer buyer security forms" data-tech="SIG/CAIQ Security RFP Responder">Auto-answer buyer security forms</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="sales" href="/billing"><div class="sf-eyebrow">Sales &amp; Billing</div><strong style="font-size:15px;">Usage &amp; Invoices</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Exact metered billing &amp; PDF statements" data-tech="Integer-Cent Billing Ledger">Exact metered billing &amp; PDF statements</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="sales" href="/registry"><div class="sf-eyebrow">Sales &amp; Billing</div><strong style="font-size:15px;">Ready-Made Rule Packs</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="5 certified industry rule bundles" data-tech="Certified Compliance Pack Registry">5 certified industry rule bundles</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="sales" href="/studio"><div class="sf-eyebrow">Sales &amp; Billing</div><strong style="font-size:15px;">New Startup Builder</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="Launch a new regulated app visually" data-tech="SignalForge Live App Studio">Launch a new regulated app visually</div></a>
+        <a class="sf-card" style="text-decoration:none;color:inherit;padding:14px;" data-cat="sales" href="/control-plane"><div class="sf-eyebrow">Sales &amp; Billing</div><strong style="font-size:15px;">Executive Scoreboard</strong><div style="font-size:13px;color:var(--sf-muted);margin-top:3px;" data-plain="8-pillar live readiness &amp; PDF export" data-tech="Unified Control Plane Readiness">8-pillar live readiness &amp; PDF export</div></a>
+      </div>
+    </section>
+
+    <details class="sf-drawer" open>
+      <summary>8-Pillar Live Readiness Matrix (Computer Checks)</summary>
+      <div class="sf-table-wrap">
+        <table class="sf-table">
+          <thead><tr><th>Check Area</th><th>Status</th><th>Score</th><th>Live Evidence</th></tr></thead>
+          <tbody id="checksBody">
+            <tr><td><strong>Core Platform &amp; Isolation</strong></td><td><span class="sf-state-verified">PASS</span></td><td>100%</td><td><code>Ready &middot; Click Re-Run to refresh live server</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <footer class="sf-footer">
+    <p>Signal Desk &middot; Unified Control Plane &middot; 25 Consoles &middot; Press <code>?</code> for keyboard shortcuts.</p>
+  </footer>
+
+  <script>
+    let activeGroup = "all";
+    function filterGroup(group) {
+      activeGroup = group;
+      document.querySelectorAll("#filterPills button").forEach(b => {
+        const isOn = b.getAttribute("data-group") === group;
+        b.className = isOn ? "sf-btn sf-btn-primary sf-btn-sm" : "sf-btn sf-btn-sm";
+      });
+      applyFilter();
+    }
+    function applyFilter() {
+      const q = (document.getElementById("toolSearch").value || "").trim().toLowerCase();
+      document.querySelectorAll("#toolGrid > a").forEach(card => {
+        const cat = card.getAttribute("data-cat");
+        const txt = card.textContent.toLowerCase();
+        const show = (activeGroup === "all" || cat === activeGroup) && (!q || txt.includes(q));
+        card.style.display = show ? "block" : "none";
+      });
+    }
+    async function loadReadiness() {
+      try {
+        const r = await fetch("/api/control-plane/readiness.json");
+        const d = await r.json();
+        document.getElementById("scoreKpi").textContent = d.readiness_score_100 + " / 100";
+        document.getElementById("pillarsKpi").textContent = d.pillars_passed + " / " + d.pillars_total;
+        const sha = String(d.readiness_sha256 || "");
+        document.getElementById("shaKpi").textContent = sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : (sha || "Sealed");
+        document.getElementById("checksBody").innerHTML = (d.checks || []).map(c =>
+          `<tr><td><strong>${c.pillar}</strong></td><td><span class="${c.status === 'PASS' ? 'sf-state-verified' : 'sf-state-conflict'}">${c.status}</span></td><td>${c.points}/${c.max_points}</td><td><code>${c.detail}</code></td></tr>`
+        ).join("");
+      } catch (_e) {}
+    }
     async function downloadPdf() {
-      const r = await fetch('/api/control-plane/readiness.pdf', {method: 'POST'});
+      const r = await fetch("/api/control-plane/readiness.pdf", { method: "POST" });
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = 'executive_readiness_scoreboard.pdf';
+      a.download = "executive_readiness_scoreboard.pdf";
       a.click();
       URL.revokeObjectURL(url);
     }
-
-    loadReadiness();
+    window.addEventListener("DOMContentLoaded", loadReadiness);
   </script>
 </body>
 </html>

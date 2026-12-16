@@ -312,9 +312,25 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
 .sf-footer p { max-width: 1160px; margin: 0 auto; }
 .sf-footer code { color: var(--sf-peach); }
 
-@media (max-width: 520px) {
-  .sf-wrap { padding: 18px 14px 80px; }
-  .sf-appbar { padding: 0 12px; }
+.sf-node-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sf-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sf-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Keyboard Shortcut & Visual Legend Modal (? key) */
+.sf-modal-backdrop { position: fixed; inset: 0; background: rgba(28, 24, 21, 0.58); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sf-modal { background: var(--sf-surface); color: var(--sf-ink); border: 1.5px solid var(--sf-ink); border-radius: 6px; max-width: 520px; width: 100%; padding: 22px 24px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24); }
+.sf-modal h3 { font-family: var(--sf-serif); margin: 0 0 12px; font-size: 20px; }
+.sf-kbd { display: inline-block; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--sf-border); background: var(--sf-surface-2); font-family: var(--sf-mono); font-size: 12px; font-weight: 600; color: var(--sf-ink); }
+
+@media (max-width: 860px) {
+  .sf-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .sf-wrap { padding: 18px 14px 72px; }
+  .sf-appbar { padding: 0 12px; gap: 8px; }
+  .sf-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf-node-grid { grid-template-columns: 1fr; }
+  .sf-stepstrip { font-size: 11.5px; padding: 8px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

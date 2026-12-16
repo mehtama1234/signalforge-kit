@@ -132,6 +132,42 @@
         if (stateEl) stateEl.textContent = stamped ? "NOT YET STAMPED" : "STAMPED · SIGNED";
       });
     });
+
+    /* Keyboard Shortcuts & Visual Legend Modal (? key) */
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const openModal = document.getElementById("sfHelpModal");
+        if (openModal) openModal.remove();
+        return;
+      }
+      if (e.key === "?" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) {
+        if (document.getElementById("sfHelpModal")) return;
+        const wrap = document.createElement("div");
+        wrap.id = "sfHelpModal";
+        wrap.className = "sf-modal-backdrop";
+        wrap.onclick = ev => { if (ev.target === wrap) wrap.remove(); };
+        wrap.innerHTML = `
+          <div class="sf-modal" role="dialog" aria-label="Keyboard shortcuts and visual legend">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="sf-eyebrow">Signal Desk &middot; Quick Guide</span>
+              <button type="button" class="sf-btn sf-btn-sm" onclick="document.getElementById('sfHelpModal').remove()">Close (Esc)</button>
+            </div>
+            <h3>Visual Legend &amp; Shortcuts</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;margin-bottom:14px;">
+              <div><span class="sf-state-verified">SOLID INK</span> &nbsp;Checked automatically by computer</div>
+              <div><span class="sf-state-waiting">DASHED HATCH</span> &nbsp;Waiting on a licensed person to sign</div>
+              <div><span class="sf-state-conflict">DOUBLE RULE</span> &nbsp;Rule broken &middot; release stopped</div>
+            </div>
+            <div style="border-top:1px solid var(--sf-border);padding-top:10px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div><span class="sf-kbd">1</span>–<span class="sf-kbd">4</span> Jump walkthrough steps</div>
+              <div><span class="sf-kbd">&larr;</span> <span class="sf-kbd">&rarr;</span> Next / prev deck slide</div>
+              <div><span class="sf-kbd">?</span> Open this legend</div>
+              <div><span class="sf-kbd">Esc</span> Close modal</div>
+            </div>
+          </div>`;
+        document.body.appendChild(wrap);
+      }
+    });
   }
 
   if (document.readyState === "loading") {
