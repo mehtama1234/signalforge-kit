@@ -1,0 +1,23 @@
+# SignalForge Kit — Hardened Production Container (Non-Root, Gunicorn PEP 3333 WSGI)
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8000 \
+    SIGNALFORGE_DATA_DIR=/var/lib/signalforge/data
+
+WORKDIR /app
+COPY . /app
+
+RUN pip install --no-cache-dir gunicorn "psycopg[binary]" \
+    && useradd --create-home --uid 10001 sfuser \
+    && mkdir -p /var/lib/signalforge/data \
+    && chown -R sfuser:sfuser /app /var/lib/signalforge
+
+USER sfuser
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "4", "--timeout", "30", "--max-requests", "2000", "--max-requests-jitter", "200", "deploy.production-wsgi.gunicorn_wsgi:application"]

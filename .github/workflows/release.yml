@@ -20,6 +20,11 @@ jobs:
         run: python -m build
       - name: Generate CycloneDX 1.5 SBOM
         run: python -c "import json; from pathlib import Path; from signalforge.sbom import generate_cyclonedx_sbom; Path('dist/SBOM_CYCLONEDX_1_5.json').write_text(json.dumps(generate_cyclonedx_sbom(Path('signalforge')), indent=2), encoding='utf-8')"
+      - name: Upload Dist Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: signalforge-dist
+          path: dist/
       - name: Publish GitHub Release with Wheel, Sdist & SBOM
         uses: softprops/action-gh-release@v2
         with:
@@ -28,3 +33,31 @@ jobs:
             dist/*.tar.gz
             dist/SBOM_CYCLONEDX_1_5.json
           generate_release_notes: true
+  publish-pypi:
+    needs: build-and-release
+    if: vars.ENABLE_PYPI_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signalforge-dist
+          path: dist/
+      - name: Publish to PyPI via Trusted Publisher
+        uses: pypa/gh-action-pypi-publish@release/v1
+  publish-npm:
+    needs: build-and-release
+    if: vars.ENABLE_NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Publish @signalforge/client to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
