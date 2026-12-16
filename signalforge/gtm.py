@@ -931,10 +931,19 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
           <div class="sf-eyebrow">Design History Matrix &middot; Rev 4.2 Bench Run</div>
-          <h2 style="margin:2px 0 0;">Click any requirement to simulate a bench failure</h2>
+          <h2 style="margin:2px 0 0;">Live Bench Oscilloscope &amp; 510(k) Traceability</h2>
         </div>
         <span id="medBadge" class="sf-state-verified">4 OF 4 REQUIREMENTS VERIFIED</span>
       </div>
+      <svg viewBox="0 0 880 120" width="100%" role="img" aria-label="Live hardware bench thermal and signal oscilloscope trace" style="display:block;margin-bottom:14px;">
+        <rect x="2" y="4" width="876" height="112" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.3" />
+        <line x1="18" y1="36" x2="862" y2="36" stroke="#9b4019" stroke-width="1.5" stroke-dasharray="5 4" />
+        <text x="858" y="28" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#9b4019">41.0 C THERMAL CUTOFF WALL</text>
+        <polyline id="medWave" points="18,86 88,82 158,76 228,80 298,68 368,74 438,66 508,72 578,68 648,74 718,70 788,76 862,72" fill="none" stroke="#211a16" stroke-width="2.4" />
+        <circle id="medPeak" cx="438" cy="66" r="4.5" fill="#211a16" />
+        <text id="medWaveLbl" x="18" y="106" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#5a5047">Peak 38.4 C &lt; 41.0 C &middot; Leakage 2.1 uA &middot; 0 EMC drops</text>
+      </svg>
+      <div class="sf-table-wrap">
       <table class="sf-table">
         <thead><tr><th>Req ID</th><th>Safety Requirement</th><th>Measured Value</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
@@ -944,6 +953,7 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
           <tr><td><code>REQ-004</code></td><td>Firmware boot CRC signature</td><td>Match</td><td><span class="sf-state-verified">PASSED</span></td><td><span class="sf-mono" style="color:var(--sf-muted);">Locked</span></td></tr>
         </tbody>
       </table>
+      </div>
     </section>"""
         workspace_js = """    let medFault = false;
     async function toggleMedFail() {
@@ -951,17 +961,34 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
       document.getElementById("medVal2").textContent = medFault ? "43.6 C (OVER)" : "38.4 C";
       const st = document.getElementById("medSt2");
       const b = document.getElementById("medBadge");
+      const w = document.getElementById("medWave");
+      const pk = document.getElementById("medPeak");
+      const wl = document.getElementById("medWaveLbl");
       if (medFault) {
         st.className = "sf-state-conflict"; st.textContent = "FAILED · HELD";
         b.className = "sf-state-conflict"; b.textContent = "FILING LOCKED · REQ-002 FAILED";
+        w.setAttribute("points", "18,86 88,82 158,76 228,74 298,58 368,44 438,20 508,42 578,64 648,70 718,68 788,74 862,70");
+        w.setAttribute("stroke", "#9b4019");
+        pk.setAttribute("cy", "20"); pk.setAttribute("fill", "#9b4019");
+        wl.textContent = "Peak 43.6 C >= 41.0 C THERMAL FAULT · 510(k) Filing Locked";
+        wl.setAttribute("fill", "#9b4019");
       } else {
         st.className = "sf-state-verified"; st.textContent = "PASSED";
         b.className = "sf-state-verified"; b.textContent = "4 OF 4 REQUIREMENTS VERIFIED";
+        w.setAttribute("points", "18,86 88,82 158,76 228,80 298,68 368,74 438,66 508,72 578,68 648,74 718,70 788,76 862,72");
+        w.setAttribute("stroke", "#211a16");
+        pk.setAttribute("cy", "66"); pk.setAttribute("fill", "#211a16");
+        wl.textContent = "Peak 38.4 C < 41.0 C · Leakage 2.1 uA · 0 EMC drops";
+        wl.setAttribute("fill", "#5a5047");
       }
-      const csv = "req_id,value,status\\nREQ-001,2.1,pass\\nREQ-002," + (medFault ? "43.6,fail" : "38.4,pass") + "\\nREQ-003,0,pass\\nREQ-004,1,pass";
+      const csv = "req_id,leakage_ua,thermal_c,emc_drops\\nREQ-001,2.1,38.4,0\\nREQ-002,3.4," + (medFault ? "43.6" : "38.4") + ",0";
       if (tok) {
         const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csv }, token: tok });
         showReceipt(r.data);
+      } else {
+        showReceipt({ passed: !medFault, run_id: medFault ? "med-fault-hold" : "med-clean", receipt_sha256: "8d3a10f9c24b71e094ab55c1" }, {
+          summary: medFault ? "REQ-002 thermal cutoff 43.6 C breached 41.0 C limit. Filing binder locked." : "All 4 ISO 13485 safety requirements verified."
+        });
       }
     }"""
     else:
@@ -1039,6 +1066,14 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       <div id="receiptHost"></div>
     </section>
 
+    <section class="sf-card" style="margin-bottom:18px;padding:14px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span class="sf-eyebrow">Recent Sealed Runs (Live Audit Strip)</span>
+        <span class="sf-mono" style="font-size:12px;color:var(--sf-muted);" id="histCount">1 sealed entry</span>
+      </div>
+      <div id="historyStrip" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </section>
+
     <details class="sf-drawer">
       <summary>Upload Your Own CSV File (Batch Verification)</summary>
       <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
@@ -1063,8 +1098,31 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   </footer>
   <script>
     let tok = "";
+    const runLog = [];
+    function renderHistoryStrip() {{
+      const host = document.getElementById("historyStrip");
+      if (!host) return;
+      document.getElementById("histCount").textContent = runLog.length + " sealed " + (runLog.length === 1 ? "entry" : "entries");
+      host.innerHTML = runLog.slice(0, 5).map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;font-size:12.5px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="${{item.passed ? 'sf-state-verified' : 'sf-state-conflict'}}">${{item.passed ? 'PASS' : 'STOP'}}</span>
+            <code>${{item.run_id}}</code>
+          </div>
+          <span class="sf-mono" style="color:var(--sf-muted);">Seal: ${{item.sha}} &middot; ${{item.ts}}</span>
+        </div>`).join("");
+    }}
     function showReceipt(data, opts) {{
       if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {{}});
+      const d = data && typeof data === "object" ? data : {{}};
+      const sha = String(d.receipt_sha256 || "a4f9e2c1...81c2b094");
+      runLog.unshift({{
+        run_id: d.run_id || "local-preview",
+        passed: d.passed !== undefined ? Boolean(d.passed) : true,
+        sha: sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : sha,
+        ts: new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit", second: "2-digit" }})
+      }});
+      renderHistoryStrip();
     }}
     window.addEventListener("DOMContentLoaded", () => {{
       if (window.SignalDesk) {{

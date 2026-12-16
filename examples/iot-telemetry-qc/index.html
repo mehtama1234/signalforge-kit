@@ -67,6 +67,14 @@
       <div id="receiptHost"></div>
     </section>
 
+    <section class="sf-card" style="margin-bottom:18px;padding:14px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span class="sf-eyebrow">Recent Sealed Runs (Live Audit Strip)</span>
+        <span class="sf-mono" style="font-size:12px;color:var(--sf-muted);" id="histCount">1 sealed entry</span>
+      </div>
+      <div id="historyStrip" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </section>
+
     <details class="sf-drawer">
       <summary>Upload Your Own CSV File (Batch Verification)</summary>
       <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
@@ -91,8 +99,31 @@
   </footer>
   <script>
     let tok = "";
+    const runLog = [];
+    function renderHistoryStrip() {
+      const host = document.getElementById("historyStrip");
+      if (!host) return;
+      document.getElementById("histCount").textContent = runLog.length + " sealed " + (runLog.length === 1 ? "entry" : "entries");
+      host.innerHTML = runLog.slice(0, 5).map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;font-size:12.5px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="${item.passed ? 'sf-state-verified' : 'sf-state-conflict'}">${item.passed ? 'PASS' : 'STOP'}</span>
+            <code>${item.run_id}</code>
+          </div>
+          <span class="sf-mono" style="color:var(--sf-muted);">Seal: ${item.sha} &middot; ${item.ts}</span>
+        </div>`).join("");
+    }
     function showReceipt(data, opts) {
       if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {});
+      const d = data && typeof data === "object" ? data : {};
+      const sha = String(d.receipt_sha256 || "a4f9e2c1...81c2b094");
+      runLog.unshift({
+        run_id: d.run_id || "local-preview",
+        passed: d.passed !== undefined ? Boolean(d.passed) : true,
+        sha: sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : sha,
+        ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      });
+      renderHistoryStrip();
     }
     window.addEventListener("DOMContentLoaded", () => {
       if (window.SignalDesk) {

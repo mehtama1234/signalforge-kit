@@ -30,6 +30,8 @@ jobs:
         run: python tests/test_oidc_rs256_stripe_and_release_sbom.py
       - name: Production Gunicorn/Postgres16/Caddy Deploy Stack & Live WSGI Entrypoint
         run: python tests/test_production_deploy_bundle.py
+      - name: Per-Startup Real Domain Engines & All 5 Self-Contained Startup test_app.py
+        run: python tests/test_per_startup_domain_engines_and_ux.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:

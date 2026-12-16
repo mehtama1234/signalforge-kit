@@ -49,14 +49,16 @@ SF_DIR = Path(__file__).resolve().parent
 
 
 def _scaffold_app_py(slug: str, name: str, template: str) -> str:
-    return f'''"""{name} — Scaffolded with SignalForge Kit (`{template}` template)."""
+    return f'''"""{name} — Production SaaS App Scaffolded with SignalForge Kit (`{template}` template)."""
 from __future__ import annotations
 
 import os
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
-from signalforge import SaaSApp, TenantStore, parse_csv_rows
+from signalforge import SaaSApp, TenantStore
+from signalforge.domain_engines import evaluate_domain_csv
+from signalforge.wsgi import build_wsgi_app
 
 APP_DIR = Path(__file__).resolve().parent
 
@@ -69,29 +71,24 @@ app = SaaSApp(
 )
 
 
-@app.route("POST", "/api/audit/upload", summary="Upload CSV & Run Fail-Closed Verification")
+@app.route("POST", "/api/audit/upload", summary="Upload CSV & Run Domain-Specific Fail-Closed Verification")
 def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore) -> Tuple[int, Dict[str, Any]]:
     csv_text = str(body.get("csv_text") or "")
     if not csv_text.strip():
         return 400, {{"ok": False, "error": "provide_csv_text"}}
-    rows = parse_csv_rows(csv_text)
-    if not rows:
+    result = evaluate_domain_csv("{slug}", "{template}", csv_text)
+    if result.get("error") == "empty_csv":
         return 400, {{"ok": False, "error": "empty_csv"}}
-    failed_rows = [r for r in rows if (r.get("status") or "pass").lower() in {{"fail", "error", "rejected", "denied"}}]
-    pass_rate = round(100.0 * (len(rows) - len(failed_rows)) / len(rows), 2)
-    passed = pass_rate >= 85.0
-    result = {{
-        "template": "{template}",
-        "row_count": len(rows),
-        "failed_rows": len(failed_rows),
-        "pass_rate_pct": pass_rate,
-        "passed": passed,
-        "findings": [
-            f"Parsed {{len(rows)}} rows ({{pass_rate}}% pass rate vs 85% floor)."
-        ] + ([f"{{len(failed_rows)}} row(s) breached fail-closed threshold."] if not passed else []),
-    }}
-    rec = store.record_run(str(claims["tenant_id"]), str(claims["sub"]), "{slug}_csv_audit", {{"rows": len(rows)}}, result, passed)
+    passed = bool(result["passed"])
+    rec = store.record_run(str(claims["tenant_id"]), str(claims["sub"]), "{slug}_csv_audit", {{"rows": result["row_count"]}}, result, passed)
     return 200, {{"ok": True, "run_id": rec["run_id"], "receipt_sha256": rec["receipt_sha256"], "passed": passed, "analysis": result}}
+
+
+def create_wsgi_app():
+    """Return PEP 3333 WSGI callable for Gunicorn (`gunicorn "app:create_wsgi_app()"`)."""
+    data_dir = Path(os.environ.get("SIGNALFORGE_DATA_DIR", str(APP_DIR / ".data")))
+    wsgi_fn, _shutdown = build_wsgi_app(app, data_dir=data_dir)
+    return wsgi_fn
 
 
 if __name__ == "__main__":
@@ -99,6 +96,56 @@ if __name__ == "__main__":
     srv = app.build_server(host="0.0.0.0", port=p)
     print(f"{name} live on http://127.0.0.1:{{p}}/ (Dev Console: /portal, Docs: /docs)")
     srv.serve_forever()
+'''
+
+
+def _scaffold_test_app_py(slug: str, name: str, template: str) -> str:
+    return f'''"""Domain-Specific Production Verification Test for {name} (`{slug}`)."""
+from __future__ import annotations
+
+import importlib.util
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent
+for cand in (APP_DIR, APP_DIR.parent, APP_DIR.parent.parent):
+    if (cand / "signalforge").is_dir() and str(cand) not in sys.path:
+        sys.path.insert(0, str(cand))
+
+from signalforge import SignalForgeClient
+from signalforge.domain_engines import get_domain_sample_csvs
+
+
+def main() -> int:
+    spec = importlib.util.spec_from_file_location("sf_startup_app", str(APP_DIR / "app.py"))
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    pass_csv, fail_csv = get_domain_sample_csvs("{slug}", "{template}")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        srv = mod.app.build_server(host="127.0.0.1", port=0, data_dir=Path(tmp))
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            cli = SignalForgeClient(f"http://127.0.0.1:{{port}}")
+            cli.register("qa@{slug}.io", "DomainPass!2026")
+            r_ok = cli.call("POST", "/api/audit/upload", {{"csv_text": pass_csv}})
+            assert r_ok["ok"] is True and r_ok["passed"] is True, f"Expected pass for {slug}: {{r_ok}}"
+            r_fail = cli.call("POST", "/api/audit/upload", {{"csv_text": fail_csv}})
+            assert r_fail["ok"] is True and r_fail["passed"] is False, f"Expected fail-closed stop for {slug}: {{r_fail}}"
+            print(f"[PASS] {slug} domain test passed (pass={{r_ok['analysis']['domain']}}, fail-closed stop verified).")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 '''
 
 
@@ -158,9 +205,10 @@ def cmd_init(args: argparse.Namespace) -> int:
     (out_dir / "landing.html").write_text(gtm["landing.html"], encoding="utf-8")
     (out_dir / "deck.html").write_text(gtm["deck.html"], encoding="utf-8")
     (out_dir / "whitepaper.html").write_text(gtm["whitepaper.html"], encoding="utf-8")
+    (out_dir / "test_app.py").write_text(_scaffold_test_app_py(slug, name, args.template), encoding="utf-8")
     (out_dir / "Dockerfile").write_text(_scaffold_dockerfile(slug), encoding="utf-8")
     (out_dir / "render.yaml").write_text(_scaffold_render_yaml(slug), encoding="utf-8")
-    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml"]}, indent=2))
+    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "test_app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml"]}, indent=2))
     return 0
 
 
