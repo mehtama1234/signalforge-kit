@@ -46,12 +46,17 @@ def main() -> int:
                 ov_desk = page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2")
                 page.screenshot(path=str(OUT_DIR / "studio_v1_showcase_1440.png"), full_page=False)
 
-                # RoboSafe Gate + Collision Spike
+                # RoboSafe Gate + Collision Spike + Warm Dark Mode
                 page.get_by_role("button", name="RoboSafe", exact=True).click()
                 page.wait_for_timeout(200)
                 page.get_by_role("button", name="Test Collision Spike (184 N)").click()
                 page.wait_for_timeout(250)
-                page.screenshot(path=str(OUT_DIR / "studio_v1_robosafe_1440.png"), full_page=False)
+                page.screenshot(path=str(OUT_DIR / "studio_v3_robosafe_synced_1440.png"), full_page=False)
+                page.get_by_role("button", name="Warm dark", exact=True).click()
+                page.wait_for_timeout(200)
+                page.screenshot(path=str(OUT_DIR / "studio_v3_dark_robosafe_1440.png"), full_page=False)
+                page.get_by_role("button", name="Paper light", exact=True).click()
+                page.wait_for_timeout(150)
 
                 # FinAudit Desk + $0.01 Gap
                 page.get_by_role("button", name="FinAudit", exact=True).click()

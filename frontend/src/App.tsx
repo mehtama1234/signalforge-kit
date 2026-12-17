@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BandFigure,
   BoundaryNote,
@@ -84,13 +84,17 @@ export function App() {
   const [techMode, setTechMode] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
-  // Per-vertical interactive state
+  // Per-vertical interactive state + live configurable thresholds
   const [roboTorque, setRoboTorque] = useState(118);
   const [roboSpeed, setRoboSpeed] = useState(180);
+  const [roboLimit, setRoboLimit] = useState(150);
   const [finHasGap, setFinHasGap] = useState(false);
   const [iotQuarantined, setIotQuarantined] = useState(false);
   const [medThermal, setMedThermal] = useState(38.4);
+  const [medLimit, setMedLimit] = useState(41.0);
   const [bioRawPhiBlocked, setBioRawPhiBlocked] = useState(false);
+  const [showLegend, setShowLegend] = useState(false);
+  const [csvDropMsg, setCsvDropMsg] = useState("");
 
   // Four-Eyes Dual-Control & Audit Log state
   const [signerInput, setSignerInput] = useState("maya.patel@company.io");
@@ -121,14 +125,100 @@ export function App() {
     [active]
   );
 
+  useEffect(() => {
+    const order: VerticalId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial"];
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (document.activeElement as HTMLElement | null)?.tagName || "";
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+      if (e.key === "Escape") {
+        setShowLegend(false);
+        return;
+      }
+      if (e.key === "?") {
+        setShowLegend((v) => !v);
+        return;
+      }
+      if (e.key === "d" || e.key === "D") {
+        setDarkMode((prev) => {
+          const next = !prev;
+          if (next) document.documentElement.setAttribute("data-theme", "dark");
+          else document.documentElement.removeAttribute("data-theme");
+          return next;
+        });
+        return;
+      }
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < order.length) setActive(order[idx]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const liveBreach = useMemo(() => {
-    if (active === "robosafe") return roboTorque > 150 || roboSpeed > 250;
+    if (active === "robosafe") return roboTorque > roboLimit || roboSpeed > 250;
     if (active === "finaudit") return finHasGap;
     if (active === "iot") return !iotQuarantined;
-    if (active === "medreg") return medThermal >= 41.0;
+    if (active === "medreg") return medThermal >= medLimit;
     if (active === "biotrial") return bioRawPhiBlocked;
     return false;
-  }, [active, roboTorque, roboSpeed, finHasGap, iotQuarantined, medThermal, bioRawPhiBlocked]);
+  }, [active, roboTorque, roboSpeed, roboLimit, finHasGap, iotQuarantined, medThermal, medLimit, bioRawPhiBlocked]);
+
+  const liveBandMetrics = useMemo(() => {
+    if (!activeStartup) return { value: "", scaleVal: 0, note: "" };
+    if (activeStartup.id === "robosafe") {
+      const pct = Math.min(100, Math.round((roboTorque / roboLimit) * 100));
+      return {
+        value: `${roboTorque} N`,
+        scaleVal: pct,
+        note:
+          roboTorque > roboLimit
+            ? `Drawn to scale: ${roboTorque} N exceeded the ${roboLimit} N wall by ${roboTorque - roboLimit} N — firmware locked.`
+            : `Drawn to scale: ${roboTorque} N sits at ${pct}% of the ${roboLimit} N human-contact wall.`
+      };
+    }
+    if (activeStartup.id === "finaudit") {
+      return {
+        value: finHasGap ? "-$0.01" : "$0.00",
+        scaleVal: finHasGap ? 75 : 100,
+        note: finHasGap ? "Drawn to scale: 3 of 4 rows matched; TX-4020 -$0.01 mismatch halted quarter-end close." : activeStartup.scaleNote
+      };
+    }
+    if (activeStartup.id === "iot") {
+      return {
+        value: iotQuarantined ? "5 / 5" : "5 / 6",
+        scaleVal: iotQuarantined ? 100 : 83,
+        note: iotQuarantined ? "Drawn to scale: NODE-02 (FW 2.4) quarantined; 100% of active fleet nodes in band." : activeStartup.scaleNote
+      };
+    }
+    if (activeStartup.id === "medreg") {
+      const pct = Math.min(100, Math.round((medThermal / medLimit) * 100));
+      return {
+        value: `${medThermal.toFixed(1)} °C`,
+        scaleVal: pct,
+        note:
+          medThermal >= medLimit
+            ? `Drawn to scale: REQ-002 peak ${medThermal.toFixed(1)} °C breached ${medLimit.toFixed(1)} °C cutoff — 510(k) binder locked.`
+            : `Drawn to scale: Rev 4.2 peak ${medThermal.toFixed(1)} °C (${(medLimit - medThermal).toFixed(1)} °C margin below ${medLimit.toFixed(1)} °C).`
+      };
+    }
+    return {
+      value: bioRawPhiBlocked ? "BLOCKED" : "0 bytes",
+      scaleVal: bioRawPhiBlocked ? 0 : 100,
+      note: bioRawPhiBlocked ? "Zero-PHI Guard blocked raw subject_name/email before a single byte reached storage." : activeStartup.scaleNote
+    };
+  }, [activeStartup, roboTorque, roboLimit, finHasGap, iotQuarantined, medThermal, medLimit, bioRawPhiBlocked]);
+
+  const handleCsvFile = async (file: File | null) => {
+    if (!file || !activeStartup) return;
+    const text = await file.text();
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    const hasFail = /fail|error|184|43\.6|27\.2|subject_name/i.test(text);
+    const summary = hasFail
+      ? `Uploaded ${file.name} (${lines.length} lines) — rule breach detected and sealed.`
+      : `Uploaded ${file.name} (${lines.length} lines) — all domain checks passed and sealed.`;
+    setCsvDropMsg(summary);
+    await sealCurrentRun(summary, !hasFail, hasFail ? 1 : 0, text);
+  };
 
   const sealCurrentRun = async (summary: string, passed: boolean, failedRows: number, csvText = "row,status\n1,pass") => {
     const slug = activeStartup ? activeStartup.slug : "signalforge-studio";
@@ -192,6 +282,9 @@ export function App() {
           </button>
           <button type="button" className="sfs-pill-btn" onClick={toggleTheme}>
             {darkMode ? "Paper light" : "Warm dark"}
+          </button>
+          <button type="button" className="sfs-pill-btn" aria-label="Keyboard shortcuts and visual legend" onClick={() => setShowLegend((v) => !v)}>
+            ?
           </button>
         </nav>
       </header>
@@ -310,11 +403,11 @@ export function App() {
                 }
                 dek={activeStartup.dek}
                 readFirstHref="#startup-boundary"
-                value={activeStartup.leadValue}
+                value={liveBandMetrics.value}
                 condition={activeStartup.leadCondition}
                 tag={<StatusTag kind={liveBreach ? "illustrative" : "public"}>{liveBreach ? "STOPPED · BREACH" : "WITHIN LIMITS"}</StatusTag>}
-                scale={{ value: activeStartup.scaleValue, max: 100 }}
-                scaleNote={activeStartup.scaleNote}
+                scale={{ value: liveBandMetrics.scaleVal, max: 100 }}
+                scaleNote={liveBandMetrics.note}
                 doesNotEstablish={activeStartup.doesNotEstablish}
               />
 
@@ -328,10 +421,10 @@ export function App() {
                 {activeStartup.id === "robosafe" && (
                   <div className="sfs-grid-2">
                     <Card title="Robot Cell Force & Speed Levers" kicker="ISO 10218 · Live Controls">
-                      <RoboSafeCutaway torque={roboTorque} speed={roboSpeed} />
+                      <RoboSafeCutaway torque={roboTorque} speed={roboSpeed} maxTorque={roboLimit} />
                       <div className="sfs-slider-row">
                         <label htmlFor="robo-tq">
-                          Peak Joint Torque: <strong>{roboTorque} N</strong> (Stop wall: 150 N)
+                          Peak Joint Torque: <strong>{roboTorque} N</strong> (Stop wall: {roboLimit} N)
                         </label>
                         <input id="robo-tq" type="range" min={40} max={210} value={roboTorque} onChange={(e) => setRoboTorque(Number(e.target.value))} />
                       </div>
@@ -363,16 +456,16 @@ export function App() {
                         </Button>
                       </div>
                     </Card>
-                    <Card title="Live Joint Torque Margins (Newtons)" kicker="150 N Hard Stop Wall · One Unit Per Scale">
+                    <Card title="Live Joint Torque Margins (Newtons)" kicker={`${roboLimit} N Hard Stop Wall · One Unit Per Scale`}>
                       <Bullet
-                        title="Joint Torques vs. ISO 10218 150 N Stop Wall"
+                        title={`Joint Torques vs. ISO 10218 ${roboLimit} N Stop Wall`}
                         unit="N"
                         rows={[
-                          { label: "J1 Base Joint", value: 98, target: 150, targetStatus: "agreed", unit: "N" },
-                          { label: "J2 Shoulder (Active)", value: roboTorque, target: 150, targetStatus: "agreed", unit: "N" },
-                          { label: "J3 Elbow Joint", value: 124, target: 150, targetStatus: "agreed", unit: "N" }
+                          { label: "J1 Base Joint", value: 98, target: roboLimit, targetStatus: "agreed", unit: "N" },
+                          { label: "J2 Shoulder (Active)", value: roboTorque, target: roboLimit, targetStatus: "agreed", unit: "N" },
+                          { label: "J3 Elbow Joint", value: 124, target: roboLimit, targetStatus: "agreed", unit: "N" }
                         ]}
-                        bands={[120, 150]}
+                        bands={[Math.max(80, roboLimit - 30), roboLimit]}
                         bandNames={["Safe envelope", "Caution margin", "Hard stop"]}
                         max={220}
                         better="lower"
@@ -486,9 +579,9 @@ export function App() {
                 {activeStartup.id === "medreg" && (
                   <div className="sfs-grid-2">
                     <Card title="Rev 4.2 Bench Thermal & Leakage Gate" kicker="FDA 510(k) · ISO 13485">
-                      <MedRegOscilloscopeSvg thermal={medThermal} />
+                      <MedRegOscilloscopeSvg thermal={medThermal} maxThermal={medLimit} />
                       <p style={{ fontSize: 14, color: "var(--sd-muted)" }}>
-                        Measured REQ-002 peak: <strong>{medThermal.toFixed(1)} °C</strong> (Cutoff wall: 41.0 °C).
+                        Measured REQ-002 peak: <strong>{medThermal.toFixed(1)} °C</strong> (Cutoff wall: {medLimit.toFixed(1)} °C).
                       </p>
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                         <Button
@@ -510,16 +603,16 @@ export function App() {
                         </Button>
                       </div>
                     </Card>
-                    <Card title="IEC 60601 Thermal Probes (°C)" kicker="41.0 °C Hard Cutoff Wall">
+                    <Card title="IEC 60601 Thermal Probes (°C)" kicker={`${medLimit.toFixed(1)} °C Hard Cutoff Wall`}>
                       <Bullet
-                        title="Bench Thermal Probes vs. 41.0 °C Cutoff"
+                        title={`Bench Thermal Probes vs. ${medLimit.toFixed(1)} °C Cutoff`}
                         unit="°C"
                         rows={[
-                          { label: "Housing (Active)", value: medThermal, target: 41.0, targetStatus: "agreed", unit: "°C" },
-                          { label: "Battery Cell", value: 37.2, target: 41.0, targetStatus: "agreed", unit: "°C" },
-                          { label: "RF Telemetry Coil", value: 38.9, target: 41.0, targetStatus: "agreed", unit: "°C" }
+                          { label: "Housing (Active)", value: medThermal, target: medLimit, targetStatus: "agreed", unit: "°C" },
+                          { label: "Battery Cell", value: 37.2, target: medLimit, targetStatus: "agreed", unit: "°C" },
+                          { label: "RF Telemetry Coil", value: 38.9, target: medLimit, targetStatus: "agreed", unit: "°C" }
                         ]}
-                        bands={[38, 41]}
+                        bands={[Math.max(34, medLimit - 3), medLimit]}
                         bandNames={["Nominal", "Margin", "Cutoff fault"]}
                         max={48}
                         better="lower"
@@ -680,6 +773,61 @@ export function App() {
                 />
               </section>
 
+              <Disclosure summary="Upload Your Own CSV & Tune Live Site Thresholds">
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 10 }}>
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      handleCsvFile(e.dataTransfer.files?.[0] || null);
+                    }}
+                    style={{
+                      border: "1.5px dashed var(--sd-muted, #7d7268)",
+                      borderRadius: 6,
+                      padding: 16,
+                      background: "var(--sd-sand, #ece4d5)",
+                      textAlign: "center"
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, marginBottom: 6 }}>Drag &amp; drop any .csv telemetry or audit file here</div>
+                    <input type="file" accept=".csv" onChange={(e) => handleCsvFile(e.target.files?.[0] || null)} />
+                    {csvDropMsg && <div style={{ marginTop: 8, fontFamily: "var(--sd-mono)", fontSize: 12 }}>{csvDropMsg}</div>}
+                  </div>
+                  {(activeStartup.id === "robosafe" || activeStartup.id === "medreg") && (
+                    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+                      {activeStartup.id === "robosafe" && (
+                        <label style={{ fontSize: 13.5, fontWeight: 600 }}>
+                          Site Torque Stop Wall (N):{" "}
+                          <input
+                            type="number"
+                            value={roboLimit}
+                            min={80}
+                            max={200}
+                            onChange={(e) => setRoboLimit(Number(e.target.value) || 150)}
+                            style={{ width: 80, padding: "4px 8px", borderRadius: 4, border: "1px solid var(--sd-rule)" }}
+                          />
+                        </label>
+                      )}
+                      {activeStartup.id === "medreg" && (
+                        <label style={{ fontSize: 13.5, fontWeight: 600 }}>
+                          Site Thermal Cutoff (°C):{" "}
+                          <input
+                            type="number"
+                            step="0.5"
+                            value={medLimit}
+                            min={35}
+                            max={45}
+                            onChange={(e) => setMedLimit(Number(e.target.value) || 41)}
+                            style={{ width: 80, padding: "4px 8px", borderRadius: 4, border: "1px solid var(--sd-rule)" }}
+                          />
+                        </label>
+                      )}
+                      <span style={{ fontSize: 12.5, color: "var(--sd-muted)" }}>Updates cutaway wall, Bullet chart target tick, and OpeningBand live.</span>
+                    </div>
+                  )}
+                </div>
+              </Disclosure>
+
               <Disclosure summary={`Live Audit Logbook (${runs.length} sealed entries)`} defaultOpen>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
                   <Button
@@ -728,6 +876,53 @@ export function App() {
           )
         )}
       </main>
+
+      {showLegend && (
+        <div
+          role="dialog"
+          aria-label="Keyboard shortcuts and visual legend"
+          onClick={() => setShowLegend(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(28, 24, 21, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 80,
+            padding: 16
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "var(--sd-card, #fbf7f0)",
+              color: "var(--sd-ink, #2b2622)",
+              border: "1px solid var(--sd-rule, #dccfba)",
+              borderRadius: 8,
+              maxWidth: 440,
+              width: "100%",
+              padding: 20
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+              <strong style={{ fontFamily: "var(--sd-serif)", fontSize: 18 }}>Visual Legend &amp; Keyboard Shortcuts</strong>
+              <button type="button" className="sfs-pill-btn" onClick={() => setShowLegend(false)}>
+                Close (Esc)
+              </button>
+            </div>
+            <p style={{ fontSize: 13.5, margin: "0 0 10px", color: "var(--sd-muted)" }}>
+              Solid ink = computer verified · Dashed border = waiting on specialist · Double rust rule = rule broken / stopped.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontFamily: "var(--sd-mono)", fontSize: 12.5 }}>
+              <div>1–6 : Switch vertical</div>
+              <div>d : Toggle Warm Dark</div>
+              <div>? : Toggle this legend</div>
+              <div>Esc : Close dialog</div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
