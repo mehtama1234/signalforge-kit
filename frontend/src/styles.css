@@ -1,0 +1,216 @@
+/* SignalForge Studio — Editorial Polish over @mehtama1234/signal-desk-ui tokens */
+:root {
+  --sfs-max: 1120px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--sd-paper, #f3ede2);
+  color: var(--sd-ink, #2b2622);
+}
+
+[data-theme="dark"] {
+  --sd-paper: #1c1815;
+  --sd-card: #26211d;
+  --sd-sand: #322b25;
+  --sd-ink: #f3ede2;
+  --sd-muted: #c4b8a8;
+  --sd-rule: #4a4038;
+  --sd-rust: #d9784a;
+  background: #1c1815;
+  color: #f3ede2;
+}
+
+.sfs-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  background: var(--sd-card, #fbf7f0);
+  border-bottom: 1px solid var(--sd-rule, #dccfba);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.sfs-brand {
+  font-family: var(--sd-serif, "Fraunces", Georgia, serif);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--sd-ink, #2b2622);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sfs-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.sfs-pill-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sd-rule, #dccfba);
+  background: transparent;
+  color: var(--sd-ink, #2b2622);
+  font-family: var(--sd-sans, "IBM Plex Sans Condensed", system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.sfs-pill-btn[aria-current="page"] {
+  background: var(--sd-ink, #2b2622);
+  color: var(--sd-card, #fbf7f0);
+  border-color: var(--sd-ink, #2b2622);
+}
+
+.sfs-stepstrip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+  font-family: var(--sd-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--sd-muted, #5a5047);
+  background: var(--sd-sand, #ece4d5);
+  border-bottom: 1px solid var(--sd-rule, #dccfba);
+}
+
+.sfs-shell {
+  max-width: var(--sfs-max);
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sfs-section-rule {
+  border: 0;
+  border-top: 3px double var(--sd-rule, #dccfba);
+  margin: 4px 0;
+}
+
+.sfs-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.sfs-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sfs-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.sfs-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #9a4a22;
+  cursor: pointer;
+}
+
+.sfs-node-card {
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--sd-rule, #dccfba);
+  background: var(--sd-card, #fbf7f0);
+}
+
+.sfs-node-card--breach {
+  border: 3px double #9a4a22;
+  background: #f2e4e0;
+}
+
+.sfs-node-card--quarantined {
+  border: 1.5px dashed #7d7268;
+  background: var(--sd-sand, #ece4d5);
+}
+
+.sfs-stamp-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.sfs-stamp {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 2px dashed #7d7268;
+  background: var(--sd-card, #fbf7f0);
+  color: var(--sd-ink, #2b2622);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 10px;
+  cursor: pointer;
+  font-family: var(--sd-sans, "IBM Plex Sans Condensed", system-ui, sans-serif);
+  transition: transform 80ms ease, border-color 120ms ease;
+}
+
+.sfs-stamp:active {
+  transform: scale(0.95);
+}
+
+.sfs-stamp[data-stamped="true"] {
+  border: 3px solid var(--sd-ink, #2b2622);
+  background: var(--sd-sand, #ece4d5);
+}
+
+.sfs-mono-box {
+  font-family: var(--sd-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 12.5px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--sd-sand, #ece4d5);
+  border: 1px solid var(--sd-rule, #dccfba);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 820px) {
+  .sfs-grid-2,
+  .sfs-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .sfs-topbar {
+    padding: 0 12px;
+  }
+  .sfs-shell {
+    padding: 16px 14px 48px;
+  }
+}
+
+@media print {
+  .sfs-topbar,
+  .sfs-no-print {
+    display: none !important;
+  }
+}

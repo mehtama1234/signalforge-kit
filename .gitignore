@@ -11,3 +11,5 @@ build/
 .coverage
 htmlcov/
 .env
+
+frontend/node_modules/
