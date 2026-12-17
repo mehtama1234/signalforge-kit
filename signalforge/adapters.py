@@ -90,7 +90,15 @@ def run_deploy_preflight(app_dir: Path, strict_env: bool = False) -> Dict[str, A
     dockerfile = app_dir / "Dockerfile"
     render_yaml = app_dir / "render.yaml"
     checks["dockerfile_present"] = dockerfile.is_file()
-    checks["dockerfile_non_root"] = dockerfile.is_file() and ("USER 10001" in dockerfile.read_text(encoding="utf-8"))
+    if dockerfile.is_file():
+        user_lines = [
+            ln.strip().split(None, 1)[1].strip().lower()
+            for ln in dockerfile.read_text(encoding="utf-8").splitlines()
+            if ln.strip().upper().startswith("USER ") and len(ln.strip().split(None, 1)) > 1
+        ]
+        checks["dockerfile_non_root"] = bool(user_lines) and user_lines[-1] not in ("root", "0", "0:0")
+    else:
+        checks["dockerfile_non_root"] = False
     checks["render_blueprint_present"] = render_yaml.is_file()
 
     jwt_secret = (os.environ.get("JWT_SECRET") or "").strip()

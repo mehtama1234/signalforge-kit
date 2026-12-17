@@ -135,6 +135,7 @@ export function App() {
   const [showDeck, setShowDeck] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  const [backendLabel, setBackendLabel] = useState<string>("BROWSER PREVIEW · WEBCRYPTO");
   const [csvDropMsg, setCsvDropMsg] = useState("");
 
   // Four-Eyes Dual-Control & Audit Log state
@@ -185,6 +186,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => setActiveState(readInitialPage());
     window.addEventListener("hashchange", onHash);
+    void studioApi.probeReadyz().then((st) => setBackendLabel(st.label));
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
@@ -413,7 +415,7 @@ export function App() {
                         ? "Live CSV Rule Sandbox · Edit Any Row · Instant Exit 0 / 2 · JUnit XML & PDF"
                         : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
         </span>
-        <span>Solid ink = computer verified · Dashed hatch = waiting on specialist · Double rust rule = stopped</span>
+        <span>{backendLabel} · Solid ink = verified · Dashed = waiting · Double rust = stopped</span>
       </div>
 
       <main className="sfs-shell">

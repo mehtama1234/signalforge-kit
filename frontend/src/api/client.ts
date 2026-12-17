@@ -23,10 +23,41 @@ async function sha256Browser(input: string): Promise<string> {
   return ("00000000" + (h >>> 0).toString(16)).slice(-8).repeat(8);
 }
 
+export interface LiveBackendStatus {
+  connected: boolean;
+  backend: string;
+  tables: number;
+  rlsTables: number;
+  label: string;
+}
+
 export class StudioApiClient {
   private token = "";
   private liveChecked = false;
   private isLive = false;
+
+  async probeReadyz(): Promise<LiveBackendStatus> {
+    if (typeof window === "undefined" || window.location.protocol === "file:" || window.location.hostname.endsWith("github.io")) {
+      return { connected: false, backend: "browser_webcrypto", tables: 0, rlsTables: 0, label: "BROWSER PREVIEW · WEBCRYPTO" };
+    }
+    try {
+      const r = await fetch("/readyz", { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        const backend = String(d.backend || "live_server");
+        const tables = Number(d.tables || 0);
+        const rlsTables = Number(d.rls_tables || 0);
+        const label =
+          backend === "postgresql_rls"
+            ? `LIVE PG16 RLS · ${rlsTables}/${tables} TABLES`
+            : `LIVE SERVER · ${backend.toUpperCase()}`;
+        return { connected: true, backend, tables, rlsTables, label };
+      }
+    } catch {
+      // fallback to browser preview
+    }
+    return { connected: false, backend: "browser_webcrypto", tables: 0, rlsTables: 0, label: "BROWSER PREVIEW · WEBCRYPTO" };
+  }
 
   async ensureSession(slug: string): Promise<boolean> {
     if (this.liveChecked) return this.isLive;
@@ -39,7 +70,7 @@ export class StudioApiClient {
       const r = await fetch("/api/auth/token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tenant_id: `${slug}_studio`, actor: `studio@${slug}.io`, role: "founder" })
+        body: JSON.stringify({ tenant_id: "demo_studio", actor: `studio@${slug}.io`, role: "founder" })
       });
       if (r.ok) {
         const d = await r.json();
