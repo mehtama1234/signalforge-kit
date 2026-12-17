@@ -1150,6 +1150,33 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       <div id="webhookOutput" class="sf-mono" style="font-size:12px;color:var(--sf-muted);">No alert endpoint registered yet. Register a URL to auto-notify on STOP breaches.</div>
     </details>
 
+    <details id="ciSnippetDrawer" class="sf-drawer">
+      <summary>Automate in CI/CD &amp; API (Live Thresholds &middot; CLI, curl, Python SDK)</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span class="sf-eyebrow">1. Fail-Closed CI/CD Gate (GitHub Actions / GitLab CI)</span>
+            <button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="copySnippet('ciCmdPre', this)">Copy CLI</button>
+          </div>
+          <pre id="ciCmdPre" class="sf-pre" style="margin:0;"></pre>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span class="sf-eyebrow">2. REST API (curl)</span>
+            <button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="copySnippet('curlCmdPre', this)">Copy curl</button>
+          </div>
+          <pre id="curlCmdPre" class="sf-pre" style="margin:0;"></pre>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span class="sf-eyebrow">3. Python SDK (SignalForgeClient)</span>
+            <button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="copySnippet('pyCmdPre', this)">Copy Python</button>
+          </div>
+          <pre id="pyCmdPre" class="sf-pre" style="margin:0;"></pre>
+        </div>
+      </div>
+    </details>
+
     <details class="sf-drawer">
       <summary>Production Runtime Diagnostics (Storage, KMS, OIDC, Stripe)</summary>
       <div class="sf-receipt-grid" style="margin-top:8px;">
@@ -1418,6 +1445,22 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         if (stEl) stEl.textContent = "Local Preview Policy Active · SHA-256: " + activePolicySha.slice(0, 14) + "...";
       }}
       if (lastCsvSubmitted) await submitDomainCsv(lastCsvSubmitted, "Re-Verified Under Custom Policy");
+      refreshCiSnippets();
+    }}
+    function refreshCiSnippets() {{
+      const thrStr = JSON.stringify(activeThresholds);
+      const ciEl = document.getElementById("ciCmdPre");
+      const cuEl = document.getElementById("curlCmdPre");
+      const pyEl = document.getElementById("pyCmdPre");
+      if (ciEl) ciEl.textContent = "signalforge gate --slug {s_slug} --template {template} --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
+      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '{{\"csv_text\":\"...\",\"thresholds\":" + thrStr + "}}'";
+      if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\\ncli = SignalForgeClient('http://127.0.0.1:8400')\\ncli.login('ops@{s_slug}.io', '$SF_PASS')\\ncli.call('POST', '/api/policy/thresholds', {{'thresholds': " + thrStr + "}})\\nres = cli.call('POST', '/api/audit/upload', {{'csv_text': open('batch.csv').read()}})";
+    }}
+    async function copySnippet(preId, btn) {{
+      const el = document.getElementById(preId);
+      if (!el) return;
+      try {{ await navigator.clipboard.writeText(el.textContent); }} catch (_e) {{}}
+      if (btn) {{ const old = btn.textContent; btn.textContent = "Copied!"; setTimeout(() => {{ btn.textContent = old; }}, 1400); }}
     }}
     function downloadSmartPdf() {{
       markProofStep("pdf", "chkPdf", "4. PDF Exported");
@@ -1688,6 +1731,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       renderHistoryStrip();
     }}
     window.addEventListener("DOMContentLoaded", () => {{
+      refreshCiSnippets();
       if (window.SignalDesk) {{
         SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) {{ tok = t; staticPreviewMode = false; refreshServerLedger(); }} showReceipt(raw); }} }});
         showReceipt({{ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }}, {{ summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." }});

@@ -1,0 +1,16 @@
+name: SignalForge Fail-Closed Gate (finaudit-desk)
+on: [push, pull_request]
+jobs:
+  domain-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Domain Verification Suite
+        run: python test_app.py
+      - name: Run Fail-Closed CI/CD Gate (Sample Check)
+        run: |
+          python -c "from signalforge.domain_engines import get_domain_sample_csvs; open('sample_pass.csv','w',encoding='utf-8').write(get_domain_sample_csvs('finaudit-desk','finance')[0])"
+          python -m signalforge gate --slug finaudit-desk --template finance --csv sample_pass.csv --junit gate_junit.xml --pdf gate_certificate.pdf

@@ -40,6 +40,8 @@ jobs:
         run: python tests/test_thresholds_client_pdf_and_run_diff.py
       - name: Auto-Policy Enforcement, Live HMAC-SHA256 Breach Webhook Delivery & Guided Proof Checklist
         run: python tests/test_auto_policy_breach_webhooks_and_guided_tour.py
+      - name: Fail-Closed CI/CD Gate CLI (JUnit XML + PDF 1.4), Per-Startup Gate Workflows & CI/CD Snippets Drawer
+        run: python tests/test_ci_gate_junit_and_snippets.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:

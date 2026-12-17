@@ -214,6 +214,26 @@ def _scaffold_render_yaml(slug: str) -> str:
 """
 
 
+def _scaffold_gate_workflow(slug: str, template: str) -> str:
+    return f"""name: SignalForge Fail-Closed Gate ({slug})
+on: [push, pull_request]
+jobs:
+  domain-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Domain Verification Suite
+        run: python test_app.py
+      - name: Run Fail-Closed CI/CD Gate (Sample Check)
+        run: |
+          python -c "from signalforge.domain_engines import get_domain_sample_csvs; open('sample_pass.csv','w',encoding='utf-8').write(get_domain_sample_csvs('{slug}','{template}')[0])"
+          python -m signalforge gate --slug {slug} --template {template} --csv sample_pass.csv --junit gate_junit.xml --pdf gate_certificate.pdf
+"""
+
+
 def _load_saas_app(app_file: Path) -> SaaSApp:
     spec = importlib.util.spec_from_file_location("sf_target_app", str(app_file))
     if spec is None or spec.loader is None:
@@ -240,8 +260,71 @@ def cmd_init(args: argparse.Namespace) -> int:
     (out_dir / "test_app.py").write_text(_scaffold_test_app_py(slug, name, args.template), encoding="utf-8")
     (out_dir / "Dockerfile").write_text(_scaffold_dockerfile(slug), encoding="utf-8")
     (out_dir / "render.yaml").write_text(_scaffold_render_yaml(slug), encoding="utf-8")
-    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "test_app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml"]}, indent=2))
+    gh_wf = out_dir / ".github" / "workflows"
+    gh_wf.mkdir(parents=True, exist_ok=True)
+    (gh_wf / "signalforge-gate.yml").write_text(_scaffold_gate_workflow(slug, args.template), encoding="utf-8")
+    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "test_app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml", ".github/workflows/signalforge-gate.yml"]}, indent=2))
     return 0
+
+
+def cmd_gate(args: argparse.Namespace) -> int:
+    import hashlib
+    from xml.sax.saxutils import escape as xml_esc
+    from signalforge.domain_engines import evaluate_domain_csv
+    from signalforge.evidence import build_branded_pdf
+
+    csv_path = Path(args.csv).resolve()
+    if not csv_path.is_file():
+        print(json.dumps({"ok": False, "error": f"csv_not_found: {csv_path}"}))
+        return 2
+    csv_text = csv_path.read_text(encoding="utf-8")
+    thr = None
+    if getattr(args, "thresholds", ""):
+        raw_t = str(args.thresholds).strip()
+        thr = json.loads(Path(raw_t).read_text(encoding="utf-8")) if Path(raw_t).is_file() else json.loads(raw_t)
+    rep = evaluate_domain_csv(args.slug, args.template, csv_text, thresholds=thr)
+    passed = bool(rep.get("passed"))
+    receipt_sha = hashlib.sha256(f"{args.slug}|{rep.get('policy_sha256', '')}|{passed}|{csv_text}".encode("utf-8")).hexdigest()
+    verdict = "VERIFICATION_PASS" if passed else "VERIFICATION_HOLD"
+
+    if getattr(args, "junit", ""):
+        findings = rep.get("findings") or []
+        fail_block = "" if passed else f'    <failure message="{xml_esc("; ".join(str(x) for x in findings[:5]))}" type="DomainGateBreach">{xml_esc(chr(10).join(str(x) for x in findings))}</failure>\n'
+        junit_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<testsuite name="signalforge.gate.{xml_esc(args.slug)}" tests="1" failures="{0 if passed else 1}" errors="0">\n'
+            f'  <testcase classname="{xml_esc(args.slug)}" name="domain_fail_closed_gate">\n'
+            f'{fail_block}'
+            '  </testcase>\n'
+            '</testsuite>\n'
+        )
+        jp = Path(args.junit).resolve()
+        jp.parent.mkdir(parents=True, exist_ok=True)
+        jp.write_text(junit_xml, encoding="utf-8")
+
+    if getattr(args, "pdf", ""):
+        pdf_bytes = build_branded_pdf(
+            title=f"{args.slug} — CI/CD Gate Certificate",
+            subtitle=f"SignalForge Fail-Closed Gate · {rep.get('domain', args.template)}",
+            verdict=verdict,
+            receipt_sha256=receipt_sha,
+            kpi_rows=[
+                ("Slug", args.slug),
+                ("Domain", str(rep.get("domain", args.template))),
+                ("Rows Checked", str(rep.get("row_count", 0))),
+                ("Failed Rows", str(rep.get("failed_rows", 0))),
+                ("Policy SHA-256", str(rep.get("policy_sha256", ""))[:16] + "..."),
+            ],
+            findings=[str(f) for f in (rep.get("findings") or [])],
+            charter_note="Deterministic CI/CD fail-closed verification gate; formal human specialist sign-off remains required.",
+        )
+        pp = Path(args.pdf).resolve()
+        pp.parent.mkdir(parents=True, exist_ok=True)
+        pp.write_bytes(pdf_bytes)
+
+    out = {"ok": True, "slug": args.slug, "verdict": verdict, "passed": passed, "receipt_sha256": receipt_sha, **rep}
+    print(json.dumps(out, indent=2))
+    return 0 if passed else 2
 
 
 def cmd_dev(args: argparse.Namespace) -> int:
@@ -1044,6 +1127,15 @@ def main(argv: list[str] | None = None) -> int:
     p_rfp.add_argument("--questions-json", default="")
     p_rfp.add_argument("--out-zip", default="")
     p_rfp.set_defaults(func=cmd_rfp)
+
+    p_gate = sub.add_parser("gate", help="Fail-closed CI/CD domain verification gate (exit 0=PASS, 2=STOP) with JUnit XML & PDF 1.4")
+    p_gate.add_argument("--slug", required=True, help="Startup slug (e.g. robosafe-gate, finaudit-desk)")
+    p_gate.add_argument("--template", default="compliance", help="Vertical template (telemetry, finance, compliance)")
+    p_gate.add_argument("--csv", required=True, help="Path to CSV telemetry/audit batch")
+    p_gate.add_argument("--thresholds", default="", help="Optional JSON string or JSON file path of threshold overrides")
+    p_gate.add_argument("--junit", default="", help="Optional path to write standard JUnit XML report")
+    p_gate.add_argument("--pdf", default="", help="Optional path to write Branded PDF 1.4 certificate")
+    p_gate.set_defaults(func=cmd_gate)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
