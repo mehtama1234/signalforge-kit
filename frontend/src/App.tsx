@@ -14,9 +14,11 @@ import {
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
-import { Dumbbell } from "@mehtama1234/signal-desk-ui/charts";
+import { Dumbbell, SankeyFlow } from "@mehtama1234/signal-desk-ui/charts";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
+import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
+import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
 import { StartupThumbnail } from "./components/ShowcaseThumbnails";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
 import { BioTrialExperience } from "./verticals/BioTrialExperience";
@@ -102,6 +104,7 @@ export function App() {
   const [medLimit, setMedLimit] = useState(41.0);
   const [bioRawPhiBlocked, setBioRawPhiBlocked] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
+  const [showDeck, setShowDeck] = useState(false);
   const [csvDropMsg, setCsvDropMsg] = useState("");
 
   // Four-Eyes Dual-Control & Audit Log state
@@ -140,6 +143,11 @@ export function App() {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
       if (e.key === "Escape") {
         setShowLegend(false);
+        setShowDeck(false);
+        return;
+      }
+      if (e.key === "p" || e.key === "P") {
+        setShowDeck((v) => !v);
         return;
       }
       if (e.key === "?") {
@@ -285,6 +293,9 @@ export function App() {
               {s.shortName}
             </button>
           ))}
+          <button type="button" className="sfs-pill-btn" onClick={() => setShowDeck(true)}>
+            Deck (10 slides)
+          </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setTechMode((v) => !v)}>
             {techMode ? "Technical codes" : "Plain words"}
           </button>
@@ -379,6 +390,60 @@ export function App() {
                 ))}
               </div>
             </section>
+
+            <Card title="One shared engine underneath, five products on top" kicker="Clickable system cutaway · Zero external runtime packages">
+              <ArchitectureBlueprint
+                onSelect={(id) => {
+                  setActive(id);
+                  setSelfWarn("");
+                }}
+              />
+            </Card>
+
+            <Card title="What happens to 100 real files before release" kicker="Flow from first upload to signed auditor PDF">
+              <SankeyFlow
+                title="File journey from upload to auditor handoff (100 real batches)"
+                height={220}
+                initialPick={1}
+                twin={{
+                  title: "Four stages, two views",
+                  intro: "Click any stage or flow band to read the exact count. Switch views to compare all five products against high-risk hardware checks alone.",
+                  tagText: "Sample 100-file run",
+                  tagNote: "Illustrative batch mix across all 5 products",
+                  note: "Bad files never reach the auditor folder — they stop at stage 2 until fixed and re-tested."
+                }}
+                scopes={[
+                  {
+                    id: "all-batches",
+                    label: "All 5 products (100 files)",
+                    status: "reading",
+                    stages: [
+                      { label: "Uploaded", count: 100, unit: "files" },
+                      { label: "Passed computer check", count: 86, unit: "files" },
+                      { label: "Sealed in logbook", count: 86, unit: "records" },
+                      { label: "2-person signed PDF", count: 84, unit: "packets" }
+                    ],
+                    stageSentences: [
+                      "100 raw files dropped across robots, books, room sensors, medical patches, and clinic studies.",
+                      "86 files passed every safety or cent-level rule on the first try; 14 were stopped automatically.",
+                      "All 86 passing runs were locked into the tamper-proof logbook with chained digital fingerprints.",
+                      "84 packets received both required specialist stamps and printed clean PDFs; 2 still await a second signer."
+                    ]
+                  },
+                  {
+                    id: "hardware-only",
+                    label: "Robot & medical hardware only (38 files)",
+                    status: "illustrative",
+                    stages: [
+                      { label: "Uploaded", count: 38, unit: "files" },
+                      { label: "Passed computer check", count: 31, unit: "files" },
+                      { label: "Sealed in logbook", count: 31, unit: "records" },
+                      { label: "2-person signed PDF", count: 30, unit: "packets" }
+                    ]
+                  }
+                ]}
+              />
+            </Card>
 
             <Card title="Hours spent per safety or audit check: Before vs. After" kicker="Same check, fewer manual errors">
               <Dumbbell
@@ -796,12 +861,22 @@ export function App() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontFamily: "var(--sd-mono)", fontSize: 12.5 }}>
               <div>1–6 : Switch vertical</div>
               <div>d : Toggle Warm Dark</div>
+              <div>p : Open 10-slide Deck</div>
               <div>? : Toggle this legend</div>
               <div>Esc : Close dialog</div>
             </div>
           </div>
         </div>
       )}
+
+      <ExecutiveDeckModal
+        open={showDeck}
+        onClose={() => setShowDeck(false)}
+        onJumpTo={(id) => {
+          setActive(id);
+          setSelfWarn("");
+        }}
+      />
     </div>
   );
 }
