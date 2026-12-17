@@ -14,8 +14,8 @@ import {
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
-import { BioTrialPipelineSvg } from "./components/VerticalVisuals";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
+import { BioTrialExperience } from "./verticals/BioTrialExperience";
 import { FinAuditExperience } from "./verticals/FinAuditExperience";
 import { IotTelemetryExperience } from "./verticals/IotTelemetryExperience";
 import { MedRegExperience } from "./verticals/MedRegExperience";
@@ -475,49 +475,14 @@ export function App() {
                 )}
 
                 {activeStartup.id === "biotrial" && (
-                  <div className="sfs-grid-2">
-                    <Card title="On-Device Zero-PHI Firewall" kicker="21 CFR Part 11 · Local Scrubbing">
-                      <BioTrialPipelineSvg blocked={bioRawPhiBlocked} />
-                      <div className="sfs-mono-box" style={{ marginBottom: 12 }}>
-                        {bioRawPhiBlocked
-                          ? "REJECTED (ZERO-PHI GUARD):\n- Unredacted column: subject_name\n- Raw email/SSN detected before vault write"
-                          : "subject_id,dob,lab_score,status\nSUBJ-0481,[REDACTED],96.4,pass\nSUBJ-0482,[REDACTED],94.1,pass\nSUBJ-0483,[REDACTED],98.0,pass"}
-                      </div>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <Button
-                          variant="primary"
-                          onClick={() => {
-                            setBioRawPhiBlocked(false);
-                            sealCurrentRun("Zero-PHI passed. 3 de-identified subject rows sealed in Part 11 vault.", true, 0);
-                          }}
-                        >
-                          Seal Scrubbed Batch
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setBioRawPhiBlocked(true);
-                            sealCurrentRun("UPLOAD REJECTED (ZERO-PHI GUARD): Raw patient_name detected.", false, 3);
-                          }}
-                        >
-                          Test Raw PHI Firewall Block
-                        </Button>
-                      </div>
-                    </Card>
-                    <Card title="Trial Cohort Status" kicker="12 Enrolled Subjects">
-                      <UnitSquares
-                        title="Trial Cohort Verification (12 Subjects)"
-                        unit={["subject", "subjects"]}
-                        groups={
-                          bioRawPhiBlocked
-                            ? [{ label: "Blocked by Zero-PHI Guard", count: 12, kind: "missing" }]
-                            : [
-                                { label: "De-identified & verified", count: 11, kind: "filled" },
-                                { label: "Waiting on Principal Inv.", count: 1, kind: "outline" }
-                              ]
-                        }
-                      />
-                    </Card>
-                  </div>
+                  <BioTrialExperience
+                    blocked={bioRawPhiBlocked}
+                    stampsCount={(stamps[activeStartup.id] || ["", ""]).filter(Boolean).length}
+                    onChangeState={(blocked, summary, failedRows, csv) => {
+                      setBioRawPhiBlocked(blocked);
+                      void sealCurrentRun(summary, !blocked, failedRows, csv);
+                    }}
+                  />
                 )}
               </section>
 
