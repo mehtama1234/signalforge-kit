@@ -15,9 +15,10 @@ import { Bullet } from "@mehtama1234/signal-desk-ui/charts";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
-import { BioTrialPipelineSvg, IotDriftBandSvg, MedRegOscilloscopeSvg } from "./components/VerticalVisuals";
+import { BioTrialPipelineSvg, MedRegOscilloscopeSvg } from "./components/VerticalVisuals";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
 import { FinAuditExperience } from "./verticals/FinAuditExperience";
+import { IotTelemetryExperience } from "./verticals/IotTelemetryExperience";
 import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 
 interface SealedRun {
@@ -450,53 +451,13 @@ export function App() {
                 )}
 
                 {activeStartup.id === "iot" && (
-                  <Card title="6-Node Edge Sensor Fleet (22.2 ± 2.5 °C Band)" kicker="Live Firmware Drift Quarantine">
-                    <IotDriftBandSvg quarantined={iotQuarantined} />
-                    <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <Button
-                          variant="primary"
-                          onClick={() => {
-                            setIotQuarantined(true);
-                            sealCurrentRun("NODE-02 (FW 2.4) quarantined. Remaining 5/5 active nodes in band.", true, 0);
-                          }}
-                        >
-                          Quarantine NODE-02 (FW 2.4)
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setIotQuarantined(false);
-                            sealCurrentRun("DRIFT ALERT: NODE-02 (FW 2.4) at 27.2 C (+4.8 C outside band).", false, 1);
-                          }}
-                        >
-                          Reset Live Stream
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="sfs-grid-3">
-                      {[
-                        { id: "NODE-01", fw: "2.3", temp: "22.4 °C", drift: false },
-                        { id: "NODE-02", fw: "2.4", temp: "27.2 °C", drift: true },
-                        { id: "NODE-03", fw: "2.3", temp: "22.1 °C", drift: false },
-                        { id: "NODE-04", fw: "2.3", temp: "22.3 °C", drift: false },
-                        { id: "NODE-05", fw: "2.3", temp: "21.9 °C", drift: false },
-                        { id: "NODE-06", fw: "2.3", temp: "22.5 °C", drift: false }
-                      ].map((n) => (
-                        <div
-                          key={n.id}
-                          className={`sfs-node-card ${n.drift ? (iotQuarantined ? "sfs-node-card--quarantined" : "sfs-node-card--breach") : ""}`}
-                        >
-                          <div style={{ fontFamily: "var(--sd-mono)", fontSize: 12, color: "var(--sd-muted)" }}>
-                            {n.id} · FW {n.fw}
-                          </div>
-                          <div style={{ fontFamily: "var(--sd-serif)", fontSize: 22, margin: "4px 0" }}>{n.temp}</div>
-                          <StatusTag kind={n.drift ? (iotQuarantined ? "reading" : "illustrative") : "public"}>
-                            {n.drift ? (iotQuarantined ? "QUARANTINED" : "DRIFT +4.8 °C") : "IN BAND"}
-                          </StatusTag>
-                        </div>
-                      ))}
-                    </div>
-                  </Card>
+                  <IotTelemetryExperience
+                    quarantined={iotQuarantined}
+                    onChangeState={(healthy, summary, failedRows, csv) => {
+                      setIotQuarantined(healthy);
+                      void sealCurrentRun(summary, healthy, failedRows, csv);
+                    }}
+                  />
                 )}
 
                 {activeStartup.id === "medreg" && (
