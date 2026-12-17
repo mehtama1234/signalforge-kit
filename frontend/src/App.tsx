@@ -9,7 +9,6 @@ import {
   StatStrip,
   StatusTag,
   StepChain,
-  Table,
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
 import { Bullet } from "@mehtama1234/signal-desk-ui/charts";
@@ -18,6 +17,7 @@ import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
 import { BioTrialPipelineSvg, IotDriftBandSvg, MedRegOscilloscopeSvg } from "./components/VerticalVisuals";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
+import { FinAuditExperience } from "./verticals/FinAuditExperience";
 import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 
 interface SealedRun {
@@ -438,55 +438,15 @@ export function App() {
                 )}
 
                 {activeStartup.id === "finaudit" && (
-                  <Card title="Q4 Close · Bank Cleared vs. ERP Booked" kicker="Integer-Cent Tie-Out">
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
-                      <p style={{ margin: 0, fontSize: 14, color: "var(--sd-muted)" }}>
-                        Total variance: <strong>{finHasGap ? "$0.01 (CLOSE BLOCKED)" : "$0.00 (PENNY-EXACT)"}</strong>
-                      </p>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <Button
-                          variant="primary"
-                          onClick={() => {
-                            setFinHasGap(false);
-                            sealCurrentRun("Reconciled 4 Q4 close rows ($0.00 variance).", true, 0);
-                          }}
-                        >
-                          Reconcile Clean
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setFinHasGap(true);
-                            sealCurrentRun("CLOSE BLOCKED: TX-4020 variance $0.01 (bank 6411025c vs ERP 6411024c).", false, 1);
-                          }}
-                        >
-                          Inject $0.01 Discrepancy
-                        </Button>
-                      </div>
-                    </div>
-                    <Table
-                      caption="Q4 double-entry bank vs ERP tie-out"
-                      rowKey={(r) => r.id}
-                      columns={[
-                        { key: "id", header: "Entry ID", primary: true },
-                        { key: "bank", header: "Bank Cleared", tone: "number", align: "end" },
-                        { key: "erp", header: "ERP Booked", tone: "number", align: "end" },
-                        { key: "diff", header: "Variance", tone: "number", align: "end" },
-                        { key: "status", header: "Gate", tone: "label" }
-                      ]}
-                      rows={[
-                        { id: "TX-4018", bank: "$142,500.00", erp: "$142,500.00", diff: "$0.00", status: "MATCHED" },
-                        { id: "TX-4019", bank: "$88,320.50", erp: "$88,320.50", diff: "$0.00", status: "MATCHED" },
-                        {
-                          id: "TX-4020",
-                          bank: "$64,110.25",
-                          erp: finHasGap ? "$64,110.24" : "$64,110.25",
-                          diff: finHasGap ? "-$0.01" : "$0.00",
-                          status: finHasGap ? "STOPPED · HELD" : "MATCHED"
-                        },
-                        { id: "TX-4021", bank: "$19,405.00", erp: "$19,405.00", diff: "$0.00", status: "MATCHED" }
-                      ]}
-                    />
-                  </Card>
+                  <FinAuditExperience
+                    hasGap={finHasGap}
+                    latestSha={runs[0].sha256}
+                    stampsCount={(stamps[activeStartup.id] || ["", ""]).filter(Boolean).length}
+                    onChangeBreach={(blocked, summary, failedRows, csv) => {
+                      setFinHasGap(blocked);
+                      void sealCurrentRun(summary, !blocked, failedRows, csv);
+                    }}
+                  />
                 )}
 
                 {activeStartup.id === "iot" && (
