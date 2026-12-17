@@ -16,8 +16,9 @@ import { Bullet } from "@mehtama1234/signal-desk-ui/charts";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
-import { BioTrialPipelineSvg, IotDriftBandSvg, MedRegOscilloscopeSvg, RoboSafeCutaway } from "./components/VerticalVisuals";
+import { BioTrialPipelineSvg, IotDriftBandSvg, MedRegOscilloscopeSvg } from "./components/VerticalVisuals";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
+import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 
 interface SealedRun {
   runId: string;
@@ -87,6 +88,7 @@ export function App() {
   // Per-vertical interactive state + live configurable thresholds
   const [roboTorque, setRoboTorque] = useState(118);
   const [roboSpeed, setRoboSpeed] = useState(180);
+  const [roboEstopMs, setRoboEstopMs] = useState(14);
   const [roboLimit, setRoboLimit] = useState(150);
   const [finHasGap, setFinHasGap] = useState(false);
   const [iotQuarantined, setIotQuarantined] = useState(false);
@@ -155,13 +157,13 @@ export function App() {
   }, []);
 
   const liveBreach = useMemo(() => {
-    if (active === "robosafe") return roboTorque > roboLimit || roboSpeed > 250;
+    if (active === "robosafe") return roboTorque > roboLimit || roboSpeed > 250 || roboEstopMs > 50;
     if (active === "finaudit") return finHasGap;
     if (active === "iot") return !iotQuarantined;
     if (active === "medreg") return medThermal >= medLimit;
     if (active === "biotrial") return bioRawPhiBlocked;
     return false;
-  }, [active, roboTorque, roboSpeed, roboLimit, finHasGap, iotQuarantined, medThermal, medLimit, bioRawPhiBlocked]);
+  }, [active, roboTorque, roboSpeed, roboEstopMs, roboLimit, finHasGap, iotQuarantined, medThermal, medLimit, bioRawPhiBlocked]);
 
   const liveBandMetrics = useMemo(() => {
     if (!activeStartup) return { value: "", scaleVal: 0, note: "" };
@@ -419,59 +421,20 @@ export function App() {
                 </div>
 
                 {activeStartup.id === "robosafe" && (
-                  <div className="sfs-grid-2">
-                    <Card title="Robot Cell Force & Speed Levers" kicker="ISO 10218 · Live Controls">
-                      <RoboSafeCutaway torque={roboTorque} speed={roboSpeed} maxTorque={roboLimit} />
-                      <div className="sfs-slider-row">
-                        <label htmlFor="robo-tq">
-                          Peak Joint Torque: <strong>{roboTorque} N</strong> (Stop wall: {roboLimit} N)
-                        </label>
-                        <input id="robo-tq" type="range" min={40} max={210} value={roboTorque} onChange={(e) => setRoboTorque(Number(e.target.value))} />
-                      </div>
-                      <div className="sfs-slider-row">
-                        <label htmlFor="robo-sp">
-                          Tool Center Speed: <strong>{roboSpeed} mm/s</strong> (Limit: 250 mm/s)
-                        </label>
-                        <input id="robo-sp" type="range" min={60} max={340} value={roboSpeed} onChange={(e) => setRoboSpeed(Number(e.target.value))} />
-                      </div>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <Button
-                          variant="primary"
-                          onClick={() => {
-                            setRoboTorque(118);
-                            setRoboSpeed(180);
-                            sealCurrentRun("Safe cycle: 118 N torque, 180 mm/s speed (0 breaches).", true, 0);
-                          }}
-                        >
-                          Run Safe Cycle
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setRoboTorque(184);
-                            setRoboSpeed(295);
-                            sealCurrentRun("E-STOP: 184 N > 150 N wall & 295 mm/s > 250 mm/s limit.", false, 2);
-                          }}
-                        >
-                          Test Collision Spike (184 N)
-                        </Button>
-                      </div>
-                    </Card>
-                    <Card title="Live Joint Torque Margins (Newtons)" kicker={`${roboLimit} N Hard Stop Wall · One Unit Per Scale`}>
-                      <Bullet
-                        title={`Joint Torques vs. ISO 10218 ${roboLimit} N Stop Wall`}
-                        unit="N"
-                        rows={[
-                          { label: "J1 Base Joint", value: 98, target: roboLimit, targetStatus: "agreed", unit: "N" },
-                          { label: "J2 Shoulder (Active)", value: roboTorque, target: roboLimit, targetStatus: "agreed", unit: "N" },
-                          { label: "J3 Elbow Joint", value: 124, target: roboLimit, targetStatus: "agreed", unit: "N" }
-                        ]}
-                        bands={[Math.max(80, roboLimit - 30), roboLimit]}
-                        bandNames={["Safe envelope", "Caution margin", "Hard stop"]}
-                        max={220}
-                        better="lower"
-                      />
-                    </Card>
-                  </div>
+                  <RoboSafeExperience
+                    torque={roboTorque}
+                    speed={roboSpeed}
+                    estopMs={roboEstopMs}
+                    maxTorque={roboLimit}
+                    onChangeState={({ torque: t, speed: s, estopMs: e }) => {
+                      setRoboTorque(t);
+                      setRoboSpeed(s);
+                      setRoboEstopMs(e);
+                    }}
+                    onSealRun={(summary, passed, failedRows, csv) => {
+                      void sealCurrentRun(summary, passed, failedRows, csv);
+                    }}
+                  />
                 )}
 
                 {activeStartup.id === "finaudit" && (
