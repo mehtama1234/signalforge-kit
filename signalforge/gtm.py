@@ -607,13 +607,14 @@ def build_deck_html(
     ]
     slide_divs = []
     for num, title, lead, foot, visual in slides:
+        tag = "h1" if num == "01" else "h2"
         slide_divs.append(
             f"""      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
           <span class="sf-eyebrow">{s_name} · Slide {num} / 12</span>
           <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">{num}</span>
         </div>
-        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">{title}</h2>
+        <{tag} style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">{title}</{tag}>
         <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">{lead}</p>
         {visual}
         <p class="sf-read" style="color:var(--sf-muted);margin-top:18px;">{foot}</p>
@@ -1449,11 +1450,12 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     function refreshCiSnippets() {{
       const thrStr = JSON.stringify(activeThresholds);
+      const curlPayload = JSON.stringify({{ csv_text: "...", thresholds: activeThresholds }});
       const ciEl = document.getElementById("ciCmdPre");
       const cuEl = document.getElementById("curlCmdPre");
       const pyEl = document.getElementById("pyCmdPre");
       if (ciEl) ciEl.textContent = "signalforge gate --slug {s_slug} --template {template} --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
-      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '{{\"csv_text\":\"...\",\"thresholds\":" + thrStr + "}}'";
+      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '" + curlPayload + "'";
       if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\\ncli = SignalForgeClient('http://127.0.0.1:8400')\\ncli.login('ops@{s_slug}.io', '$SF_PASS')\\ncli.call('POST', '/api/policy/thresholds', {{'thresholds': " + thrStr + "}})\\nres = cli.call('POST', '/api/audit/upload', {{'csv_text': open('batch.csv').read()}})";
     }}
     async function copySnippet(preId, btn) {{

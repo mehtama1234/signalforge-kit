@@ -62,6 +62,7 @@ class SaaSApp:
     def build_openapi(self, server_url: str = "http://127.0.0.1:8400") -> Dict[str, Any]:
         paths: Dict[str, Any] = {
             "/healthz": {"get": {"summary": f"{self.name} Health", "responses": {"200": {"description": "OK"}}}},
+            "/readyz": {"get": {"summary": f"{self.name} Readiness (DB & Schema)", "responses": {"200": {"description": "Ready"}, "503": {"description": "Not Ready"}}}},
             "/metrics": {"get": {"summary": "Prometheus Metrics", "responses": {"200": {"description": "OK"}}}},
             "/api/pricing": {"get": {"summary": "Pricing Tiers", "responses": {"200": {"description": "OK"}}}},
             "/api/auth/register": {"post": {"summary": "Register User (PBKDF2-HMAC-SHA256)", "responses": {"201": {"description": "Created"}}}},
@@ -220,6 +221,15 @@ class SaaSApp:
                     self._json(200, {"status": "ok", "product": app_ref.slug, "name": app_ref.name, "version": app_ref.version, "ts": round(time.time(), 3)}, req_id)
                     return
 
+                if method == "GET" and path in ("/readyz", "/api/readyz"):
+                    try:
+                        with store._lock:
+                            cnt = int(store._conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0])
+                        self._json(200, {"status": "ready", "db": "ok", "tables": cnt, "product": app_ref.slug, "version": app_ref.version}, req_id)
+                    except Exception as exc:
+                        self._json(503, {"status": "not_ready", "db": "error", "error": str(exc)}, req_id)
+                    return
+
                 if method == "GET" and path == "/metrics":
                     with metrics_lock:
                         rt, et = metrics["requests_total"], metrics["errors_total"]
@@ -238,11 +248,11 @@ class SaaSApp:
 
                 if method == "GET" and path == "/docs":
                     html = (
-                        f"<!doctype html><html><head><meta charset='utf-8'><title>{app_ref.name} · OpenAPI 3.1</title>"
-                        "<link rel='stylesheet' href='/ui/signal-desk.css'></head><body><div class='sf-wrap'>"
+                        f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{app_ref.name} · OpenAPI 3.1</title>"
+                        "<link rel='stylesheet' href='/ui/signal-desk.css'></head><body><main class='sf-wrap'>"
                         f"<div class='sf-eyebrow'>SignalForge OpenAPI 3.1 Explorer</div><h1>{app_ref.name}</h1>"
                         "<p><a class='sf-btn' href='/'>← App</a> <a class='sf-btn' href='/portal'>Developer Console</a> <a class='sf-btn' href='/openapi.json'>Raw JSON</a></p>"
-                        "<div id='list'>Loading...</div></div><script>fetch('/openapi.json').then(r=>r.json()).then(s=>{"
+                        "<div id='list'>Loading...</div></main><script>fetch('/openapi.json').then(r=>r.json()).then(s=>{"
                         "let h='';for(const[p,ops]of Object.entries(s.paths||{}))for(const[m,i]of Object.entries(ops))"
                         "h+=`<div class='sf-card' style='margin:8px 0;padding:10px 14px;font-family:var(--sf-mono);font-size:12.5px;'><span class='sf-pill sf-pill-accent'>${m.toUpperCase()}</span> <b>${p}</b> — ${i.summary||''}</div>`;"
                         "document.getElementById('list').innerHTML=h;});</script></body></html>"

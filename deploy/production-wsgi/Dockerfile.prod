@@ -1,16 +1,27 @@
-# SignalForge Kit — Hardened Production Container (Non-Root, Gunicorn PEP 3333 WSGI)
-FROM python:3.12-slim
+# SignalForge Kit — Hardened Multi-Stage Production Container (Non-Root, Gunicorn PEP 3333 WSGI)
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir gunicorn "psycopg[binary]"
+
+FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
     PORT=8000 \
     SIGNALFORGE_DATA_DIR=/var/lib/signalforge/data
 
 WORKDIR /app
+COPY --from=builder /opt/venv /opt/venv
 COPY . /app
 
-RUN pip install --no-cache-dir gunicorn "psycopg[binary]" \
-    && useradd --create-home --uid 10001 sfuser \
+RUN useradd --create-home --uid 10001 sfuser \
     && mkdir -p /var/lib/signalforge/data \
     && chown -R sfuser:sfuser /app /var/lib/signalforge
 
@@ -18,6 +29,6 @@ USER sfuser
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"
 
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "4", "--timeout", "30", "--max-requests", "2000", "--max-requests-jitter", "200", "deploy.production-wsgi.gunicorn_wsgi:application"]

@@ -12,13 +12,16 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
   app:
     build:
       context: ../..
       dockerfile: deploy/production-wsgi/Dockerfile.prod
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     env_file:
       - .env.production
     environment:

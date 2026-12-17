@@ -1,7 +1,7 @@
 {
   "schema": "signalforge.industrial_test_certificate.v1",
   "tier1_ast_modularity": {
-    "modules_audited": 45,
+    "modules_audited": 46,
     "third_party_imports": 0,
     "bci_leaks": 0
   },
@@ -28,12 +28,12 @@
   "tier5_concurrency_fuzz_chaos_dr": {
     "concurrent_threads": 24,
     "concurrent_uploads": 72,
-    "hammer_elapsed_ms": 1465.7,
+    "hammer_elapsed_ms": 11284.2,
     "fuzz_cases_zero_500": 5,
     "rate_limit_exact": true,
     "chaos_dr_restored_100pct": true
   },
-  "total_elapsed_sec": 11.56,
+  "total_elapsed_sec": 21.31,
   "verdict": "INDUSTRIAL_GRADE_PASS",
-  "certificate_sha256": "2a96f2e129483b4de208326a90b20b0d7833daded2f5a72b6969ab422ca445f7"
+  "certificate_sha256": "988f658f8fba893fda662dde33be37f91cb0fc1d2237570a29e60fdd608808b0"
 }

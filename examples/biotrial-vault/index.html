@@ -441,11 +441,12 @@ Robert Chen,1974-09-03,94.1,pass`;
     }
     function refreshCiSnippets() {
       const thrStr = JSON.stringify(activeThresholds);
+      const curlPayload = JSON.stringify({ csv_text: "...", thresholds: activeThresholds });
       const ciEl = document.getElementById("ciCmdPre");
       const cuEl = document.getElementById("curlCmdPre");
       const pyEl = document.getElementById("pyCmdPre");
       if (ciEl) ciEl.textContent = "signalforge gate --slug biotrial-vault --template compliance --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
-      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '{"csv_text":"...","thresholds":" + thrStr + "}'";
+      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '" + curlPayload + "'";
       if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@biotrial-vault.io', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
     }
     async function copySnippet(preId, btn) {

@@ -450,11 +450,12 @@ REQ-002,3.4,43.6,0`;
     }
     function refreshCiSnippets() {
       const thrStr = JSON.stringify(activeThresholds);
+      const curlPayload = JSON.stringify({ csv_text: "...", thresholds: activeThresholds });
       const ciEl = document.getElementById("ciCmdPre");
       const cuEl = document.getElementById("curlCmdPre");
       const pyEl = document.getElementById("pyCmdPre");
       if (ciEl) ciEl.textContent = "signalforge gate --slug medreg-check --template compliance --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
-      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '{"csv_text":"...","thresholds":" + thrStr + "}'";
+      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '" + curlPayload + "'";
       if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@medreg-check.io', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
     }
     async function copySnippet(preId, btn) {

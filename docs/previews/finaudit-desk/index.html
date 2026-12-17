@@ -27,6 +27,9 @@
   --sf-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sf-hit: 44px;
 }
+html, body { overflow-x: clip; max-width: 100%; }
+.sf-wrap, .sf-card, .sf-plate, .sf-table-wrap { max-width: 100%; box-sizing: border-box; }
+.sf-table-wrap, .sf-plate { overflow-x: auto; }
 
 [data-theme="dark"] {
   --sf-bg: #1c1815;
@@ -1054,11 +1057,12 @@ TX-4020,6411025,6411024`;
     }
     function refreshCiSnippets() {
       const thrStr = JSON.stringify(activeThresholds);
+      const curlPayload = JSON.stringify({ csv_text: "...", thresholds: activeThresholds });
       const ciEl = document.getElementById("ciCmdPre");
       const cuEl = document.getElementById("curlCmdPre");
       const pyEl = document.getElementById("pyCmdPre");
       if (ciEl) ciEl.textContent = "signalforge gate --slug finaudit-desk --template finance --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
-      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '{"csv_text":"...","thresholds":" + thrStr + "}'";
+      if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '" + curlPayload + "'";
       if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@finaudit-desk.io', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
     }
     async function copySnippet(preId, btn) {

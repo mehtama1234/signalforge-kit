@@ -13,6 +13,45 @@ import uuid
 from typing import Any, Dict, Optional
 
 
+import threading
+
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+
+
+class CircuitBreaker:
+    """Thread-safe wire-level circuit breaker (closed -> open -> half_open -> closed)."""
+
+    def __init__(self, failure_threshold: int = 3, recovery_timeout: float = 0.5) -> None:
+        self.failure_threshold = max(1, int(failure_threshold))
+        self.recovery_timeout = max(0.05, float(recovery_timeout))
+        self._lock = threading.Lock()
+        self._failures = 0
+        self._state = "closed"
+        self._opened_at = 0.0
+
+    @property
+    def state(self) -> str:
+        with self._lock:
+            if self._state == "open" and (time.time() - self._opened_at) >= self.recovery_timeout:
+                self._state = "half_open"
+            return self._state
+
+    def allow_request(self) -> bool:
+        return self.state in ("closed", "half_open")
+
+    def record_success(self) -> None:
+        with self._lock:
+            self._failures = 0
+            self._state = "closed"
+
+    def record_failure(self) -> None:
+        with self._lock:
+            self._failures += 1
+            if self._failures >= self.failure_threshold:
+                self._state = "open"
+                self._opened_at = time.time()
+
+
 def deliver_signed_webhook(
     url: str,
     secret: str,
@@ -21,8 +60,9 @@ def deliver_signed_webhook(
     payload: Dict[str, Any],
     max_attempts: int = 3,
     timeout: float = 5.0,
+    circuit_breaker: Optional[CircuitBreaker] = None,
 ) -> Dict[str, Any]:
-    """POST a canonical JSON webhook payload signed with X-SignalForge-Signature: sha256=<hex> with retry backoff."""
+    """POST a canonical JSON webhook payload signed with X-SignalForge-Signature: sha256=<hex> with 429/503 backoff & circuit breaker."""
     envelope = {
         "event_id": f"evt_{uuid.uuid4().hex[:12]}",
         "event_type": event_type,
@@ -33,6 +73,16 @@ def deliver_signed_webhook(
     raw = json.dumps(envelope, sort_keys=True).encode("utf-8")
     sig = "sha256=" + hmac.new(secret.encode("utf-8"), raw, hashlib.sha256).hexdigest()
 
+    if circuit_breaker is not None and not circuit_breaker.allow_request():
+        return {
+            "delivered": False,
+            "status_code": 0,
+            "attempts": 0,
+            "event_id": envelope["event_id"],
+            "signature_header": sig,
+            "error": "circuit_breaker_open",
+        }
+
     parsed = urllib.parse.urlparse(url)
     scheme = parsed.scheme or "http"
     host = parsed.hostname or "127.0.0.1"
@@ -42,7 +92,9 @@ def deliver_signed_webhook(
 
     last_status = 0
     last_error = ""
+    attempts_made = 0
     for attempt in range(1, max(1, int(max_attempts)) + 1):
+        attempts_made = attempt
         conn = conn_cls(host, port, timeout=timeout)
         try:
             conn.request(
@@ -57,9 +109,12 @@ def deliver_signed_webhook(
                 },
             )
             resp = conn.getresponse()
+            retry_after = resp.getheader("Retry-After")
             resp.read()
             last_status = int(resp.status)
             if 200 <= last_status < 300:
+                if circuit_breaker is not None:
+                    circuit_breaker.record_success()
                 return {
                     "delivered": True,
                     "status_code": last_status,
@@ -68,6 +123,17 @@ def deliver_signed_webhook(
                     "signature_header": sig,
                     "error": "",
                 }
+            last_error = f"http_{last_status}"
+            if last_status not in RETRYABLE_STATUSES:
+                break
+            if attempt < max_attempts:
+                delay = 0.05 * attempt
+                if retry_after:
+                    try:
+                        delay = min(1.0, max(0.01, float(retry_after)))
+                    except Exception:
+                        pass
+                time.sleep(delay)
         except Exception as exc:
             last_error = str(exc)
             if attempt < max_attempts:
@@ -75,10 +141,12 @@ def deliver_signed_webhook(
         finally:
             conn.close()
 
+    if circuit_breaker is not None:
+        circuit_breaker.record_failure()
     return {
         "delivered": False,
         "status_code": last_status,
-        "attempts": max_attempts,
+        "attempts": attempts_made,
         "event_id": envelope["event_id"],
         "signature_header": sig,
         "error": last_error,

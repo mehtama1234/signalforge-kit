@@ -55,7 +55,10 @@ async function main() {
 
     await page.goto(baseUrl, { waitUntil: "networkidle" });
 
-    // 1. Trigger a collision spike breach & seal run
+    // 1. Seal a passing safe cycle first, then trigger a collision spike breach (real PASS -> STOP diff)
+    await page.getByRole("button", { name: /Run Safe Cycle/i }).click();
+    await page.getByRole("button", { name: /Seal Black-Box Run/i }).click();
+    await page.waitForTimeout(400);
     await page.getByRole("button", { name: /Simulate Collision Spike/i }).click();
     await page.getByRole("button", { name: /Seal Black-Box Run/i }).click();
     await page.waitForFunction(() => document.getElementById("chkBreach")?.textContent?.includes("1. Breach Caught"), { timeout: 8000 });

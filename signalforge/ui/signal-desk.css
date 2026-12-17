@@ -20,6 +20,9 @@
   --sf-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sf-hit: 44px;
 }
+html, body { overflow-x: clip; max-width: 100%; }
+.sf-wrap, .sf-card, .sf-plate, .sf-table-wrap { max-width: 100%; box-sizing: border-box; }
+.sf-table-wrap, .sf-plate { overflow-x: auto; }
 
 [data-theme="dark"] {
   --sf-bg: #1c1815;

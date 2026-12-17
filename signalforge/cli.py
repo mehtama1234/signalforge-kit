@@ -189,12 +189,14 @@ def _scaffold_index_html(slug: str, name: str, template: str) -> str:
 
 def _scaffold_dockerfile(slug: str) -> str:
     return f"""FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8400
 WORKDIR /app
 COPY . /app
-RUN useradd -u 10001 -m appuser && chown -R appuser:appuser /app
-USER 10001
-ENV PORT=8400
+RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /app
+USER appuser
 EXPOSE 8400
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \\
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8400/readyz', timeout=3)"
 CMD ["python", "app.py"]
 """
 
@@ -317,6 +319,22 @@ def cmd_worker(args: argparse.Namespace) -> int:
             time.sleep(max(0.5, float(args.interval)))
     finally:
         ob.close()
+
+
+def cmd_migrate(args: argparse.Namespace) -> int:
+    from signalforge.migrations import SchemaMigrator
+
+    mig = SchemaMigrator(Path(args.db).resolve())
+    try:
+        if args.action == "status":
+            print(json.dumps(mig.status(), indent=2))
+        elif args.action == "upgrade":
+            print(json.dumps(mig.upgrade(target=args.target), indent=2))
+        elif args.action == "downgrade":
+            print(json.dumps(mig.downgrade(target=0 if args.target is None else args.target), indent=2))
+        return 0
+    finally:
+        mig.close()
 
 
 def cmd_gate(args: argparse.Namespace) -> int:
@@ -1195,6 +1213,12 @@ def main(argv: list[str] | None = None) -> int:
     p_wrk.add_argument("--interval", type=float, default=5.0, help="Polling interval in seconds when running continuously")
     p_wrk.add_argument("--limit", type=int, default=25, help="Max events per batch")
     p_wrk.set_defaults(func=cmd_worker)
+
+    p_mig = sub.add_parser("migrate", help="Reversible SQLite schema migrations (status | upgrade | downgrade)")
+    p_mig.add_argument("action", choices=["status", "upgrade", "downgrade"])
+    p_mig.add_argument("--db", required=True, help="Path to .sqlite3 database")
+    p_mig.add_argument("--target", type=int, default=None, help="Optional target schema version")
+    p_mig.set_defaults(func=cmd_migrate)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

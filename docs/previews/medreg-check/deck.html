@@ -27,6 +27,9 @@
   --sf-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sf-hit: 44px;
 }
+html, body { overflow-x: clip; max-width: 100%; }
+.sf-wrap, .sf-card, .sf-plate, .sf-table-wrap { max-width: 100%; box-sizing: border-box; }
+.sf-table-wrap, .sf-plate { overflow-x: auto; }
 
 [data-theme="dark"] {
   --sf-bg: #1c1815;
@@ -641,7 +644,7 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
           <span class="sf-eyebrow">MedReg Check (FDA &amp; ISO 13485) · Slide 01 / 12</span>
           <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">01</span>
         </div>
-        <h2 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">MedReg Check (FDA &amp; ISO 13485)</h2>
+        <h1 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);margin-bottom:14px;">MedReg Check (FDA &amp; ISO 13485)</h1>
         <p class="sf-lead" style="font-size:19px;color:var(--sf-ink);">Check every compliance file before it ships — built for Enterprise Engineering &amp; QA/RA Teams.</p>
             <figure class="sf-plate">
       <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Medical device bench test waveform to design history file schematic" style="display:block;max-width:920px;margin:0 auto;">
