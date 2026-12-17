@@ -35,9 +35,10 @@ import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 import { PilotPricingPage } from "./pages/PilotPricingPage";
 import { SecurityTrustPage } from "./pages/SecurityTrustPage";
 import { ToolchainPage } from "./pages/ToolchainPage";
+import { WhitepaperPage } from "./pages/WhitepaperPage";
 
-type PageId = VerticalId | "toolchain" | "security" | "pricing";
-const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "security", "pricing"];
+type PageId = VerticalId | "toolchain" | "security" | "pricing" | "whitepaper";
+const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "security", "pricing", "whitepaper"];
 
 function readInitialPage(): PageId {
   const hash = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase() as PageId;
@@ -354,6 +355,9 @@ export function App() {
           <button type="button" className="sfs-pill-btn" aria-current={active === "pricing" ? "page" : undefined} onClick={() => setActive("pricing")}>
             Pricing
           </button>
+          <button type="button" className="sfs-pill-btn" aria-current={active === "whitepaper" ? "page" : undefined} onClick={() => setActive("whitepaper")}>
+            Whitepaper
+          </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setTourStep((v) => (v === null ? 0 : null))}>
             {tourStep === null ? "Tour" : "End tour"}
           </button>
@@ -382,7 +386,9 @@ export function App() {
                 ? "Security & Proof · Live Postgres 16 RLS, Self-Approval 403 & Zero-PyPI Audit"
                 : active === "pricing"
                   ? "Pilot & Pricing · Open Core ($0) · 21-Day Pilot ($1,800/mo) · Full Platform ($4,500/mo)"
-                  : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
+                  : active === "whitepaper"
+                    ? "Whitepaper & Empirical Audit · 46 Zero-PyPI Modules · 29.5 ms p50 · 5 Verified Tracks"
+                    : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
         </span>
         <span>Solid ink = computer verified · Dashed hatch = waiting on specialist · Double rust rule = stopped</span>
       </div>
@@ -786,6 +792,13 @@ export function App() {
               downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
             }
           />
+        ) : active === "whitepaper" ? (
+          <WhitepaperPage
+            onNavigate={(page) => setActive(page)}
+            onDownloadWhitepaperPdf={(filename, title, verdict, lines) =>
+              downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
+            }
+          />
         ) : (
           activeStartup && (
             <>
@@ -1168,6 +1181,7 @@ export function App() {
               <button type="button" onClick={() => setActive("toolchain")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Toolchain &amp; CLI Gate</button>
               <button type="button" onClick={() => setActive("security")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Security &amp; RLS Proof</button>
               <button type="button" onClick={() => setActive("pricing")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Pilot &amp; Pricing</button>
+              <button type="button" onClick={() => setActive("whitepaper")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Whitepaper &amp; Audit</button>
               <button type="button" onClick={() => setShowDeck(true)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-rust)", fontWeight: 600, fontSize: 13 }}>Open 10-Slide Deck →</button>
             </div>
           </div>
