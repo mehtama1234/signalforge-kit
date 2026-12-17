@@ -21,6 +21,7 @@ import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
 import { AuditorQuestionCards } from "./components/AuditorQuestionCards";
 import { CertificatePreview } from "./components/CertificatePreview";
 import { ChainVisualizer } from "./components/ChainVisualizer";
+import { CommandPaletteModal, type PaletteAction } from "./components/CommandPaletteModal";
 import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
 import { GuidedTourBar } from "./components/GuidedTourBar";
 import { PilotSavingsCalculator } from "./components/PilotSavingsCalculator";
@@ -32,13 +33,14 @@ import { FinAuditExperience } from "./verticals/FinAuditExperience";
 import { IotTelemetryExperience } from "./verticals/IotTelemetryExperience";
 import { MedRegExperience } from "./verticals/MedRegExperience";
 import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
+import { LiveOpsPage } from "./pages/LiveOpsPage";
 import { PilotPricingPage } from "./pages/PilotPricingPage";
 import { SecurityTrustPage } from "./pages/SecurityTrustPage";
 import { ToolchainPage } from "./pages/ToolchainPage";
 import { WhitepaperPage } from "./pages/WhitepaperPage";
 
-type PageId = VerticalId | "toolchain" | "security" | "pricing" | "whitepaper";
-const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "security", "pricing", "whitepaper"];
+type PageId = VerticalId | "toolchain" | "security" | "pricing" | "whitepaper" | "ops";
+const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "security", "pricing", "whitepaper", "ops"];
 
 function readInitialPage(): PageId {
   const hash = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase() as PageId;
@@ -130,6 +132,7 @@ export function App() {
   const [bioRawPhiBlocked, setBioRawPhiBlocked] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
   const [showDeck, setShowDeck] = useState(false);
+  const [showPalette, setShowPalette] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [csvDropMsg, setCsvDropMsg] = useState("");
 
@@ -187,11 +190,17 @@ export function App() {
   useEffect(() => {
     const order: PageId[] = VALID_PAGES;
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setShowPalette((v) => !v);
+        return;
+      }
       const tag = (document.activeElement as HTMLElement | null)?.tagName || "";
       if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
       if (e.key === "Escape") {
         setShowLegend(false);
         setShowDeck(false);
+        setShowPalette(false);
         setTourStep(null);
         return;
       }
@@ -358,6 +367,12 @@ export function App() {
           <button type="button" className="sfs-pill-btn" aria-current={active === "whitepaper" ? "page" : undefined} onClick={() => setActive("whitepaper")}>
             Whitepaper
           </button>
+          <button type="button" className="sfs-pill-btn" aria-current={active === "ops" ? "page" : undefined} onClick={() => setActive("ops")}>
+            Ops
+          </button>
+          <button type="button" className="sfs-pill-btn" onClick={() => setShowPalette(true)}>
+            ⌘K
+          </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setTourStep((v) => (v === null ? 0 : null))}>
             {tourStep === null ? "Tour" : "End tour"}
           </button>
@@ -388,7 +403,9 @@ export function App() {
                   ? "Pilot & Pricing · Open Core ($0) · 21-Day Pilot ($1,800/mo) · Full Platform ($4,500/mo)"
                   : active === "whitepaper"
                     ? "Whitepaper & Empirical Audit · 46 Zero-PyPI Modules · 29.5 ms p50 · 5 Verified Tracks"
-                    : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
+                    : active === "ops"
+                      ? "Live Ops Control Room · /healthz · /readyz · 8-Week Trends · HMAC-SHA256 Webhooks"
+                      : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
         </span>
         <span>Solid ink = computer verified · Dashed hatch = waiting on specialist · Double rust rule = stopped</span>
       </div>
@@ -799,6 +816,8 @@ export function App() {
               downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
             }
           />
+        ) : active === "ops" ? (
+          <LiveOpsPage onNavigate={(page) => setActive(page)} />
         ) : (
           activeStartup && (
             <>
@@ -1182,6 +1201,7 @@ export function App() {
               <button type="button" onClick={() => setActive("security")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Security &amp; RLS Proof</button>
               <button type="button" onClick={() => setActive("pricing")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Pilot &amp; Pricing</button>
               <button type="button" onClick={() => setActive("whitepaper")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Whitepaper &amp; Audit</button>
+              <button type="button" onClick={() => setActive("ops")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Live Ops Control Room</button>
               <button type="button" onClick={() => setShowDeck(true)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-rust)", fontWeight: 600, fontSize: 13 }}>Open 10-Slide Deck →</button>
             </div>
           </div>
@@ -1253,6 +1273,29 @@ export function App() {
           setActive(id);
           setSelfWarn("");
         }}
+      />
+
+      <CommandPaletteModal
+        open={showPalette}
+        onClose={() => setShowPalette(false)}
+        actions={
+          [
+            { id: "showcase", group: "Platform", title: "Platform Showcase Hub", subtitle: "All 5 products, SankeyFlow, Waterfall, Calculator & Pilot Planner", shortcut: "#showcase", run: () => setActive("showcase") },
+            { id: "robosafe", group: "Workbench", title: "RoboSafe Gate · Factory Robots", subtitle: "Interactive 6-axis wrist cutaway & 150 N stop wall", shortcut: "#robosafe", run: () => setActive("robosafe") },
+            { id: "finaudit", group: "Workbench", title: "FinAudit Desk · Company Books", subtitle: "$0.00 exact cent ledger match & 4-desk sign-off", shortcut: "#finaudit", run: () => setActive("finaudit") },
+            { id: "iot", group: "Workbench", title: "IoT Telemetry QC · Room Sensors", subtitle: "6-sensor map, 2% drift quarantine & 24-hour HeatGrid", shortcut: "#iot", run: () => setActive("iot") },
+            { id: "medreg", group: "Workbench", title: "MedReg Check · Medical Wearables", subtitle: "Clickable patch cutaway, 41.0 °C heat cap & FDA boundaries", shortcut: "#medreg", run: () => setActive("medreg") },
+            { id: "biotrial", group: "Workbench", title: "BioTrial Vault · Clinical Studies", subtitle: "Live browser-local name/DOB/SSN scrubber (0 bytes PHI)", shortcut: "#biotrial", run: () => setActive("biotrial") },
+            { id: "toolchain", group: "Platform", title: "Toolchain & CLI Worktools", subtitle: "Interactive signalforge gate CLI, Exit 0/2 simulator & Python SDK", shortcut: "#toolchain", run: () => setActive("toolchain") },
+            { id: "security", group: "Platform", title: "Security & Isolation Proof", subtitle: "Live Postgres 16 RLS 403 wall & 6-control audit matrix", shortcut: "#security", run: () => setActive("security") },
+            { id: "pricing", group: "Platform", title: "Pilot & Pricing", subtitle: "$0 Open Core, 21-Day Pilot & downloadable PDF Scope Builder", shortcut: "#pricing", run: () => setActive("pricing") },
+            { id: "whitepaper", group: "Platform", title: "Whitepaper & Empirical Audit", subtitle: "29.5 ms burst latency BarCharts, 5-Track audit & monograph PDF", shortcut: "#whitepaper", run: () => setActive("whitepaper") },
+            { id: "ops", group: "Platform", title: "Live Ops Control Room", subtitle: "8-week SparkTable across all 5 engines & HMAC-SHA256 webhook test", shortcut: "#ops", run: () => setActive("ops") },
+            { id: "deck", group: "Quick Action", title: "Open 10-Slide Plain-English Deck", subtitle: "Keyboard-navigable executive deck with Print All Slides", shortcut: "p", run: () => setShowDeck(true) },
+            { id: "tour", group: "Quick Action", title: "Start 4-Step Guided Tour", subtitle: "Walk through Cutaway → Fault Test → Tamper Check → 2-Person Stamps", shortcut: "t", run: () => setTourStep(0) },
+            { id: "theme", group: "Quick Action", title: darkMode ? "Switch to Paper Light Mode" : "Switch to Warm Dark Mode", subtitle: "Toggle native signal-desk-ui research-dark theme", shortcut: "d", run: toggleTheme }
+          ] as PaletteAction[]
+        }
       />
     </div>
   );
