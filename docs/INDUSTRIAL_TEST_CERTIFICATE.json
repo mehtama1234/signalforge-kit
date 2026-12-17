@@ -28,12 +28,12 @@
   "tier5_concurrency_fuzz_chaos_dr": {
     "concurrent_threads": 24,
     "concurrent_uploads": 72,
-    "hammer_elapsed_ms": 1128.6,
+    "hammer_elapsed_ms": 974.4,
     "fuzz_cases_zero_500": 5,
     "rate_limit_exact": true,
     "chaos_dr_restored_100pct": true
   },
-  "total_elapsed_sec": 10.29,
+  "total_elapsed_sec": 8.88,
   "verdict": "INDUSTRIAL_GRADE_PASS",
-  "certificate_sha256": "4ee26e6fd31ed790486e0cb42159b3373e386f8d799e86a3b73c5e28cc6e970e"
+  "certificate_sha256": "967f231d8b561d9d33ada3aef907724e4cdf4bfd6aa681af3c14eda71898e190"
 }

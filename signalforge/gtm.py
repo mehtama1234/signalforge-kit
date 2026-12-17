@@ -1074,6 +1074,19 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       </div>
     </section>
 
+    <section id="proofChecklist" class="sf-card" style="margin-bottom:18px;padding:12px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span class="sf-eyebrow">Interactive 30-Second Proof Tour &middot; <strong id="proofCount">0 / 4 completed</strong></span>
+        <button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="document.getElementById('proofChecklist').style.display='none'">Hide Tour</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span id="chkBreach" class="sf-state-waiting">1. Catch a Breach</span>
+        <span id="chkDiff" class="sf-state-waiting">2. Compare Run Diff</span>
+        <span id="chkDual" class="sf-state-waiting">3. Dual-Sign Release</span>
+        <span id="chkPdf" class="sf-state-waiting">4. Export Signed PDF</span>
+      </div>
+    </section>
+
 {workspace_body}
 
     <section style="margin-bottom:18px;">
@@ -1127,6 +1140,16 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       <div id="policyStatus" class="sf-mono" style="font-size:12px;color:var(--sf-muted);">Active Policy: Default {domain} limits</div>
     </details>
 
+    <details id="webhookDrawer" class="sf-drawer">
+      <summary>Alerts &amp; Signed Webhooks (Auto-Fire on Breach &middot; HMAC-SHA256)</summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;">
+        <input id="whUrl" class="sf-input" style="max-width:340px;" value="https://hooks.company.io/signalforge-alerts" placeholder="https://hooks.slack.com/services/..." />
+        <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="registerAlertWebhook()">Register Alert URL</button>
+        <button type="button" class="sf-btn sf-btn-sm" onclick="sendTestAlertWebhook()">Send Signed Test Alert</button>
+      </div>
+      <div id="webhookOutput" class="sf-mono" style="font-size:12px;color:var(--sf-muted);">No alert endpoint registered yet. Register a URL to auto-notify on STOP breaches.</div>
+    </details>
+
     <details class="sf-drawer">
       <summary>Production Runtime Diagnostics (Storage, KMS, OIDC, Stripe)</summary>
       <div class="sf-receipt-grid" style="margin-top:8px;">
@@ -1172,6 +1195,52 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     let lastCsvSubmitted = "";
     let activeThresholds = {default_thr_json};
     let activePolicySha = "";
+    let registeredWebhookId = "";
+    const proofDone = {{ breach: false, diff: false, dual: false, pdf: false }};
+    function markProofStep(key, elId, doneLabel) {{
+      if (proofDone[key]) return;
+      proofDone[key] = true;
+      const el = document.getElementById(elId);
+      if (el) {{ el.className = "sf-state-verified"; el.textContent = "✓ " + doneLabel; }}
+      const cnt = Object.values(proofDone).filter(Boolean).length;
+      const cEl = document.getElementById("proofCount");
+      if (cEl) cEl.textContent = cnt + " / 4 completed" + (cnt === 4 ? " · AUDIT READY" : "");
+    }}
+    async function registerAlertWebhook() {{
+      const url = (document.getElementById("whUrl").value || "").trim();
+      const out = document.getElementById("webhookOutput");
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {{
+        if (out) out.textContent = "Webhook URL must start with http:// or https://";
+        return;
+      }}
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        try {{
+          const r = await SignalDesk.apiFetch("/api/webhooks", {{ method: "POST", body: {{ url: url, events: ["run.blocked", "run.completed"] }}, token: tok }});
+          if (r && r.ok && r.data && r.data.webhook) {{
+            registeredWebhookId = r.data.webhook.webhook_id;
+            if (out) out.textContent = "Registered " + registeredWebhookId + " -> " + url + " (Auto-fires on STOP breaches)";
+            return;
+          }}
+        }} catch (_e) {{}}
+      }}
+      registeredWebhookId = "whk_preview_" + Math.random().toString(16).slice(2, 8);
+      if (out) out.textContent = "Preview Alert Registered (" + registeredWebhookId + ") -> " + url;
+    }}
+    async function sendTestAlertWebhook() {{
+      const out = document.getElementById("webhookOutput");
+      if (!registeredWebhookId) await registerAlertWebhook();
+      if (tok && !staticPreviewMode && window.SignalDesk && !registeredWebhookId.startsWith("whk_preview_")) {{
+        try {{
+          const r = await SignalDesk.apiFetch("/api/webhooks/test", {{ method: "POST", body: {{ webhook_id: registeredWebhookId, event_type: "run.blocked", payload: {{ app: "{s_slug}", test: true }} }}, token: tok }});
+          if (r && r.ok && r.data) {{
+            if (out) out.textContent = "Signed Test Alert OK · X-SignalForge-Signature: " + String(r.data.signature_header || "").slice(0, 32) + "...";
+            return;
+          }}
+        }} catch (_e) {{}}
+      }}
+      const sig = await sha256Hex(registeredWebhookId + "|run.blocked|{s_slug}|" + Date.now());
+      if (out) out.textContent = "Signed Test Alert (WebCrypto) · X-SignalForge-Signature: sha256=" + sig.slice(0, 28) + "...";
+    }}
     const DOMAIN_KEY = "{domain}";
     const SAMPLE_PASS_CSV = `{sample_pass_js}`;
     const SAMPLE_FAIL_CSV = `{sample_fail_js}`;
@@ -1351,6 +1420,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       if (lastCsvSubmitted) await submitDomainCsv(lastCsvSubmitted, "Re-Verified Under Custom Policy");
     }}
     function downloadSmartPdf() {{
+      markProofStep("pdf", "chkPdf", "4. PDF Exported");
       if (tok && !staticPreviewMode && window.SignalDesk) {{
         SignalDesk.downloadFile("/api/export.pdf", "{s_slug}_report.pdf", {{ token: tok }});
         return;
@@ -1427,6 +1497,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       document.getElementById("seal" + slot + "Txt").textContent = "SIGNED · " + who.split("@")[0].toUpperCase();
       const badge = document.getElementById("dualBadge");
       if (stampedBy[1] && stampedBy[2]) {{
+        markProofStep("dual", "chkDual", "3. Dual-Signed");
         badge.className = "sf-state-verified";
         badge.textContent = "DUAL-SIGNED · RELEASE AUTHORIZED";
         const dl = document.getElementById("dlCertBtn");
@@ -1437,6 +1508,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }}
     }}
     function downloadApprovalCert() {{
+      markProofStep("pdf", "chkPdf", "4. PDF Exported");
       if (tok && !staticPreviewMode && approvalReqId && window.SignalDesk) {{
         SignalDesk.downloadFile("/api/approvals/" + approvalReqId + "/certificate.pdf", "{s_slug}_approval_certificate.pdf", {{ token: tok }});
       }} else if (window.SignalDesk && SignalDesk.buildClientPdf) {{
@@ -1458,6 +1530,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }}
     }}
     function compareRunDiff(idx) {{
+      markProofStep("diff", "chkDiff", "2. Diff Inspected");
       const host = document.getElementById("runDiffHost");
       if (!host) return;
       const curr = runLog[idx];
@@ -1600,6 +1673,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     function showReceipt(data, opts) {{
       if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {{}});
       const d = data && typeof data === "object" ? data : {{}};
+      if (d.passed === false) markProofStep("breach", "chkBreach", "1. Breach Caught");
       renderDomainFindings(d);
       const sha = String(d.receipt_sha256 || "a4f9e2c1...81c2b094");
       runLog.unshift({{

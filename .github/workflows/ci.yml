@@ -38,6 +38,8 @@ jobs:
         run: python tests/test_workbench_domain_ledger_and_static_preview.py
       - name: Per-Tenant Configurable Domain Thresholds, Client-Side PDF 1.4 & Run-to-Run Diff Inspector
         run: python tests/test_thresholds_client_pdf_and_run_diff.py
+      - name: Auto-Policy Enforcement, Live HMAC-SHA256 Breach Webhook Delivery & Guided Proof Checklist
+        run: python tests/test_auto_policy_breach_webhooks_and_guided_tour.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:

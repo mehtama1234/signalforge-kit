@@ -57,6 +57,7 @@ from pathlib import Path
 from typing import Any, Dict, Tuple
 
 from signalforge import SaaSApp, TenantStore
+from signalforge.delivery import deliver_signed_webhook
 from signalforge.domain_engines import evaluate_domain_csv
 from signalforge.wsgi import build_wsgi_app
 
@@ -76,12 +77,43 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
     csv_text = str(body.get("csv_text") or "")
     if not csv_text.strip():
         return 400, {{"ok": False, "error": "provide_csv_text"}}
-    result = evaluate_domain_csv("{slug}", "{template}", csv_text)
+    tid = str(claims["tenant_id"])
+    saved_pol = store.get_tenant_policy(tid)
+    eff_thr = body.get("thresholds") if isinstance(body.get("thresholds"), dict) else (saved_pol["thresholds"] if saved_pol else None)
+    result = evaluate_domain_csv("{slug}", "{template}", csv_text, thresholds=eff_thr)
     if result.get("error") == "empty_csv":
         return 400, {{"ok": False, "error": "empty_csv"}}
     passed = bool(result["passed"])
-    rec = store.record_run(str(claims["tenant_id"]), str(claims["sub"]), "{slug}_csv_audit", {{"rows": result["row_count"]}}, result, passed)
-    return 200, {{"ok": True, "run_id": rec["run_id"], "receipt_sha256": rec["receipt_sha256"], "passed": passed, "analysis": result}}
+    rec = store.record_run(tid, str(claims["sub"]), "{slug}_csv_audit", {{"rows": result["row_count"], "policy_sha256": result.get("policy_sha256", "")}}, result, passed)
+    alerts_triggered = []
+    if not passed:
+        for wh in store.list_webhooks(tid):
+            if not wh.get("active", True):
+                continue
+            wid = str(wh["webhook_id"])
+            ev_payload = {{"app": "{slug}", "run_id": rec["run_id"], "receipt_sha256": rec["receipt_sha256"], "findings": result.get("findings", [])[:5]}}
+            signed = store.sign_webhook_test(tid, wid, "run.blocked", ev_payload)
+            if signed:
+                alert_entry = {{"webhook_id": wid, "event_type": "run.blocked", "signature_header": signed["signature_header"], "delivered": False}}
+                if str(wh.get("url", "")).startswith("http://127.0.0.1") or os.environ.get("SF_AUTO_DELIVER_WEBHOOKS") == "1":
+                    full_wh = store.get_webhook_with_secret(tid, wid)
+                    if full_wh:
+                        dlv = deliver_signed_webhook(full_wh["url"], full_wh["secret"], tid, "run.blocked", ev_payload, max_attempts=1, timeout=2.0)
+                        store.record_webhook_delivery(tid, wid, "run.blocked", dlv["delivered"], dlv["status_code"], dlv["attempts"], dlv["error"])
+                        alert_entry["delivered"] = bool(dlv["delivered"])
+                        alert_entry["status_code"] = int(dlv["status_code"])
+                alerts_triggered.append(alert_entry)
+    return 200, {{
+        "ok": True,
+        "run_id": rec["run_id"],
+        "receipt_sha256": rec["receipt_sha256"],
+        "passed": passed,
+        "failed_rows": result.get("failed_rows", 0),
+        "findings": result.get("findings", []),
+        "policy_sha256": result.get("policy_sha256", ""),
+        "alerts_triggered": alerts_triggered,
+        "analysis": result,
+    }}
 
 
 def create_wsgi_app():
