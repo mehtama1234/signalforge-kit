@@ -14,10 +14,11 @@ import {
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
-import { Dumbbell, SankeyFlow } from "@mehtama1234/signal-desk-ui/charts";
+import { Dumbbell, SankeyFlow, TwoByTwo, Waterfall } from "@mehtama1234/signal-desk-ui/charts";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
 import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
+import { CertificatePreview } from "./components/CertificatePreview";
 import { ChainVisualizer } from "./components/ChainVisualizer";
 import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
 import { GuidedTourBar } from "./components/GuidedTourBar";
@@ -493,6 +494,60 @@ export function App() {
               />
             </Card>
 
+            <Card title="Where a 72-hour manual robot check goes — step by step" kicker="Every hour removed, accounted for honestly">
+              <Waterfall
+                title="From 72 manual hours down to 4 hours with SignalForge (exact sum)"
+                build="from-whole"
+                unit="hours"
+                initialPick={0}
+                pickPanel
+                textToggle
+                total={{
+                  label: "Manual spreadsheet review",
+                  short: "Manual",
+                  value: 72,
+                  status: "illustrative",
+                  note: "Typical hours spent by hand checking a robot software update before SignalForge."
+                }}
+                steps={[
+                  {
+                    label: "Copying & cleaning CSV files",
+                    short: "File prep",
+                    change: -28,
+                    status: "reading",
+                    note: "Drop one file once — no reformatting columns across five spreadsheets."
+                  },
+                  {
+                    label: "Checking every row by eye",
+                    short: "Rule math",
+                    change: -22,
+                    status: "reading",
+                    note: "Computer checks all 6 joints and stop times in 0.03 seconds."
+                  },
+                  {
+                    label: "Chasing email & chat approvals",
+                    short: "Sign-offs",
+                    change: -14,
+                    status: "reading",
+                    note: "Both named specialists stamp inside one shared release desk."
+                  },
+                  {
+                    label: "Building the auditor PDF",
+                    short: "PDF folder",
+                    change: -4,
+                    status: "reading",
+                    note: "One click prints the sealed PDF with the digital fingerprint attached."
+                  }
+                ]}
+                result={{
+                  label: "With SignalForge",
+                  value: 4,
+                  status: "public"
+                }}
+                checkNote="72 manual hours minus 68 hours automated leaves 4 hours of focused human review."
+              />
+            </Card>
+
             <Card title="Estimate hours and money saved for your own team" kicker="Interactive calculator · Adjust for your volume">
               <PilotSavingsCalculator />
             </Card>
@@ -525,6 +580,58 @@ export function App() {
                   setActive(id);
                   setSelfWarn("");
                 }}
+              />
+            </Card>
+
+            <Card title="Which product to pilot first — risk vs. frequency & setup" kicker="Drag the split lines or swap the bottom axis">
+              <TwoByTwo
+                title="All five SignalForge products mapped by mistake cost and team cadence"
+                example
+                exampleLabel="Pilot planner"
+                exampleNote="Illustrative placement — drag either split line to match your own company's risk bar."
+                yAxis={{
+                  id: "cost",
+                  name: "Cost of a missed mistake",
+                  low: "Minor rework",
+                  high: "Safety or legal halt",
+                  steps: ["Minor rework", "Delayed shift", "Audit finding", "Safety / legal halt"]
+                }}
+                xAxes={[
+                  {
+                    id: "freq",
+                    name: "How often checks run",
+                    low: "Quarterly",
+                    high: "Every hour",
+                    steps: ["Quarterly", "Monthly", "Weekly", "Every hour"],
+                    quadrants: {
+                      tl: "Automate & require 2 signers",
+                      tr: "Always-on live safety gate",
+                      bl: "Standard logbook check",
+                      br: "Fast background monitor"
+                    }
+                  },
+                  {
+                    id: "setup",
+                    name: "Ease of Week-1 setup",
+                    low: "Needs lab hook",
+                    high: "Zero-install browser",
+                    steps: ["Needs lab hook", "Connects to ERP", "Drop one CSV", "Zero-install browser"],
+                    quadrants: {
+                      tl: "High-value planned pilot",
+                      tr: "Start here in Week 1",
+                      bl: "Phase 2 rollout",
+                      br: "Quick team win"
+                    }
+                  }
+                ]}
+                axisLabels={{ freq: "How often checks run", setup: "Ease of Week-1 setup" }}
+                items={[
+                  { short: "RoboSafe", title: "RoboSafe · Factory robot updates (150 N wrist safety cap)", x: { freq: 2, setup: 2 }, y: 3 },
+                  { short: "FinAudit", title: "FinAudit · Quarter-end close ($0.00 exact cent match)", x: { freq: 0, setup: 1 }, y: 2 },
+                  { short: "IoT QC", title: "IoT QC · Cold-room & site sensors (2% drift pause)", x: { freq: 3, setup: 2 }, y: 1 },
+                  { short: "MedReg", title: "MedReg · Medical wearable patch (41.0 °C heat cap)", x: { freq: 1, setup: 0 }, y: 3 },
+                  { short: "BioTrial", title: "BioTrial · Clinical study privacy (0 patient names)", x: { freq: 2, setup: 3 }, y: 3 }
+                ]}
               />
             </Card>
 
@@ -704,6 +811,15 @@ export function App() {
                       );
                     })}
                   </div>
+                  <CertificatePreview
+                    startupName={activeStartup.name}
+                    runId={runs[0].runId}
+                    sha256={runs[0].sha256}
+                    roles={activeStartup.roles}
+                    stamps={stamps[activeStartup.id] || ["", ""]}
+                    blocked={liveBreach}
+                    summary={runs[0].summary}
+                  />
                 </Card>
 
                 <ScopeApproval
