@@ -32,6 +32,17 @@ import { FinAuditExperience } from "./verticals/FinAuditExperience";
 import { IotTelemetryExperience } from "./verticals/IotTelemetryExperience";
 import { MedRegExperience } from "./verticals/MedRegExperience";
 import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
+import { PilotPricingPage } from "./pages/PilotPricingPage";
+import { SecurityTrustPage } from "./pages/SecurityTrustPage";
+import { ToolchainPage } from "./pages/ToolchainPage";
+
+type PageId = VerticalId | "toolchain" | "security" | "pricing";
+const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "security", "pricing"];
+
+function readInitialPage(): PageId {
+  const hash = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase() as PageId;
+  return VALID_PAGES.includes(hash) ? hash : "showcase";
+}
 
 interface SealedRun {
   runId: string;
@@ -94,7 +105,14 @@ function downloadClientPdf(filename: string, title: string, verdict: string, sha
 }
 
 export function App() {
-  const [active, setActive] = useState<VerticalId>("showcase");
+  const [active, setActiveState] = useState<PageId>(readInitialPage);
+  const setActive = (next: PageId) => {
+    setActiveState(next);
+    if (window.location.hash !== `#${next}`) {
+      window.history.replaceState(null, "", `#${next}`);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  };
   const [techMode, setTechMode] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
@@ -155,12 +173,18 @@ export function App() {
   };
 
   const activeStartup: StartupConfig | null = useMemo(
-    () => (active === "showcase" ? null : STARTUPS.find((s) => s.id === active) || STARTUPS[0]),
+    () => (STARTUPS.find((s) => s.id === active) || null),
     [active]
   );
 
   useEffect(() => {
-    const order: VerticalId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial"];
+    const onHash = () => setActiveState(readInitialPage());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    const order: PageId[] = VALID_PAGES;
     const onKey = (e: KeyboardEvent) => {
       const tag = (document.activeElement as HTMLElement | null)?.tagName || "";
       if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
@@ -321,11 +345,20 @@ export function App() {
               {s.shortName}
             </button>
           ))}
+          <button type="button" className="sfs-pill-btn" aria-current={active === "toolchain" ? "page" : undefined} onClick={() => setActive("toolchain")}>
+            Toolchain
+          </button>
+          <button type="button" className="sfs-pill-btn" aria-current={active === "security" ? "page" : undefined} onClick={() => setActive("security")}>
+            Security
+          </button>
+          <button type="button" className="sfs-pill-btn" aria-current={active === "pricing" ? "page" : undefined} onClick={() => setActive("pricing")}>
+            Pricing
+          </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setTourStep((v) => (v === null ? 0 : null))}>
-            {tourStep === null ? "Tour (4 steps)" : "End tour"}
+            {tourStep === null ? "Tour" : "End tour"}
           </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setShowDeck(true)}>
-            Deck (10 slides)
+            Deck
           </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setTechMode((v) => !v)}>
             {techMode ? "Technical codes" : "Plain words"}
@@ -343,7 +376,13 @@ export function App() {
         <span>
           {activeStartup
             ? `Step 2 of 4 · ${activeStartup.name} (${techMode ? activeStartup.techKicker : activeStartup.plainKicker})`
-            : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
+            : active === "toolchain"
+              ? "Developer Toolchain · CLI Gate (Exit 0 / 2), Python SDK & CI/CD Integration"
+              : active === "security"
+                ? "Security & Proof · Live Postgres 16 RLS, Self-Approval 403 & Zero-PyPI Audit"
+                : active === "pricing"
+                  ? "Pilot & Pricing · Open Core ($0) · 21-Day Pilot ($1,800/mo) · Full Platform ($4,500/mo)"
+                  : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
         </span>
         <span>Solid ink = computer verified · Dashed hatch = waiting on specialist · Double rust rule = stopped</span>
       </div>
@@ -737,6 +776,16 @@ export function App() {
               <strong>What this platform does not replace:</strong> SignalForge automates deterministic rule checks, hash-chained logbooks, and dual-control certificates; licensed engineers, CPAs, Quality Leads, and Principal Investigators remain accountable for final sign-off.
             </BoundaryNote>
           </>
+        ) : active === "toolchain" ? (
+          <ToolchainPage />
+        ) : active === "security" ? (
+          <SecurityTrustPage />
+        ) : active === "pricing" ? (
+          <PilotPricingPage
+            onDownloadScopePdf={(filename, title, verdict, lines) =>
+              downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
+            }
+          />
         ) : (
           activeStartup && (
             <>
@@ -1085,6 +1134,45 @@ export function App() {
           )
         )}
       </main>
+
+      <footer
+        className="sfs-no-print"
+        style={{
+          borderTop: "1px solid var(--sd-rule, #d8cfc0)",
+          background: "var(--sd-card, #fbf7f0)",
+          padding: "28px 20px 36px",
+          marginTop: 24
+        }}
+      >
+        <div style={{ maxWidth: "var(--sfs-max)", margin: "0 auto", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 20 }}>
+          <div style={{ maxWidth: 360 }}>
+            <div style={{ fontFamily: "var(--sd-serif)", fontWeight: 700, fontSize: 16, marginBottom: 6 }}>
+              SignalForge Studio
+            </div>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--sd-muted, #5a5047)" }}>
+              One 46-module zero-dependency safety and audit engine powering five vertical products. Runs locally, air-gapped, or in isolated Postgres 16 clouds.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 28, flexWrap: "wrap", fontSize: 13 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <strong style={{ fontSize: 11, letterSpacing: "0.06em", color: "var(--sd-muted)" }}>PRODUCTS</strong>
+              {STARTUPS.map((s) => (
+                <button key={s.id} type="button" onClick={() => setActive(s.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>
+                  {s.name}
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <strong style={{ fontSize: 11, letterSpacing: "0.06em", color: "var(--sd-muted)" }}>PLATFORM</strong>
+              <button type="button" onClick={() => setActive("showcase")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Platform Showcase</button>
+              <button type="button" onClick={() => setActive("toolchain")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Toolchain &amp; CLI Gate</button>
+              <button type="button" onClick={() => setActive("security")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Security &amp; RLS Proof</button>
+              <button type="button" onClick={() => setActive("pricing")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Pilot &amp; Pricing</button>
+              <button type="button" onClick={() => setShowDeck(true)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-rust)", fontWeight: 600, fontSize: 13 }}>Open 10-Slide Deck →</button>
+            </div>
+          </div>
+        </div>
+      </footer>
 
       {showLegend && (
         <div
