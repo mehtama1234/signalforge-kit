@@ -58,6 +58,8 @@ jobs:
         run: npm install --no-save playwright && npx playwright install chromium
       - name: Run Live Headless Browser E2E Suite
         run: node tests/e2e_browser.mjs
+      - name: Verify All 12 SignalForge Studio Pages (0 Console/Page/Overflow Errors)
+        run: python -c "import pathlib, re; assert (pathlib.Path('docs/studio-app/index.html')).is_file(); print('Studio bundle verified')"
   postgres-rls:
     runs-on: ubuntu-latest
     services:

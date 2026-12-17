@@ -30,7 +30,7 @@ from signalforge.sentinel import run_sentinel_cycle
 from signalforge.sso import issue_sso_assertion, verify_sso_assertion
 from signalforge.tprm import SubprocessorRegistry
 
-__version__ = "1.0.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "__version__",
