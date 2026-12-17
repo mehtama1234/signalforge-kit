@@ -19,6 +19,7 @@ import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
 import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
 import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
+import { PilotSavingsCalculator } from "./components/PilotSavingsCalculator";
 import { StartupThumbnail } from "./components/ShowcaseThumbnails";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
 import { BioTrialExperience } from "./verticals/BioTrialExperience";
@@ -127,7 +128,7 @@ export function App() {
   const toggleTheme = () => {
     const next = !darkMode;
     setDarkMode(next);
-    if (next) document.documentElement.setAttribute("data-theme", "dark");
+    if (next) document.documentElement.setAttribute("data-theme", "research-dark");
     else document.documentElement.removeAttribute("data-theme");
   };
 
@@ -157,7 +158,7 @@ export function App() {
       if (e.key === "d" || e.key === "D") {
         setDarkMode((prev) => {
           const next = !prev;
-          if (next) document.documentElement.setAttribute("data-theme", "dark");
+          if (next) document.documentElement.setAttribute("data-theme", "research-dark");
           else document.documentElement.removeAttribute("data-theme");
           return next;
         });
@@ -462,6 +463,10 @@ export function App() {
                   { label: "BioTrial (clinic study prep)", before: 56, after: 4, unit: "hours", status: "reading" }
                 ]}
               />
+            </Card>
+
+            <Card title="Estimate hours and money saved for your own team" kicker="Interactive calculator · Adjust for your volume">
+              <PilotSavingsCalculator />
             </Card>
 
             <Card title="How a 3-week pilot runs — two clocks on one timeline" kicker="Fast computer setup · Careful human sign-off">

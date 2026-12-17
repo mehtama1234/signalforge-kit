@@ -1,6 +1,14 @@
 /* SignalForge Studio — Editorial Polish over @mehtama1234/signal-desk-ui tokens */
 :root {
   --sfs-max: 1120px;
+  --sd-paper: var(--page, #f3ede2);
+  --sd-card: var(--paper, #fbf7f0);
+  --sd-sand: var(--sand, #ece4d5);
+  --sd-ink: var(--ink, #2b2622);
+  --sd-muted: var(--muted, #5a5047);
+  --sd-rule: var(--line, #d9cdba);
+  --sd-line: var(--line, #d9cdba);
+  --sd-rust: var(--rust, #9a4a22);
 }
 
 html,
@@ -8,20 +16,21 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: clip;
-  background: var(--sd-paper, #f3ede2);
-  color: var(--sd-ink, #2b2622);
+  background: var(--page, #f3ede2);
+  color: var(--ink, #2b2622);
 }
 
-[data-theme="dark"] {
-  --sd-paper: #1c1815;
-  --sd-card: #26211d;
-  --sd-sand: #322b25;
-  --sd-ink: #f3ede2;
-  --sd-muted: #c4b8a8;
-  --sd-rule: #4a4038;
-  --sd-rust: #d9784a;
-  background: #1c1815;
-  color: #f3ede2;
+[data-theme="research-dark"] {
+  --sd-paper: #3b2f28;
+  --sd-card: #46382f;
+  --sd-sand: #30261f;
+  --sd-ink: #f3ece1;
+  --sd-muted: #dccfbe;
+  --sd-rule: #5a4a3e;
+  --sd-line: #5a4a3e;
+  --sd-rust: #e3b98f;
+  background: #3b2f28;
+  color: #f3ece1;
 }
 
 .sfs-topbar {
