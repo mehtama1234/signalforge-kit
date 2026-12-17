@@ -76,7 +76,7 @@ export function RoboSafeExperience({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {/* 1. 4-STAGE FIRMWARE RELEASE GATE STATE MACHINE */}
-      <Card title="Firmware Release Gate · Workcell B-04 (v2.4.1-prod → v2.5.0-rc3)" kicker="Live Safety State Machine">
+      <Card title="Robot Cell B-04 · Software Update Check (v2.4 → v2.5)" kicker="Every safety check must pass before the robot can run the new update">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {[
             { step: "1. Telemetry", state: "VERIFIED", ok: true, detail: "6 joints · 1000 Hz" },
@@ -120,7 +120,7 @@ export function RoboSafeExperience({
 
       {/* 2. CLICKABLE 6-AXIS WORKCELL CUTAWAY + JOINT INSPECTOR */}
       <div className="sfs-grid-2">
-        <Card title="6-Axis Collaborative Workcell Cutaway" kicker="Click Any Joint (J1–J6) to Inspect">
+        <Card title="Robot arm & worker zone · Click any joint (J1–J6)" kicker="See how close the arm gets to the 150 N wall">
           <svg viewBox="0 0 500 210" width="100%" role="img" aria-label="Interactive 6-axis robot workcell cutaway with human collaborative zone and 150 N stop wall" style={{ display: "block", marginBottom: 12 }}>
             <rect x="2" y="2" width="496" height="206" rx="4" fill="var(--sd-card, #fbf7f0)" stroke="var(--sd-rule, #dccfba)" strokeWidth="1.2" />
             {/* Human collaborative zone */}
@@ -198,7 +198,7 @@ export function RoboSafeExperience({
         </Card>
 
         {/* Manual Physical Levers */}
-        <Card title="Physical Envelope Levers" kicker="Drag to Recompute All 6 Joints Live">
+        <Card title="Test force, speed, and stop time yourself" kicker="Drag any slider to recompute all 6 joints">
           <div className="sfs-slider-row">
             <label htmlFor="rs-tq">
               J2 Peak Joint Torque: <strong>{torque} N</strong> (Wall: {maxTorque} N)

@@ -43,6 +43,10 @@ def main() -> int:
                 page.evaluate("() => window.scrollTo(0, 1520)")
                 page.wait_for_timeout(150)
                 page.screenshot(path=str(OUT_DIR / "showcase_deep_dumbbell_1440.png"), full_page=False)
+
+                page.evaluate("() => window.scrollTo(0, 2180)")
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(OUT_DIR / "showcase_deep_twoclocks_matrix_1440.png"), full_page=False)
                 ov = page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2")
                 ctx.close()
                 print(json.dumps({"ok": True, "page_errors": p_errs, "overflow": ov}, indent=2))

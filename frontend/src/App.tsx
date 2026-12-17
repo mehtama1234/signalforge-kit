@@ -4,11 +4,13 @@ import {
   BoundaryNote,
   Button,
   Card,
+  CheckGrid,
   Disclosure,
   OpeningBand,
   StatStrip,
   StatusTag,
   StepChain,
+  TwoClocks,
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
@@ -397,6 +399,43 @@ export function App() {
               />
             </Card>
 
+            <Card title="How a 3-week pilot runs — two clocks on one timeline" kicker="Fast computer setup · Careful human sign-off">
+              <TwoClocks
+                title="21-day pilot timeline: checkpoints above, team work below"
+                unit="days"
+                span={21}
+                ticks={[0, 7, 14, 21]}
+                aboveLabel="Checkpoints"
+                belowLabel="Team stages"
+                checkpoints={[
+                  { at: 1, label: "Day 1", note: "Install & connect", unit: "days" },
+                  { at: 7, label: "Day 7", note: "First real file checked", unit: "days" },
+                  { at: 14, label: "Day 14", note: "Two-person stamps live", unit: "days" },
+                  { at: 21, label: "Day 21", note: "PDF handed to auditor", unit: "days" }
+                ]}
+                stages={[
+                  { from: 0, to: 5, label: "Set site limits", committed: true, unit: "days" },
+                  { from: 5, to: 14, label: "Run real files side by side", unit: "days" },
+                  { from: 14, to: 21, label: "Specialist review & PDF", unit: "days" }
+                ]}
+              />
+            </Card>
+
+            <Card title="What every startup includes out of the box" kicker="Built from one shared engine">
+              <CheckGrid
+                title="Built-in checks across all 5 startups"
+                columns={["Rule check", "Locked record", "2-person sign-off", "PDF handout", "CI gate"]}
+                rows={[
+                  { label: "RoboSafe · Factory robots", marks: ["checked", "checked", "checked", "checked", "checked"] },
+                  { label: "FinAudit · Company books", marks: ["checked", "checked", "checked", "checked", "checked"] },
+                  { label: "IoT QC · Room sensors", marks: ["checked", "checked", "checked", "checked", "checked"] },
+                  { label: "MedReg · Medical devices", marks: ["checked", "checked", "checked", "checked", "checked"] },
+                  { label: "BioTrial · Clinical studies", marks: ["checked", "checked", "checked", "checked", "checked"] }
+                ]}
+                note="Every startup shares the same core engine, login system, locked logbook, and printable PDF builder."
+              />
+            </Card>
+
             <RevealPair
               title="Before & After · Replacing manual spreadsheet compliance with SignalForge"
               before="Teams email CSVs around, run fragile spreadsheet formulas, and approve releases in chat threads with zero tamper-proof history."
@@ -508,7 +547,7 @@ export function App() {
                 )}
               </section>
 
-              <RevealPair
+                <RevealPair
                 title={activeStartup.revealTitle}
                 before={activeStartup.revealBefore}
                 after={activeStartup.revealAfter}
