@@ -249,7 +249,7 @@ export function ExecutiveDeckModal({ open, onClose, onJumpTo }: Props) {
         </div>
 
         {/* Slide Main Content */}
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.55fr) minmax(200px, 0.85fr)", gap: 22, alignItems: "start" }}>
+        <div className="sfs-deck-grid">
           <div>
             <h2 style={{ margin: "0 0 12px", fontFamily: "var(--sd-serif)", fontSize: 28, lineHeight: 1.2 }}>
               {slide.title}

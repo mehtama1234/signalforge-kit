@@ -18,6 +18,7 @@ import { Dumbbell, SankeyFlow } from "@mehtama1234/signal-desk-ui/charts";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
 import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
+import { ChainVisualizer } from "./components/ChainVisualizer";
 import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
 import { PilotSavingsCalculator } from "./components/PilotSavingsCalculator";
 import { StartupThumbnail } from "./components/ShowcaseThumbnails";
@@ -116,11 +117,27 @@ export function App() {
   const [approvedDone, setApprovedDone] = useState<Record<string, boolean>>({});
   const [runs, setRuns] = useState<SealedRun[]>([
     {
+      runId: "run_baseline_03",
+      passed: true,
+      summary: "Daily check passed inside limits.",
+      sha256: quickSha256("baseline|pass|03"),
+      ts: "Today · 09:15",
+      failedRows: 0
+    },
+    {
+      runId: "run_baseline_02",
+      passed: true,
+      summary: "Two-person sign-off rules active.",
+      sha256: quickSha256("baseline|pass|02"),
+      ts: "Yesterday",
+      failedRows: 0
+    },
+    {
       runId: "run_baseline_01",
       passed: true,
-      summary: "Baseline verification sealed inside safe limits.",
+      summary: "Site safety limits locked in.",
       sha256: quickSha256("baseline|pass|01"),
-      ts: "Baseline",
+      ts: "Day 1 setup",
       failedRows: 0
     }
   ]);
@@ -777,45 +794,17 @@ export function App() {
                 </div>
               </Disclosure>
 
-              <Disclosure summary={`Live Audit Logbook (${runs.length} sealed entries)`} defaultOpen>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
-                  <Button
-                    onClick={async () => {
-                      const v = await studioApi.verifyChain(activeStartup.slug, runs.length);
-                      setChainMsg(v.valid ? `Chain Verified (${v.count} entries intact · ${v.mode === "live_server" ? "live DB" : "WebCrypto"})` : "Tamper detected!");
-                    }}
-                  >
-                    Verify Chain Integrity
-                  </Button>
-                  {chainMsg && <StatusTag kind="public">{chainMsg}</StatusTag>}
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
-                  {runs.map((r) => (
-                    <div
-                      key={r.runId}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                        gap: 8,
-                        padding: "8px 12px",
-                        borderRadius: 6,
-                        border: "1px solid var(--sd-rule)",
-                        background: "var(--sd-card)"
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <StatusTag kind={r.passed ? "public" : "illustrative"}>{r.passed ? "PASS" : "STOP"}</StatusTag>
-                        <code style={{ fontSize: 12.5 }}>{r.runId}</code>
-                        <span style={{ fontSize: 13.5 }}>{r.summary}</span>
-                      </div>
-                      <span style={{ fontFamily: "var(--sd-mono)", fontSize: 11.5, color: "var(--sd-muted)" }}>
-                        {r.sha256.slice(0, 10)}...{r.sha256.slice(-6)} · {r.ts}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+              <Disclosure summary={`Live Locked Logbook (${runs.length} linked records)`} defaultOpen>
+                <ChainVisualizer
+                  startupSlug={activeStartup.slug}
+                  startupName={activeStartup.name}
+                  runs={runs}
+                  chainMsg={chainMsg}
+                  onVerify={async () => {
+                    const v = await studioApi.verifyChain(activeStartup.slug, runs.length);
+                    setChainMsg(v.valid ? `INTACT · ${v.count} SEALS VERIFIED (${v.mode === "live_server" ? "live DB" : "WebCrypto"})` : "BROKEN · TAMPER DETECTED");
+                  }}
+                />
               </Disclosure>
 
               <BoundaryNote id="startup-boundary">
