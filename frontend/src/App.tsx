@@ -12,8 +12,10 @@ import {
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
+import { Dumbbell } from "@mehtama1234/signal-desk-ui/charts";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
+import { StartupThumbnail } from "./components/ShowcaseThumbnails";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
 import { BioTrialExperience } from "./verticals/BioTrialExperience";
 import { FinAuditExperience } from "./verticals/FinAuditExperience";
@@ -360,10 +362,11 @@ export function App() {
             <hr className="sfs-section-rule" />
 
             <section>
-              <h2 style={{ margin: "0 0 14px", fontFamily: "var(--sd-serif)" }}>Choose a live vertical workbench to test</h2>
+              <h2 style={{ margin: "0 0 14px", fontFamily: "var(--sd-serif)" }}>Pick a product to test live</h2>
               <div className="sfs-grid-3">
                 {STARTUPS.map((s, idx) => (
                   <Card key={s.id} number={idx + 1} kicker={`${s.shortName} · ${s.leadValue}`} title={s.name}>
+                    <StartupThumbnail id={s.id} />
                     <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--sd-muted)", lineHeight: 1.5 }}>{s.dek}</p>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <Button variant="primary" onClick={() => setActive(s.id)}>
@@ -374,6 +377,25 @@ export function App() {
                 ))}
               </div>
             </section>
+
+            <Card title="Hours spent per safety or audit check: Before vs. After" kicker="Same check, fewer manual errors">
+              <Dumbbell
+                title="Review time per formal batch (hours, manual spreadsheets vs. SignalForge)"
+                unit="hours"
+                better="lower"
+                beforeLabel="Manual spreadsheets"
+                afterLabel="SignalForge"
+                allowSort
+                pickedLine
+                rows={[
+                  { label: "RoboSafe (robot update)", before: 72, after: 4, unit: "hours", status: "reading" },
+                  { label: "FinAudit (quarter close)", before: 240, after: 18, unit: "hours", status: "reading" },
+                  { label: "IoT QC (sensor drift fix)", before: 8, after: 0.2, unit: "hours", status: "reading" },
+                  { label: "MedReg (lab safety folder)", before: 160, after: 15, unit: "hours", status: "reading" },
+                  { label: "BioTrial (clinic study prep)", before: 56, after: 4, unit: "hours", status: "reading" }
+                ]}
+              />
+            </Card>
 
             <RevealPair
               title="Before & After · Replacing manual spreadsheet compliance with SignalForge"
