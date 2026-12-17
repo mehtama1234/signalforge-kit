@@ -1259,6 +1259,11 @@ export function App() {
 
       <ExecutiveDeckModal
         open={showDeck}
+        initialDeck={
+          active === "robosafe" || active === "finaudit" || active === "iot" || active === "medreg" || active === "biotrial"
+            ? active
+            : "platform"
+        }
         onClose={() => setShowDeck(false)}
         onJumpTo={(id) => {
           setActive(id);
