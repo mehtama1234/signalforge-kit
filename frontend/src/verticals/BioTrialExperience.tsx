@@ -17,9 +17,18 @@ Jane Doe,1981-04-12,jane.doe@clinic.org,123-45-6789,96.4,pass
 Robert Chen,1974-09-03,rchen@mail.com,987-65-4321,94.1,pass
 Maria Silva,1989-11-22,msilva@clinic.org,555-01-9988,98.0,pass`;
 
+const STUDY_SITES = [
+  { id: "site04", name: "Heart Study · Site 04 (Boston)", prefix: "BOS", enrolled: 16 },
+  { id: "site11", name: "Oncology Phase II · Site 11 (Zurich)", prefix: "ZRH", enrolled: 24 },
+  { id: "site08", name: "Neuro Registry · Site 08 (Toronto)", prefix: "TOR", enrolled: 12 }
+];
+
 export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioTrialProps) {
+  const [siteId, setSiteId] = useState("site04");
   const [rawText, setRawText] = useState(DEFAULT_RAW);
   const [wallBlocked, setWallBlocked] = useState(blocked);
+
+  const studySite = STUDY_SITES.find((s) => s.id === siteId) || STUDY_SITES[0];
 
   const analysis = useMemo(() => {
     const lines = rawText.trim().split(/\r?\n/).filter(Boolean);
@@ -34,7 +43,7 @@ export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioT
       const score = parts[parts.length - 2] || "95.0";
       const res = parts[parts.length - 1] || "pass";
       return {
-        id: `SUBJ-0${481 + idx}`,
+        id: `${studySite.prefix}-0${481 + idx}`,
         dob: "[REMOVED]",
         score,
         result: res
@@ -42,7 +51,7 @@ export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioT
     });
     const cleanCsv = ["subject_id,birth_date,lab_score,status", ...cleanRows.map((r) => `${r.id},${r.dob},${r.score},${r.result}`)].join("\n");
     return { names, dobs, emails, ssns, cleanRows, cleanCsv, totalStripped: names + dobs + emails + ssns };
-  }, [rawText]);
+  }, [rawText, studySite.prefix]);
 
   const sendClean = () => {
     setWallBlocked(false);
@@ -68,8 +77,33 @@ export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioT
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* 1. FOUR PLAIN-WORD PRIVACY STEPS */}
-      <Card title="Heart Study Cohort · Clinic Site 04" kicker="Private patient details never leave your laptop">
+      {/* 1. MULTI-SITE STUDY SWITCHER + FOUR PLAIN-WORD PRIVACY STEPS */}
+      <Card title={studySite.name} kicker="Switch clinical site · Private patient details never leave your laptop">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+          {STUDY_SITES.map((s) => {
+            const active = s.id === siteId;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSiteId(s.id)}
+                aria-pressed={active}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 99,
+                  border: active ? "1.5px solid var(--sd-rust, #9a4a22)" : "1px solid var(--sd-line, #d8cfc0)",
+                  background: active ? "var(--sd-ink, #2b2622)" : "var(--sd-card, #fbf7f0)",
+                  color: active ? "var(--sd-paper, #f3ede2)" : "var(--sd-ink, #2b2622)",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                {s.name}
+              </button>
+            );
+          })}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {[
             { step: "1. On your laptop", state: `${analysis.totalStripped} ITEMS WIPED`, ok: true, detail: `${analysis.names} names · ${analysis.dobs} birth dates` },
@@ -113,6 +147,17 @@ export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioT
           </Button>
           <Button onClick={() => sendRawBlocked(false)}>Try Sending Raw Names (Watch Wall Block It)</Button>
           <Button onClick={() => sendRawBlocked(true)}>Test Email &amp; SSN Leak Block</Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(new Blob([analysis.cleanCsv], { type: "text/csv" }));
+              a.download = `${studySite.id}_deidentified.csv`;
+              a.click();
+            }}
+          >
+            Download Clean CSV
+          </Button>
         </div>
       </Card>
 
@@ -199,7 +244,8 @@ export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioT
               padding: 10,
               borderRadius: 6,
               border: "1px solid var(--sd-rule)",
-              background: "var(--sd-card)"
+              background: "var(--sd-card)",
+              color: "var(--sd-ink, #2b2622)"
             }}
           />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
@@ -226,18 +272,18 @@ export function BioTrialExperience({ blocked, stampsCount, onChangeState }: BioT
 
       {/* 4. COHORT UNIT SQUARES + WEEKLY DOT TIMELINE */}
       <div className="sfs-grid-2">
-        <Card title="16 patients in this study group" kicker="One square = one patient">
+        <Card title={`${studySite.enrolled} patients in this study group`} kicker="One square = one patient">
           <UnitSquares
-            title="16 enrolled patients in Heart Study Site 04"
+            title={`${studySite.enrolled} enrolled patients in ${studySite.name}`}
             unit={["patient", "patients"]}
             groups={
               wallBlocked
                 ? [
-                    { label: "Already clean in vault", count: 13, kind: "filled" },
+                    { label: "Already clean in vault", count: studySite.enrolled - 3, kind: "filled" },
                     { label: "Held at privacy wall", count: 3, kind: "missing" }
                   ]
                 : [
-                    { label: "Clean & locked in vault", count: 15, kind: "filled" },
+                    { label: "Clean & locked in vault", count: studySite.enrolled - 1, kind: "filled" },
                     { label: "Waiting on Study Lead", count: 1, kind: "outline" }
                   ]
             }

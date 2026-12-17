@@ -12,9 +12,33 @@ export interface MedRegProps {
   onChangeState: (next: { thermal: number; blocked: boolean; summary: string; failedRows: number; csvText: string }) => void;
 }
 
+const REVISIONS = [
+  { id: "4.2", label: "Rev 4.2 · Production Patch", baseThermal: 38.4, note: "Latest low-heat copper shield" },
+  { id: "4.1", label: "Rev 4.1 · Legacy Battery", baseThermal: 40.2, note: "Thin thermal margin" },
+  { id: "4.3-rc1", label: "Rev 4.3-rc1 · High-Power Radio", baseThermal: 42.1, note: "Overheats under load" }
+];
+
 export function MedRegExperience({ thermal, maxThermal, stampsCount, onChangeState }: MedRegProps) {
+  const [revId, setRevId] = useState<string>("4.2");
   const [scenario, setScenario] = useState<MedScenario>(thermal >= maxThermal ? "hot_shell" : "clean");
   const [selectedPart, setSelectedPart] = useState<DevicePartId>("shell");
+
+  const rev = REVISIONS.find((r) => r.id === revId) || REVISIONS[0];
+
+  const selectRev = (r: (typeof REVISIONS)[number]) => {
+    setRevId(r.id);
+    const hot = r.baseThermal >= maxThermal;
+    setScenario(hot ? "hot_shell" : "clean");
+    onChangeState({
+      thermal: r.baseThermal,
+      blocked: hot,
+      summary: hot
+        ? `Rev ${r.id} locked: peak shell heat ${r.baseThermal.toFixed(1)} °C >= ${maxThermal.toFixed(1)} °C.`
+        : `Rev ${r.id} passed lab safety check (${r.baseThermal.toFixed(1)} °C shell, 2.1 µA).`,
+      failedRows: hot ? 1 : 0,
+      csvText: `rev,shell_c,leakage_ua,drops\n${r.id},${r.baseThermal},2.1,0`
+    });
+  };
 
   const model = useMemo(() => {
     const shellC = scenario === "hot_shell" ? 43.6 : thermal;
@@ -117,8 +141,33 @@ export function MedRegExperience({ thermal, maxThermal, stampsCount, onChangeSta
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* 1. FOUR PLAIN-WORD SAFETY GATES */}
-      <Card title="Wearable Patient Monitor · Lab Revision 4.2" kicker="Every safety rule must pass before the folder unlocks">
+      {/* 1. REVISION SWITCHER + FOUR PLAIN-WORD SAFETY GATES */}
+      <Card title={`Wearable Patient Monitor · ${rev.label}`} kicker={`${rev.note} · Every safety rule must pass before the folder unlocks`}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+          {REVISIONS.map((r) => {
+            const active = r.id === revId;
+            return (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => selectRev(r)}
+                aria-pressed={active}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 99,
+                  border: active ? "1.5px solid var(--sd-rust, #9a4a22)" : "1px solid var(--sd-line, #d8cfc0)",
+                  background: active ? "var(--sd-ink, #2b2622)" : "var(--sd-card, #fbf7f0)",
+                  color: active ? "var(--sd-paper, #f3ede2)" : "var(--sd-ink, #2b2622)",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {[
             { step: "1. Skin heat", state: model.hotFail ? "TOO HOT" : "SAFE", ok: !model.hotFail, detail: `${model.shellC.toFixed(1)} °C vs ${maxThermal.toFixed(1)} °C` },
@@ -264,6 +313,33 @@ export function MedRegExperience({ thermal, maxThermal, stampsCount, onChangeSta
               Peak: {model.shellC.toFixed(1)} °C · {model.hotFail ? "OVER HEAT LIMIT — FOLDER LOCKED" : "COOLER THAN LIMIT — PASS"}
             </text>
           </svg>
+          <div className="sfs-slider-row" style={{ marginBottom: 12 }}>
+            <label htmlFor="med-heat-slider">
+              Sweep Outer Shell Heat: <strong>{model.shellC.toFixed(1)} °C</strong> (Burn Wall: {maxThermal.toFixed(1)} °C)
+            </label>
+            <input
+              id="med-heat-slider"
+              type="range"
+              min={36.0}
+              max={45.0}
+              step={0.2}
+              value={model.shellC}
+              onChange={(e) => {
+                const nextT = Number(e.target.value);
+                const hot = nextT >= maxThermal;
+                setScenario(hot ? "hot_shell" : "clean");
+                onChangeState({
+                  thermal: nextT,
+                  blocked: hot,
+                  summary: hot
+                    ? `Folder locked: Shell heat swept to ${nextT.toFixed(1)} °C (>= ${maxThermal.toFixed(1)} °C).`
+                    : `Lab sweep passed at ${nextT.toFixed(1)} °C shell heat.`,
+                  failedRows: hot ? 1 : 0,
+                  csvText: `rev,shell_c,leakage_ua\n${rev.id},${nextT},2.1`
+                });
+              }}
+            />
+          </div>
           <Bullet
             title={`Surface heat across 3 test spots vs. ${maxThermal.toFixed(1)} °C`}
             unit="°C"

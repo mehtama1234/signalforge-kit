@@ -21,54 +21,74 @@ interface SensorNode {
   x: number;
 }
 
+interface SiteProfile {
+  id: string;
+  name: string;
+  targetC: number;
+  roomNames: [string, string, string, string, string, string];
+}
+
+const SITES: SiteProfile[] = [
+  { id: "east", name: "Building East · Room Temp (22.2 °C)", targetC: 22.2, roomNames: ["North Room", "South Room", "East Shelf", "West Shelf", "Cold Room", "Loading Bay"] },
+  { id: "cold", name: "Vaccine Cold Vault (4.0 °C)", targetC: 4.0, roomNames: ["Vault A", "Vault B", "Door Seal", "Rack 01", "Rack 02", "Backup Unit"] },
+  { id: "clean", name: "Cleanroom Bay B (19.5 °C)", targetC: 19.5, roomNames: ["Airlock", "Bench 1", "Bench 2", "Bench 3", "Exhaust", "Filter Wall"] }
+];
+
 export function IotTelemetryExperience({ quarantined, onChangeState }: IotTelemetryProps) {
+  const [siteId, setSiteId] = useState<string>("east");
+  const [driftLimitC, setDriftLimitC] = useState<number>(2.5);
   const [scenario, setScenario] = useState<IotScenario>(quarantined ? "quarantined" : "drifting");
   const [selectedId, setSelectedId] = useState<string>("Sensor 2");
 
+  const site = useMemo(() => SITES.find((s) => s.id === siteId) || SITES[0], [siteId]);
+
   const nodes: SensorNode[] = useMemo(() => {
-    const n2Temp = scenario === "rolled_back" ? 22.3 : scenario === "cold_excursion" ? 28.4 : 27.2;
+    const base = site.targetC;
+    const n2Off = scenario === "rolled_back" ? 0.1 : scenario === "cold_excursion" ? 6.2 : 5.0;
+    const n2Temp = Number((base + n2Off).toFixed(1));
     const n2Sw = scenario === "rolled_back" ? "2.3.9" : "2.4.0";
     const n2Status: SensorNode["status"] =
-      scenario === "quarantined" ? "PAUSED" : scenario === "rolled_back" ? "OK" : "TOO HOT";
+      scenario === "quarantined" ? "PAUSED" : n2Off >= driftLimitC ? "TOO HOT" : "OK";
 
-    const n5Temp = scenario === "cold_excursion" ? 26.6 : 21.9;
+    const n5Off = scenario === "cold_excursion" ? 4.4 : 0.3;
+    const n5Temp = Number((base + (scenario === "cold_excursion" ? 4.4 : -0.3)).toFixed(1));
     const n5Sw = scenario === "cold_excursion" ? "2.4.0" : "2.3.9";
-    const n5Status: SensorNode["status"] = scenario === "cold_excursion" ? "TOO HOT" : "OK";
+    const n5Status: SensorNode["status"] = n5Off >= driftLimitC ? "TOO HOT" : "OK";
 
     return [
-      { id: "Sensor 1", place: "North Room", software: "2.3.9", tempC: 22.4, offByC: 0.2, battery: "96%", status: "OK", note: "Reading steady. No missed check-ins.", x: 66 },
+      { id: "Sensor 1", place: site.roomNames[0], software: "2.3.9", tempC: Number((base + 0.2).toFixed(1)), offByC: 0.2, battery: "96%", status: "OK", note: "Reading steady. No missed check-ins.", x: 66 },
       {
         id: "Sensor 2",
-        place: "South Room",
+        place: site.roomNames[1],
         software: n2Sw,
         tempC: n2Temp,
-        offByC: Number(Math.abs(n2Temp - 22.2).toFixed(1)),
+        offByC: n2Off,
         battery: "91%",
         status: n2Status,
         note:
           n2Status === "PAUSED"
             ? "Paused so bad numbers do not ruin the daily report. Waiting for a technician to undo update 2.4."
             : n2Status === "TOO HOT"
-              ? "Software update 2.4 makes this sensor read 5 degrees hotter than the room really is."
+              ? `Software update 2.4 makes this sensor read ${n2Off.toFixed(1)} °C hotter than the room really is.`
               : "Back on software 2.3.9. Reading matches the room thermometer again.",
         x: 146
       },
-      { id: "Sensor 3", place: "East Shelf", software: "2.3.9", tempC: 22.1, offByC: 0.1, battery: "98%", status: "OK", note: "Reading steady. Checked against hand thermometer 2 weeks ago.", x: 226 },
-      { id: "Sensor 4", place: "West Shelf", software: "2.3.9", tempC: 22.3, offByC: 0.1, battery: "94%", status: "OK", note: "Reading steady. Strong wireless signal.", x: 306 },
+      { id: "Sensor 3", place: site.roomNames[2], software: "2.3.9", tempC: Number((base - 0.1).toFixed(1)), offByC: 0.1, battery: "98%", status: "OK", note: "Reading steady. Checked against hand thermometer 2 weeks ago.", x: 226 },
+      { id: "Sensor 4", place: site.roomNames[3], software: "2.3.9", tempC: Number((base + 0.1).toFixed(1)), offByC: 0.1, battery: "94%", status: "OK", note: "Reading steady. Strong wireless signal.", x: 306 },
       {
         id: "Sensor 5",
-        place: "Cold Room",
+        place: site.roomNames[4],
         software: n5Sw,
         tempC: n5Temp,
-        offByC: Number(Math.abs(n5Temp - 22.2).toFixed(1)),
+        offByC: n5Off,
         battery: "88%",
         status: n5Status,
-        note: n5Status === "TOO HOT" ? "Also running update 2.4. Reading 4.4 degrees too high." : "Reading steady inside the cold room.",
+        note: n5Status === "TOO HOT" ? `Also running update 2.4. Reading ${n5Off.toFixed(1)} °C too high.` : "Reading steady inside the zone.",
         x: 386
       },
-      { id: "Sensor 6", place: "Loading Bay", software: "2.3.9", tempC: 22.5, offByC: 0.3, battery: "92%", status: "OK", note: "Reading steady near the bay door.", x: 454 }
+      { id: "Sensor 6", place: site.roomNames[5], software: "2.3.9", tempC: Number((base + 0.3).toFixed(1)), offByC: 0.3, battery: "92%", status: "OK", note: "Reading steady near the entry door.", x: 454 }
     ];
-  }, [scenario]);
+  }, [scenario, site, driftLimitC]);
 
   const activeNode = nodes.find((n) => n.id === selectedId) || nodes[1];
   const brokenNodes = nodes.filter((n) => n.status === "TOO HOT");
@@ -108,7 +128,16 @@ export function IotTelemetryExperience({ quarantined, onChangeState }: IotTeleme
     }
   };
 
-  const yOf = (temp: number) => Math.max(20, Math.min(138, 152 - (temp - 18) * 10.5));
+  const yOf = (temp: number) => Math.max(20, Math.min(138, 108 - (temp - site.targetC) * 11.5));
+
+  const exportFacilityCsv = () => {
+    const header = "site,sensor,room,software,temp_c,off_by_c,status";
+    const rows = nodes.map((n) => `"${site.name}","${n.id}","${n.place}","${n.software}",${n.tempC},${n.offByC},"${n.status}"`);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([[header, ...rows].join("\n")], { type: "text/csv" }));
+    a.download = `${site.id}_sensor_audit.csv`;
+    a.click();
+  };
 
   const heatValues: Array<Array<number | null>> = useMemo(() => {
     return nodes.map((n) => {
@@ -120,8 +149,33 @@ export function IotTelemetryExperience({ quarantined, onChangeState }: IotTeleme
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* 1. FOUR PLAIN-WORD STEPS */}
-      <Card title="Six room temperature sensors · Building East" kicker="Catch bad updates before they ruin your data">
+      {/* 1. MULTI-SITE SWITCHER + FOUR PLAIN-WORD STEPS */}
+      <Card title={`Six room temperature sensors · ${site.name}`} kicker="Switch facility site, adjust alarm band, or pause a drifting sensor">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+          {SITES.map((s) => {
+            const active = s.id === siteId;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSiteId(s.id)}
+                aria-pressed={active}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 99,
+                  border: active ? "1.5px solid var(--sd-rust, #9a4a22)" : "1px solid var(--sd-line, #d8cfc0)",
+                  background: active ? "var(--sd-ink, #2b2622)" : "var(--sd-card, #fbf7f0)",
+                  color: active ? "var(--sd-paper, #f3ede2)" : "var(--sd-ink, #2b2622)",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                {s.name}
+              </button>
+            );
+          })}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {[
             { step: "1. Readings in", state: "CHECKED", ok: true, detail: "6 sensors reporting" },
@@ -159,13 +213,20 @@ export function IotTelemetryExperience({ quarantined, onChangeState }: IotTeleme
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <Button variant="primary" onClick={() => applyScenario("quarantined")}>
             Pause bad sensors (update 2.4)
           </Button>
           <Button onClick={() => applyScenario("rolled_back")}>Undo update 2.4 (fix all 6)</Button>
           <Button onClick={() => applyScenario("drifting")}>Show Sensor 2 bug</Button>
           <Button onClick={() => applyScenario("cold_excursion")}>Test 2 broken sensors</Button>
+          <Button variant="secondary" onClick={exportFacilityCsv}>Download Sensor CSV</Button>
+        </div>
+        <div className="sfs-slider-row" style={{ marginTop: 14, marginBottom: 0 }}>
+          <label htmlFor="iot-drift">
+            Site Drift Alarm Limit: <strong>±{driftLimitC.toFixed(1)} °C</strong> around {site.targetC.toFixed(1)} °C target
+          </label>
+          <input id="iot-drift" type="range" min={1.0} max={4.0} step={0.5} value={driftLimitC} onChange={(e) => setDriftLimitC(Number(e.target.value))} />
         </div>
       </Card>
 
@@ -174,15 +235,15 @@ export function IotTelemetryExperience({ quarantined, onChangeState }: IotTeleme
         <Card title="Which sensors are reading too hot?" kicker="Click any dot (1–6) to see why">
           <svg viewBox="0 0 500 176" width="100%" role="img" aria-label="Six temperature sensors compared to the safe room band of 19.7 to 24.7 degrees" style={{ display: "block", marginBottom: 12 }}>
             <rect x="2" y="2" width="496" height="172" rx="4" fill="var(--sd-card, #fbf7f0)" stroke="var(--sd-rule, #dccfba)" strokeWidth="1.2" />
-            <rect x="20" y={yOf(24.7)} width="460" height={yOf(19.7) - yOf(24.7)} fill="var(--sd-sand, #ece4d5)" />
-            <line x1="20" y1={yOf(24.7)} x2="480" y2={yOf(24.7)} stroke="var(--sd-rust, #9a4a22)" strokeWidth="1.5" strokeDasharray="5 4" />
-            <line x1="20" y1={yOf(22.2)} x2="480" y2={yOf(22.2)} stroke="var(--sd-muted, #7d7268)" strokeWidth="1" strokeDasharray="2 3" />
-            <line x1="20" y1={yOf(19.7)} x2="480" y2={yOf(19.7)} stroke="var(--sd-muted, #7d7268)" strokeWidth="1.2" strokeDasharray="5 4" />
-            <text x="476" y={yOf(24.7) - 5} textAnchor="end" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" fontWeight="600" fill="var(--sd-rust, #9a4a22)">
-              TOO HOT ABOVE 24.7 °C
+            <rect x="20" y={yOf(site.targetC + driftLimitC)} width="460" height={Math.max(12, yOf(site.targetC - driftLimitC) - yOf(site.targetC + driftLimitC))} fill="var(--sd-sand, #ece4d5)" />
+            <line x1="20" y1={yOf(site.targetC + driftLimitC)} x2="480" y2={yOf(site.targetC + driftLimitC)} stroke="var(--sd-rust, #9a4a22)" strokeWidth="1.5" strokeDasharray="5 4" />
+            <line x1="20" y1={yOf(site.targetC)} x2="480" y2={yOf(site.targetC)} stroke="var(--sd-muted, #7d7268)" strokeWidth="1" strokeDasharray="2 3" />
+            <line x1="20" y1={yOf(site.targetC - driftLimitC)} x2="480" y2={yOf(site.targetC - driftLimitC)} stroke="var(--sd-muted, #7d7268)" strokeWidth="1.2" strokeDasharray="5 4" />
+            <text x="476" y={yOf(site.targetC + driftLimitC) - 5} textAnchor="end" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" fontWeight="600" fill="var(--sd-rust, #9a4a22)">
+              TOO HOT ABOVE {(site.targetC + driftLimitC).toFixed(1)} °C
             </text>
-            <text x="476" y={yOf(19.7) + 12} textAnchor="end" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" fill="var(--sd-muted)">
-              TOO COLD BELOW 19.7 °C
+            <text x="476" y={yOf(site.targetC - driftLimitC) + 12} textAnchor="end" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" fill="var(--sd-muted)">
+              TOO COLD BELOW {(site.targetC - driftLimitC).toFixed(1)} °C
             </text>
             {nodes.map((n, idx) => {
               const cy = yOf(n.tempC);
@@ -223,18 +284,18 @@ export function IotTelemetryExperience({ quarantined, onChangeState }: IotTeleme
         </Card>
 
         {/* How far off each sensor is (°C) */}
-        <Card title="How far off each sensor is (°C)" kicker="Anything past 2.5 °C stops the report">
+        <Card title="How far off each sensor is (°C)" kicker={`Anything past ${driftLimitC.toFixed(1)} °C stops the report`}>
           <Bullet
-            title="Degrees away from the 22.2 °C room target"
+            title={`Degrees away from the ${site.targetC.toFixed(1)} °C target`}
             unit="°C"
             rows={nodes.map((n) => ({
               label: `${n.id} (${n.software})`,
               value: n.status === "PAUSED" ? null : n.offByC,
-              target: 2.5,
+              target: driftLimitC,
               targetStatus: "agreed",
               unit: "°C"
             }))}
-            bands={[1.5, 2.5]}
+            bands={[Math.max(0.5, driftLimitC - 1.0), driftLimitC]}
             bandNames={["Spot on", "Getting warm", "Too far off"]}
             max={7}
             better="lower"
