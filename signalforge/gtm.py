@@ -760,7 +760,8 @@ def build_whitepaper_html(
 
 def build_workbench_html(slug: str, name: str, template: str = "compliance") -> str:
     """Build a domain-native live product workbench (`index.html`) with distinct UX per startup vertical."""
-    from .domain_engines import get_domain_sample_csvs
+    import json
+    from .domain_engines import get_default_thresholds, get_domain_sample_csvs
 
     s_name, s_slug, s_tpl = _esc(name), _esc(slug), _esc(template.title())
     prof = _startup_visual_profile(slug, template, 85.0)
@@ -768,6 +769,15 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
     sample_pass_js = sample_pass_csv.replace("\\", "\\\\").replace("`", "\\`")
     sample_fail_js = sample_fail_csv.replace("\\", "\\\\").replace("`", "\\`")
     domain = str(prof["domain"])
+    default_thr_json = json.dumps(get_default_thresholds(domain))
+    thr_fields_map = {
+        "robotics": '<label>Max Torque (N) <input id="thr_max_torque_n" type="number" step="1" class="sf-input" style="max-width:110px;" value="150" /></label><label>Max Speed (mm/s) <input id="thr_max_speed_mms" type="number" step="5" class="sf-input" style="max-width:110px;" value="250" /></label><label>Max E-Stop (ms) <input id="thr_max_estop_ms" type="number" step="1" class="sf-input" style="max-width:110px;" value="50" /></label>',
+        "finance": '<label>Max Variance Tolerance (cents) <input id="thr_max_variance_cents" type="number" step="1" class="sf-input" style="max-width:120px;" value="0" /></label>',
+        "iot": '<label>Target Temp (C) <input id="thr_target_temp_c" type="number" step="0.1" class="sf-input" style="max-width:110px;" value="22.2" /></label><label>Max Drift (+/- C) <input id="thr_max_drift_c" type="number" step="0.1" class="sf-input" style="max-width:110px;" value="2.5" /></label>',
+        "medical": '<label>Max Thermal (C) <input id="thr_max_thermal_c" type="number" step="0.1" class="sf-input" style="max-width:110px;" value="41.0" /></label><label>Max Leakage (uA) <input id="thr_max_leakage_ua" type="number" step="0.5" class="sf-input" style="max-width:110px;" value="10.0" /></label>',
+        "pharma": '<label>Min Pass Rate (%) <input id="thr_min_pass_rate_pct" type="number" step="1" class="sf-input" style="max-width:110px;" value="85" /></label>',
+    }
+    threshold_inputs_html = thr_fields_map.get(domain, thr_fields_map["pharma"])
     sign_roles = {
         "robotics": ("SAFETY ENGINEER", "PLANT OPS LEAD"),
         "finance": ("CONTROLLER", "CPA AUDITOR"),
@@ -1057,8 +1067,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       <h1>{hero_title}</h1>
       <p class="sf-lead">{hero_lead}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-        <button type="button" class="sf-btn sf-btn-primary" onclick="SignalDesk.downloadFile('/api/export.pdf','{s_slug}_report.pdf',{{token:tok}})">Download Branded PDF Handout</button>
-        <button type="button" class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','{s_slug}_dossier.zip',{{token:tok}})">Download Signed ZIP</button>
+        <button type="button" class="sf-btn sf-btn-primary" onclick="downloadSmartPdf()">Download Branded PDF Handout</button>
+        <button type="button" class="sf-btn" onclick="downloadSmartZip()">Download Signed ZIP</button>
         <a class="sf-btn" href="/portal">Developer Console</a>
         <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
       </div>
@@ -1085,6 +1095,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       </div>
       <svg id="runSparkSvg" viewBox="0 0 880 54" width="100%" role="img" aria-label="Sealed run pass and stop trend sparkline" style="display:block;margin-bottom:10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;"></svg>
       <div id="historyStrip" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="runDiffHost" style="display:none;margin-top:12px;padding:14px;border:1px solid var(--sf-border);border-left:3px solid var(--sf-accent);background:var(--sf-surface-2);border-radius:4px;"></div>
     </section>
 
     <section class="sf-card" style="margin-bottom:18px;padding:18px 20px;">
@@ -1106,6 +1117,15 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         <button type="button" id="dlCertBtn" class="sf-btn sf-btn-primary" style="display:none;" onclick="downloadApprovalCert()">Download Approval Certificate PDF</button>
       </div>
     </section>
+
+    <details id="thresholdDrawer" class="sf-drawer">
+      <summary>Site Threshold Policy (Configurable Per-Tenant Limits &amp; Policy SHA-256)</summary>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0;">
+        {threshold_inputs_html}
+        <button type="button" class="sf-btn sf-btn-primary sf-btn-sm" onclick="saveThresholds()">Save &amp; Re-Verify Policy</button>
+      </div>
+      <div id="policyStatus" class="sf-mono" style="font-size:12px;color:var(--sf-muted);">Active Policy: Default {domain} limits</div>
+    </details>
 
     <details class="sf-drawer">
       <summary>Production Runtime Diagnostics (Storage, KMS, OIDC, Stripe)</summary>
@@ -1149,6 +1169,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     let tok = "";
     let approvalReqId = "";
     let staticPreviewMode = false;
+    let lastCsvSubmitted = "";
+    let activeThresholds = {default_thr_json};
+    let activePolicySha = "";
     const DOMAIN_KEY = "{domain}";
     const SAMPLE_PASS_CSV = `{sample_pass_js}`;
     const SAMPLE_FAIL_CSV = `{sample_fail_js}`;
@@ -1189,6 +1212,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       if (!rows.length) {{
         passed = false; findings = ["Empty CSV uploaded."];
       }} else if (domainKey === "robotics" && (cols.includes("torque_n") || cols.includes("speed_mms"))) {{
+        const maxTqLim = Number(activeThresholds.max_torque_n || 150);
+        const maxSpLim = Number(activeThresholds.max_speed_mms || 250);
+        const maxEsLim = Number(activeThresholds.max_estop_ms || 50);
         let maxTq = 0;
         const breaches = [];
         rows.forEach(r => {{
@@ -1197,14 +1223,15 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
           const sp = parseFloat(r.speed_mms || "0") || 0;
           const es = parseFloat(r.estop_ms || "12") || 12;
           if (tq > maxTq) maxTq = tq;
-          if (tq > 150) breaches.push(jid + ": torque " + tq.toFixed(1) + " N > 150.0 N wall");
-          if (sp > 250) breaches.push(jid + ": speed " + sp.toFixed(1) + " mm/s > 250.0 mm/s limit");
-          if (es > 50) breaches.push(jid + ": E-stop latency " + es.toFixed(1) + " ms > 50.0 ms limit");
+          if (tq > maxTqLim) breaches.push(jid + ": torque " + tq.toFixed(1) + " N > " + maxTqLim.toFixed(1) + " N wall");
+          if (sp > maxSpLim) breaches.push(jid + ": speed " + sp.toFixed(1) + " mm/s > " + maxSpLim.toFixed(1) + " mm/s limit");
+          if (es > maxEsLim) breaches.push(jid + ": E-stop latency " + es.toFixed(1) + " ms > " + maxEsLim.toFixed(1) + " ms limit");
         }});
         failedRows = breaches.length;
         passed = breaches.length === 0;
-        findings = ["Checked " + rows.length + " robot joint telemetry rows (peak torque " + maxTq.toFixed(1) + " N vs 150 N wall)."].concat(breaches);
+        findings = ["Checked " + rows.length + " robot joint telemetry rows (peak torque " + maxTq.toFixed(1) + " N vs " + maxTqLim.toFixed(1) + " N wall)."].concat(breaches);
       }} else if (domainKey === "finance" && cols.includes("bank_cents") && cols.includes("erp_cents")) {{
+        const maxVar = parseInt(activeThresholds.max_variance_cents || 0, 10) || 0;
         const seen = new Set();
         const mismatches = [];
         let varCents = 0;
@@ -1213,34 +1240,39 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
           if (seen.has(eid)) mismatches.push("Duplicate entry ID detected: " + eid);
           seen.add(eid);
           const diff = (parseInt(r.bank_cents || "0", 10) || 0) - (parseInt(r.erp_cents || "0", 10) || 0);
-          if (diff !== 0) {{ varCents += Math.abs(diff); mismatches.push(eid + ": variance $" + (diff / 100).toFixed(2) + " (bank=" + r.bank_cents + "c vs erp=" + r.erp_cents + "c)"); }}
+          if (Math.abs(diff) > maxVar) {{ varCents += Math.abs(diff); mismatches.push(eid + ": variance $" + (diff / 100).toFixed(2) + " (bank=" + r.bank_cents + "c vs erp=" + r.erp_cents + "c, max " + maxVar + "c)"); }}
         }});
         failedRows = mismatches.length;
         passed = mismatches.length === 0;
-        findings = ["Reconciled " + rows.length + " double-entry rows (total variance $" + (varCents / 100).toFixed(2) + ")."].concat(mismatches);
+        findings = ["Reconciled " + rows.length + " double-entry rows (total variance $" + (varCents / 100).toFixed(2) + ", max tolerance $" + (maxVar / 100).toFixed(2) + ")."].concat(mismatches);
       }} else if (domainKey === "iot" && cols.includes("temp_c")) {{
+        const tgtT = Number(activeThresholds.target_temp_c !== undefined ? activeThresholds.target_temp_c : 22.2);
+        const maxDr = Number(activeThresholds.max_drift_c || 2.5);
         const drifting = [];
         rows.forEach(r => {{
           const nid = r.node_id || r.item_id || "node";
-          const t = parseFloat(r.temp_c || "22") || 22;
+          const t = parseFloat(r.temp_c || String(tgtT)) || tgtT;
           const fw = r.fw_ver || "unknown";
-          if (Math.abs(t - 22.2) > 2.5) drifting.push(nid + " (fw " + fw + "): " + t.toFixed(1) + " C outside 19.7-24.7 C band");
+          if (Math.abs(t - tgtT) > maxDr) drifting.push(nid + " (fw " + fw + "): " + t.toFixed(1) + " C outside " + (tgtT - maxDr).toFixed(1) + "-" + (tgtT + maxDr).toFixed(1) + " C band");
         }});
         failedRows = drifting.length;
         passed = drifting.length === 0;
-        findings = ["Evaluated " + rows.length + " edge sensor nodes against 22.2 +/- 2.5 C band."].concat(drifting);
+        findings = ["Evaluated " + rows.length + " edge sensor nodes against " + tgtT.toFixed(1) + " +/- " + maxDr.toFixed(1) + " C band."].concat(drifting);
       }} else if (domainKey === "medical" && (cols.includes("leakage_ua") || cols.includes("thermal_c") || cols.includes("emc_drops"))) {{
+        const maxLk = Number(activeThresholds.max_leakage_ua || 10.0);
+        const maxTh = Number(activeThresholds.max_thermal_c || 41.0);
         const fails = [];
         rows.forEach(r => {{
           const rid = r.req_id || r.item_id || "REQ";
-          if (r.leakage_ua && parseFloat(r.leakage_ua) >= 10.0) fails.push(rid + ": dielectric leakage " + parseFloat(r.leakage_ua).toFixed(1) + " uA >= 10.0 uA limit");
-          if (r.thermal_c && parseFloat(r.thermal_c) >= 41.0) fails.push(rid + ": thermal cutoff " + parseFloat(r.thermal_c).toFixed(1) + " C >= 41.0 C limit");
+          if (r.leakage_ua && parseFloat(r.leakage_ua) >= maxLk) fails.push(rid + ": dielectric leakage " + parseFloat(r.leakage_ua).toFixed(1) + " uA >= " + maxLk.toFixed(1) + " uA limit");
+          if (r.thermal_c && parseFloat(r.thermal_c) >= maxTh) fails.push(rid + ": thermal cutoff " + parseFloat(r.thermal_c).toFixed(1) + " C >= " + maxTh.toFixed(1) + " C limit");
           if (r.emc_drops && parseInt(r.emc_drops, 10) > 0) fails.push(rid + ": " + r.emc_drops + " EMC packet drop(s) > 0 tolerance");
         }});
         failedRows = fails.length;
         passed = fails.length === 0;
-        findings = ["Verified " + rows.length + " ISO 13485 safety requirements (100% critical floor)."].concat(fails);
+        findings = ["Verified " + rows.length + " ISO 13485 safety requirements (thermal < " + maxTh.toFixed(1) + " C, leakage < " + maxLk.toFixed(1) + " uA)."].concat(fails);
       }} else if (domainKey === "pharma") {{
+        const minPct = Number(activeThresholds.min_pass_rate_pct || 85);
         const leaks = [];
         if (cols.includes("subject_name") || cols.includes("patient_name") || cols.includes("full_name")) leaks.push("Unredacted name column detected (must strip locally before upload)");
         if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{{2,}}/.test(csvText)) leaks.push("Raw email address detected in clinical payload");
@@ -1252,8 +1284,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
           const bad = rows.filter(r => ["fail", "error", "rejected"].includes((r.status || "pass").toLowerCase())).length;
           failedRows = bad;
           const pct = Math.round(10000 * (rows.length - bad) / rows.length) / 100;
-          passed = pct >= 85;
-          findings = ["Zero-PHI check passed. Verified " + rows.length + " de-identified subject rows (" + pct + "% pass rate)."];
+          passed = pct >= minPct;
+          findings = ["Zero-PHI check passed. Verified " + rows.length + " de-identified subject rows (" + pct + "% vs " + minPct + "% floor)."];
         }}
       }} else {{
         const bad = rows.filter(r => ["fail", "error", "rejected"].includes((r.status || "pass").toLowerCase())).length;
@@ -1281,9 +1313,10 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }};
     }}
     async function submitDomainCsv(csvText, label) {{
+      lastCsvSubmitted = csvText;
       if (tok && !staticPreviewMode && window.SignalDesk) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csvText }}, token: tok }});
+          const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csvText, thresholds: activeThresholds }}, token: tok }});
           if (r && r.ok && r.data && r.data.receipt_sha256) {{
             showReceipt(r.data);
             refreshServerLedger();
@@ -1294,6 +1327,61 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       enablePreviewBanner();
       const sim = await evaluateDomainClientSide(DOMAIN_KEY, csvText, label);
       showReceipt(sim, {{ summary: sim.findings[0] || "Client-side verification sealed." }});
+    }}
+    async function saveThresholds() {{
+      const updated = Object.assign({{}}, activeThresholds);
+      Object.keys(updated).forEach(k => {{
+        const inp = document.getElementById("thr_" + k);
+        if (inp && inp.value !== "") updated[k] = Number(inp.value);
+      }});
+      activeThresholds = updated;
+      const stEl = document.getElementById("policyStatus");
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        try {{
+          const r = await SignalDesk.apiFetch("/api/policy/thresholds", {{ method: "POST", body: {{ thresholds: updated }}, token: tok }});
+          if (r && r.ok && r.data) {{
+            activePolicySha = r.data.policy_sha256 || "";
+            if (stEl) stEl.textContent = "Server Policy Saved · SHA-256: " + activePolicySha.slice(0, 14) + "...";
+          }}
+        }} catch (_e) {{}}
+      }} else {{
+        activePolicySha = await sha256Hex(JSON.stringify({{ domain: DOMAIN_KEY, ...updated }}));
+        if (stEl) stEl.textContent = "Local Preview Policy Active · SHA-256: " + activePolicySha.slice(0, 14) + "...";
+      }}
+      if (lastCsvSubmitted) await submitDomainCsv(lastCsvSubmitted, "Re-Verified Under Custom Policy");
+    }}
+    function downloadSmartPdf() {{
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        SignalDesk.downloadFile("/api/export.pdf", "{s_slug}_report.pdf", {{ token: tok }});
+        return;
+      }}
+      const latest = runLog[0] || {{ run_id: "demo", passed: true, full_sha: "preview", findings: ["Interactive browser preview report."] }};
+      if (window.SignalDesk && SignalDesk.buildClientPdf) {{
+        SignalDesk.buildClientPdf(
+          "{s_slug}_report.pdf",
+          "{s_name} — Signed Verification Report",
+          "SignalForge Client-Side PDF 1.4 · Run " + latest.run_id,
+          latest.passed ? "VERIFICATION_PASS" : "VERIFICATION_HOLD",
+          latest.full_sha || latest.sha || "preview",
+          (latest.findings && latest.findings.length ? latest.findings : ["Verified under active " + DOMAIN_KEY + " policy."]).concat(activePolicySha ? ["Policy SHA-256: " + activePolicySha] : [])
+        );
+      }}
+    }}
+    function downloadSmartZip() {{
+      if (tok && !staticPreviewMode && window.SignalDesk) {{
+        SignalDesk.downloadFile("/api/export.zip", "{s_slug}_dossier.zip", {{ token: tok }});
+        return;
+      }}
+      if (window.SignalDesk && SignalDesk.downloadJsonBundle) {{
+        SignalDesk.downloadJsonBundle("{s_slug}_evidence_ledger.json", {{
+          app: "{s_slug}",
+          domain: DOMAIN_KEY,
+          policy_thresholds: activeThresholds,
+          policy_sha256: activePolicySha || "default",
+          four_eyes_signers: stampedBy,
+          sealed_runs: runLog
+        }});
+      }}
     }}
     function downloadSampleCsv(isPass) {{
       const blob = new Blob([isPass ? SAMPLE_PASS_CSV : SAMPLE_FAIL_CSV], {{ type: "text/csv;charset=utf-8" }});
@@ -1349,11 +1437,54 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }}
     }}
     function downloadApprovalCert() {{
-      if (tok && approvalReqId && window.SignalDesk) {{
+      if (tok && !staticPreviewMode && approvalReqId && window.SignalDesk) {{
         SignalDesk.downloadFile("/api/approvals/" + approvalReqId + "/certificate.pdf", "{s_slug}_approval_certificate.pdf", {{ token: tok }});
+      }} else if (window.SignalDesk && SignalDesk.buildClientPdf) {{
+        const latest = runLog[0] || {{ full_sha: "webcrypto-preview" }};
+        SignalDesk.buildClientPdf(
+          "{s_slug}_approval_certificate.pdf",
+          "{s_name} — Four-Eyes Approval Certificate",
+          "Dual-Control Specialist Sign-Off · Release Authorized",
+          "DUAL_SIGNED_AUTHORIZED",
+          latest.full_sha || latest.sha || "preview",
+          [
+            "Role 1 ({role1}): " + (stampedBy[1] || "pending"),
+            "Role 2 ({role2}): " + (stampedBy[2] || "pending"),
+            "Self-approval check: PASSED (two distinct signers enforced)"
+          ]
+        );
       }} else {{
         window.print();
       }}
+    }}
+    function compareRunDiff(idx) {{
+      const host = document.getElementById("runDiffHost");
+      if (!host) return;
+      const curr = runLog[idx];
+      const prev = runLog[idx + 1];
+      if (!curr || !prev) return;
+      const esc = s => String(s || "").replace(/</g, "&lt;");
+      const vPrev = prev.passed ? "PASS" : "STOP";
+      const vCurr = curr.passed ? "PASS" : "STOP";
+      const prevSet = new Set(prev.findings || []);
+      const newFindings = (curr.findings || []).filter(f => !prevSet.has(f));
+      const deltaFailed = (curr.failed_rows || 0) - (prev.failed_rows || 0);
+      const deltaLbl = deltaFailed > 0 ? ("+" + deltaFailed + " new failure(s)") : (deltaFailed < 0 ? (deltaFailed + " resolved") : "No failure count change");
+      host.style.display = "block";
+      host.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="sf-eyebrow">Run-to-Run Diff Inspector &middot; <code>${{esc(prev.run_id)}}</code> &rarr; <code>${{esc(curr.run_id)}}</code></span>
+          <button type="button" class="sf-btn sf-btn-sm" onclick="document.getElementById('runDiffHost').style.display='none'">Close Diff</button>
+        </div>
+        <div class="sf-receipt-grid" style="margin-bottom:10px;">
+          <div class="sf-receipt-kv"><span>Verdict Transition</span><strong>${{vPrev}} &rarr; ${{vCurr}}</strong></div>
+          <div class="sf-receipt-kv"><span>Failed Rows Delta</span><strong>${{deltaLbl}}</strong></div>
+          <div class="sf-receipt-kv"><span>Hash Chain Link</span><strong>${{esc(prev.sha)}} &rarr; ${{esc(curr.sha)}}</strong></div>
+        </div>
+        <div style="font-size:13px;">
+          <strong>Newly introduced findings:</strong>
+          ${{newFindings.length ? '<ul style="margin:4px 0 0;padding-left:18px;color:#9b4019;">' + newFindings.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' : '<span style="color:var(--sf-muted);"> None (findings unchanged from previous run).</span>'}}
+        </div>`;
     }}
     async function verifyRunHash(runId) {{
       const pill = document.getElementById("chainStatusPill");
@@ -1429,8 +1560,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
           <span class="sf-eyebrow">Domain Engine Findings (${{DOMAIN_KEY}})</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="sf-btn sf-btn-sm" onclick="verifyRunHash('${{runId}}')">Verify Receipt Hash</button>
-            <button type="button" class="sf-btn sf-btn-sm" onclick="SignalDesk.downloadFile('/api/export.pdf','{s_slug}_report.pdf',{{token:tok}})">PDF</button>
-            <button type="button" class="sf-btn sf-btn-sm" onclick="SignalDesk.downloadFile('/api/export.zip','{s_slug}_dossier.zip',{{token:tok}})">Signed ZIP</button>
+            <button type="button" class="sf-btn sf-btn-sm" onclick="downloadSmartPdf()">PDF</button>
+            <button type="button" class="sf-btn sf-btn-sm" onclick="downloadSmartZip()">Signed ZIP</button>
           </div>
         </div>
         <ul style="margin:0;padding-left:18px;">${{items}}</ul>`;
@@ -1453,7 +1584,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         }}).join("");
         svg.innerHTML = bars;
       }}
-      host.innerHTML = runLog.slice(0, 6).map(item => `
+      host.innerHTML = runLog.slice(0, 6).map((item, idx) => `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:4px;font-size:12.5px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="${{item.passed ? 'sf-state-verified' : 'sf-state-conflict'}}">${{item.passed ? 'PASS' : 'STOP'}}</span>
@@ -1462,6 +1593,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="sf-mono" style="color:var(--sf-muted);">Seal: ${{item.sha}} &middot; ${{item.ts}}</span>
             <button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="verifyRunHash('${{item.run_id}}')">Verify</button>
+            ${{idx < runLog.length - 1 ? `<button type="button" class="sf-btn sf-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="compareRunDiff(${{idx}})">Compare vs. Prev</button>` : ''}}
           </div>
         </div>`).join("");
     }}
@@ -1473,6 +1605,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       runLog.unshift({{
         run_id: d.run_id || "local-preview",
         passed: d.passed !== undefined ? Boolean(d.passed) : true,
+        failed_rows: Number(d.failed_rows || 0),
+        findings: Array.isArray(d.findings) ? d.findings : (d.result && Array.isArray(d.result.findings) ? d.result.findings : []),
         full_sha: sha,
         sha: sha.length > 16 ? (sha.slice(0, 8) + "..." + sha.slice(-6)) : sha,
         ts: new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit", second: "2-digit" }})

@@ -206,5 +206,54 @@
       </div>`;
   }
 
-  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
+  function buildClientPdf(filename, title, subtitle, verdict, sha256, lines = []) {
+    const escPdf = s => String(s || "").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    const cmds = [
+      "BT",
+      "/F2 16 Tf 48 748 Td (" + escPdf(title).slice(0, 82) + ") Tj",
+      "/F1 10 Tf 0 -18 Td (" + escPdf(subtitle).slice(0, 96) + ") Tj",
+      "/F2 12 Tf 0 -24 Td (Verdict: " + escPdf(verdict).slice(0, 72) + ") Tj",
+      "/F1 9 Tf 0 -16 Td (SHA-256 Seal: " + escPdf(sha256).slice(0, 72) + ") Tj",
+      "0 -14 Td (Generated: " + escPdf(new Date().toISOString()) + ") Tj",
+      "0 -20 Td /F2 11 Tf (Findings & Audit Evidence) Tj /F1 9.5 Tf"
+    ];
+    (lines || []).slice(0, 28).forEach(ln => {
+      cmds.push("0 -15 Td (- " + escPdf(ln).slice(0, 96) + ") Tj");
+    });
+    cmds.push("ET");
+    const stream = cmds.join("\n");
+    const objs = [
+      "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+      "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+      "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj\n",
+      "4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+      "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj\n",
+      "6 0 obj << /Length " + stream.length + " >> stream\n" + stream + "\nendstream endobj\n"
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    objs.forEach(o => { offsets.push(pdf.length); pdf += o; });
+    const xrefPos = pdf.length;
+    pdf += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
+    offsets.slice(1).forEach(off => { pdf += String(off).padStart(10, "0") + " 00000 n \n"; });
+    pdf += "trailer << /Size " + (objs.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n";
+    const blob = new Blob([pdf], { type: "application/pdf" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename || "signalforge_report.pdf";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return pdf;
+  }
+
+  function downloadJsonBundle(filename, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename || "signalforge_evidence_bundle.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  global.SignalDesk = { resolveBase, apiFetch, downloadFile, buildClientPdf, downloadJsonBundle, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
 })(window);

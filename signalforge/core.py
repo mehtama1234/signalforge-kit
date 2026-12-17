@@ -300,6 +300,13 @@ class TenantStore:
                 accepted INTEGER NOT NULL DEFAULT 0,
                 created_at REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS sf_tenant_policies (
+                tenant_id TEXT PRIMARY KEY,
+                policy_json TEXT NOT NULL,
+                policy_sha256 TEXT NOT NULL,
+                updated_by TEXT NOT NULL DEFAULT '',
+                updated_at REAL NOT NULL
+            );
             """
         )
         self._conn.commit()
@@ -549,12 +556,41 @@ class TenantStore:
         now = time.time()
         counts: Dict[str, int] = {}
         with self._lock:
-            for tbl in ("sf_runs", "sf_usage", "sf_api_keys", "sf_webhooks", "sf_webhook_deliveries", "sf_subscriptions"):
+            for tbl in ("sf_runs", "sf_usage", "sf_api_keys", "sf_webhooks", "sf_webhook_deliveries", "sf_subscriptions", "sf_tenant_policies"):
                 cur = self._conn.execute(f"DELETE FROM {tbl} WHERE tenant_id = ?", (tenant_id,))
                 counts[tbl] = int(cur.rowcount)
             self._conn.commit()
         receipt = hashlib.sha256(f"PURGE|{tenant_id}|{now}|{json.dumps(counts, sort_keys=True)}".encode("utf-8")).hexdigest()
         return {"tenant_id": tenant_id, "purged_tables": counts, "purged_at": now, "purge_receipt_sha256": receipt}
+
+    def get_tenant_policy(self, tenant_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            r = self._conn.execute("SELECT * FROM sf_tenant_policies WHERE tenant_id = ?", (tenant_id,)).fetchone()
+        if r is None:
+            return None
+        return {
+            "tenant_id": r["tenant_id"],
+            "thresholds": json.loads(r["policy_json"]),
+            "policy_sha256": r["policy_sha256"],
+            "updated_by": r["updated_by"],
+            "updated_at": r["updated_at"],
+        }
+
+    def set_tenant_policy(self, tenant_id: str, thresholds: Dict[str, Any], updated_by: str = "") -> Dict[str, Any]:
+        now = time.time()
+        p_json = json.dumps(thresholds, sort_keys=True, separators=(",", ":"))
+        p_sha = hashlib.sha256(p_json.encode("utf-8")).hexdigest()
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO sf_tenant_policies (tenant_id, policy_json, policy_sha256, updated_by, updated_at)
+                   VALUES (?, ?, ?, ?, ?)
+                   ON CONFLICT(tenant_id) DO UPDATE SET
+                     policy_json=excluded.policy_json, policy_sha256=excluded.policy_sha256,
+                     updated_by=excluded.updated_by, updated_at=excluded.updated_at""",
+                (tenant_id, p_json, p_sha, updated_by, now),
+            )
+            self._conn.commit()
+        return {"tenant_id": tenant_id, "thresholds": thresholds, "policy_sha256": p_sha, "updated_by": updated_by, "updated_at": now}
 
     def create_password_reset_token(self, email: str, ttl_seconds: int = 900) -> Optional[Dict[str, Any]]:
         clean = email.strip().lower()

@@ -36,6 +36,8 @@ jobs:
         run: python tests/test_server_approvals_and_live_previews.py
       - name: Real Domain Workbench Schemas, Live Audit Ledger + Chain Verification & WebCrypto Previews
         run: python tests/test_workbench_domain_ledger_and_static_preview.py
+      - name: Per-Tenant Configurable Domain Thresholds, Client-Side PDF 1.4 & Run-to-Run Diff Inspector
+        run: python tests/test_thresholds_client_pdf_and_run_diff.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:

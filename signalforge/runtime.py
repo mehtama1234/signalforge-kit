@@ -15,6 +15,7 @@ from signalforge.adapters import create_stripe_checkout_session
 from signalforge.approvals import ApprovalGateStore
 from signalforge.core import SecurityGuard, SlidingWindowRateLimiter, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
 from signalforge.delivery import deliver_signed_webhook, send_transactional_email
+from signalforge.domain_engines import compute_policy_sha256, detect_domain, merge_thresholds
 from signalforge.entitlements import check_entitlements, is_admin_role, resolve_effective_tier
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
 from signalforge.gtm import build_gtm_bundle
@@ -81,6 +82,10 @@ class SaaSApp:
             "/api/webhooks/test": {"post": {"summary": "Emit Signed Webhook Test", "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "OK"}}}},
             "/api/export.pdf": {"get": {"summary": "Download Branded PDF 1.4 Report", "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "application/pdf"}}}},
             "/api/export.zip": {"get": {"summary": "Download SHA-256 Signed ZIP Dossier", "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "application/zip"}}}},
+            "/api/policy/thresholds": {
+                "get": {"summary": "Get Tenant Domain Threshold Policy", "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "OK"}}},
+                "post": {"summary": "Update Tenant Domain Threshold Policy", "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "OK"}}},
+            },
         }
         for (m, p), meta in self._routes.items():
             paths.setdefault(p, {})[m.lower()] = {
@@ -491,6 +496,22 @@ class SaaSApp:
                     else:
                         zbytes = build_signed_dossier_zip(app_ref.slug, f"{app_ref.name} Dossier", verdict, run["receipt_sha256"], run["result"], pdf, app_ref.charter_note)
                         self._send(200, zbytes, "application/zip", req_id, {"Content-Disposition": f'attachment; filename="{app_ref.slug}_dossier.zip"'})
+                    return
+
+                if method == "GET" and path == "/api/policy/thresholds":
+                    dom = detect_domain(app_ref.slug, "")
+                    saved = store.get_tenant_policy(tid)
+                    eff = merge_thresholds(dom, saved["thresholds"] if saved else None)
+                    psha = compute_policy_sha256({"domain": dom, **eff})
+                    self._json(200, {"ok": True, "domain": dom, "tenant_id": tid, "thresholds": eff, "policy_sha256": psha, "customized": saved is not None}, req_id)
+                    return
+                if method == "POST" and path == "/api/policy/thresholds":
+                    dom = detect_domain(app_ref.slug, "")
+                    raw_ov = body.get("thresholds") if isinstance(body.get("thresholds"), dict) else body
+                    eff = merge_thresholds(dom, raw_ov)
+                    rec = store.set_tenant_policy(tid, eff, updated_by=actor)
+                    psha = compute_policy_sha256({"domain": dom, **eff})
+                    self._json(200, {"ok": True, "domain": dom, "tenant_id": tid, "thresholds": eff, "policy_sha256": psha, "updated_by": actor, "updated_at": rec["updated_at"]}, req_id)
                     return
 
                 if method == "POST" and path == "/api/approvals/request":
