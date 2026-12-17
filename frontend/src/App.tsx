@@ -14,10 +14,11 @@ import {
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
-import { Dumbbell, SankeyFlow, TwoByTwo, Waterfall } from "@mehtama1234/signal-desk-ui/charts";
+import { CalendarHeat, Dumbbell, SankeyFlow, SlopeChart, TwoByTwo, Waterfall } from "@mehtama1234/signal-desk-ui/charts";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
 import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
+import { AuditorQuestionCards } from "./components/AuditorQuestionCards";
 import { CertificatePreview } from "./components/CertificatePreview";
 import { ChainVisualizer } from "./components/ChainVisualizer";
 import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
@@ -650,6 +651,73 @@ export function App() {
               />
             </Card>
 
+            <Card title="First-try auditor pass rate: Manual spreadsheets vs. SignalForge" kicker="Every team rises above 96% on first submission">
+              <SlopeChart
+                title="Share of batches accepted on first auditor review (%)"
+                unit="%"
+                startLabel="Manual spreadsheets"
+                endLabel="With SignalForge"
+                better="higher"
+                min={35}
+                max={100}
+                allowRanks
+                textToggle
+                initialPick={0}
+                scaleNote="Vertical scale 35% to 100% — pick any line to highlight it in rust."
+                rows={[
+                  { label: "RoboSafe · Robots", start: 54, end: 99 },
+                  { label: "FinAudit · Books", start: 48, end: 100 },
+                  { label: "IoT QC · Sensors", start: 62, end: 98 },
+                  { label: "MedReg · Wearables", start: 44, end: 96 },
+                  { label: "BioTrial · Studies", start: 58, end: 100 }
+                ]}
+              />
+            </Card>
+
+            <Card title="16-week live run calendar — real zeros vs. shutdown weeks" kicker="Honest tracking · Hatched weeks were not checked, never faked as zero">
+              <CalendarHeat
+                title="Weekly safety & audit checks sealed across a 16-week factory window"
+                subtitle="Solid shade = checks sealed that week · Empty box with 0 = checked, zero faults · Hatched block = planned shutdown (no checks run)."
+                example
+                item={["sealed runs", "sealed run"]}
+                steps={[3, 6]}
+                opens="20 Apr"
+                closes="9 Aug"
+                initial={4}
+                weeks={[
+                  { monday: "2026-04-20", count: 4 },
+                  { monday: "2026-04-27", count: 6 },
+                  { monday: "2026-05-04", count: 5 },
+                  { monday: "2026-05-11", count: 8 },
+                  { monday: "2026-05-18", count: 7 },
+                  { monday: "2026-05-25", count: 0 },
+                  { monday: "2026-06-01", count: 5 },
+                  { monday: "2026-06-08", count: null },
+                  { monday: "2026-06-15", count: null },
+                  { monday: "2026-06-22", count: 6, part: "from Wednesday 24" },
+                  { monday: "2026-06-29", count: 9 },
+                  { monday: "2026-07-06", count: 7 },
+                  { monday: "2026-07-13", count: 4 },
+                  { monday: "2026-07-20", count: 8 },
+                  { monday: "2026-07-27", count: 6 },
+                  { monday: "2026-08-03", count: 7 }
+                ]}
+                unknownRuns={[
+                  { from: "2026-06-08", to: "2026-06-15", reason: "Planned 2-week factory maintenance shutdown" }
+                ]}
+              />
+            </Card>
+
+            <section>
+              <h2 style={{ margin: "0 0 14px", fontFamily: "var(--sd-serif)" }}>What if my auditor asks…? (4 live proofs)</h2>
+              <AuditorQuestionCards
+                onJump={(id) => {
+                  setActive(id);
+                  setSelfWarn("");
+                }}
+              />
+            </section>
+
             <RevealPair
               title="Before & After · Replacing manual spreadsheet compliance with SignalForge"
               before="Teams email CSVs around, run fragile spreadsheet formulas, and approve releases in chat threads with zero tamper-proof history."
@@ -761,7 +829,74 @@ export function App() {
                 )}
               </section>
 
-                <RevealPair
+                <Card title="First-try auditor pass rate: Manual spreadsheets vs. SignalForge" kicker="Every team rises above 96% on first submission">
+              <SlopeChart
+                title="Share of batches accepted on first auditor review (%)"
+                unit="%"
+                startLabel="Manual spreadsheets"
+                endLabel="With SignalForge"
+                better="higher"
+                min={35}
+                max={100}
+                allowRanks
+                textToggle
+                initialPick={0}
+                scaleNote="Vertical scale 35% to 100% — pick any line to highlight it in rust."
+                rows={[
+                  { label: "RoboSafe · Robots", start: 54, end: 99 },
+                  { label: "FinAudit · Books", start: 48, end: 100 },
+                  { label: "IoT QC · Sensors", start: 62, end: 98 },
+                  { label: "MedReg · Wearables", start: 44, end: 96 },
+                  { label: "BioTrial · Studies", start: 58, end: 100 }
+                ]}
+              />
+            </Card>
+
+            <Card title="16-week live run calendar — real zeros vs. shutdown weeks" kicker="Honest tracking · Hatched weeks were not checked, never faked as zero">
+              <CalendarHeat
+                title="Weekly safety & audit checks sealed across a 16-week factory window"
+                subtitle="Solid shade = checks sealed that week · Empty box with 0 = checked, zero faults · Hatched block = planned shutdown (no checks run)."
+                example
+                item={["sealed runs", "sealed run"]}
+                steps={[3, 6]}
+                opens="20 Apr"
+                closes="9 Aug"
+                initial={4}
+                weeks={[
+                  { monday: "2026-04-20", count: 4 },
+                  { monday: "2026-04-27", count: 6 },
+                  { monday: "2026-05-04", count: 5 },
+                  { monday: "2026-05-11", count: 8 },
+                  { monday: "2026-05-18", count: 7 },
+                  { monday: "2026-05-25", count: 0 },
+                  { monday: "2026-06-01", count: 5 },
+                  { monday: "2026-06-08", count: null },
+                  { monday: "2026-06-15", count: null },
+                  { monday: "2026-06-22", count: 6, part: "from Wednesday 24" },
+                  { monday: "2026-06-29", count: 9 },
+                  { monday: "2026-07-06", count: 7 },
+                  { monday: "2026-07-13", count: 4 },
+                  { monday: "2026-07-20", count: 8 },
+                  { monday: "2026-07-27", count: 6 },
+                  { monday: "2026-08-03", count: 7 }
+                ]}
+                unknownRuns={[
+                  { from: "2026-06-08", to: "2026-06-15", reason: "Planned 2-week factory maintenance shutdown" }
+                ]}
+              />
+            </Card>
+
+            <section>
+              <h2 style={{ margin: "0 0 14px", fontFamily: "var(--sd-serif)" }}>What if my auditor asks…? (4 live proofs)</h2>
+              <AuditorQuestionCards
+                onJump={(id) => {
+                  setActive(id);
+                  setSelfWarn("");
+                }}
+              />
+            </section>
+
+            <RevealPair
                 title={activeStartup.revealTitle}
                 before={activeStartup.revealBefore}
                 after={activeStartup.revealAfter}
