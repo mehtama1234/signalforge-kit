@@ -1,0 +1,13 @@
+services:
+  caddy:
+    ports: !override
+      - "18080:80"
+      - "18443:443"
+
+  app:
+    ports:
+      - "127.0.0.1:8080:8000"
+
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"

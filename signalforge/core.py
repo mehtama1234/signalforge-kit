@@ -75,9 +75,12 @@ CREATE TABLE IF NOT EXISTS sf_api_keys (
     role TEXT NOT NULL DEFAULT 'founder',
     tier TEXT NOT NULL DEFAULT 'pro',
     revoked BOOLEAN NOT NULL DEFAULT FALSE,
+    last_used_at DOUBLE PRECISION,
     created_at DOUBLE PRECISION NOT NULL
 );
+ALTER TABLE sf_api_keys ADD COLUMN IF NOT EXISTS last_used_at DOUBLE PRECISION;
 CREATE TABLE IF NOT EXISTS sf_runs (
+    seq BIGSERIAL,
     run_id TEXT PRIMARY KEY,
     tenant_id TEXT NOT NULL,
     actor TEXT NOT NULL,
@@ -86,8 +89,14 @@ CREATE TABLE IF NOT EXISTS sf_runs (
     result_json TEXT NOT NULL,
     passed BOOLEAN NOT NULL,
     receipt_sha256 TEXT NOT NULL,
+    prev_receipt_sha256 TEXT NOT NULL DEFAULT 'GENESIS',
+    chain_sha256 TEXT NOT NULL DEFAULT '',
     created_at DOUBLE PRECISION NOT NULL
 );
+ALTER TABLE sf_runs ADD COLUMN IF NOT EXISTS seq BIGSERIAL;
+ALTER TABLE sf_runs ADD COLUMN IF NOT EXISTS prev_receipt_sha256 TEXT NOT NULL DEFAULT 'GENESIS';
+ALTER TABLE sf_runs ADD COLUMN IF NOT EXISTS chain_sha256 TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS idx_sf_runs_tenant ON sf_runs(tenant_id, seq DESC);
 CREATE TABLE IF NOT EXISTS sf_usage (
     event_id TEXT PRIMARY KEY,
     tenant_id TEXT NOT NULL,
@@ -105,10 +114,51 @@ CREATE TABLE IF NOT EXISTS sf_webhooks (
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at DOUBLE PRECISION NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sf_subscriptions (
+    tenant_id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    customer_email TEXT NOT NULL DEFAULT '',
+    stripe_session_id TEXT NOT NULL DEFAULT '',
+    updated_at DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sf_password_resets (
+    token_hash TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    expires_at DOUBLE PRECISION NOT NULL,
+    used BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sf_webhook_deliveries (
+    delivery_id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    webhook_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    delivered BOOLEAN NOT NULL,
+    status_code INTEGER NOT NULL,
+    attempts INTEGER NOT NULL,
+    error TEXT NOT NULL DEFAULT '',
+    created_at DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sf_org_invites (
+    invite_hash TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    invited_email TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'viewer',
+    invited_by TEXT NOT NULL,
+    expires_at DOUBLE PRECISION NOT NULL,
+    accepted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DOUBLE PRECISION NOT NULL
+);
+ALTER TABLE sf_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sf_api_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sf_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sf_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sf_webhooks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sf_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sf_password_resets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sf_webhook_deliveries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sf_org_invites ENABLE ROW LEVEL SECURITY;
 """
 
 

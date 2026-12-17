@@ -20,10 +20,41 @@ from signalforge.entitlements import check_entitlements, is_admin_role, resolve_
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import handle_mcp_jsonrpc
+from signalforge.postgres_adapter import open_tenant_store
 from signalforge.sso import verify_sso_assertion
 from signalforge.studio import build_studio_app_zip
 
 UI_DIR = Path(__file__).resolve().parent / "ui"
+STUDIO_APP_DIR = Path(__file__).resolve().parents[1] / "docs" / "studio-app"
+_STUDIO_MIME_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
+    ".svg": "image/svg+xml",
+    ".json": "application/json; charset=utf-8",
+    ".png": "image/png",
+}
+
+
+def _inject_studio_link(raw_html: bytes, is_portal: bool = False) -> bytes:
+    if not STUDIO_APP_DIR.is_dir() or b"/studio-app/" in raw_html:
+        return raw_html
+    if not is_portal and b'<a href="/portal">Dev Console</a>' in raw_html:
+        return raw_html.replace(
+            b'<a href="/portal">Dev Console</a>',
+            b'<a href="/portal">Dev Console</a>\n      <a href="/studio-app/">Studio</a>',
+            1,
+        )
+    if b'<a class="sf-btn" href="/metrics">Prometheus /metrics</a>' in raw_html:
+        return raw_html.replace(
+            b'<a class="sf-btn" href="/metrics">Prometheus /metrics</a>',
+            b'<a class="sf-btn" href="/metrics">Prometheus /metrics</a>\n        <a class="sf-btn" href="/studio-app/">SignalForge Studio</a>',
+            1,
+        )
+    return raw_html
 
 
 class SaaSApp:
@@ -110,8 +141,10 @@ class SaaSApp:
     def build_server(self, host: str = "127.0.0.1", port: int = 8400, data_dir: Optional[Path] = None) -> ThreadingHTTPServer:
         base_dir = data_dir or (Path.cwd() / ".data" / self.slug)
         base_dir.mkdir(parents=True, exist_ok=True)
-        store = TenantStore(base_dir / f"{self.slug}.sqlite3")
-        approvals = ApprovalGateStore(base_dir / f"{self.slug}_approvals.sqlite3")
+        opened = open_tenant_store(base_dir / f"{self.slug}.sqlite3")
+        store = opened["store"]
+        approvals = opened.get("approvals") or ApprovalGateStore(base_dir / f"{self.slug}_approvals.sqlite3")
+        db_backend = str(opened.get("backend", "sqlite_wal"))
         guard = SecurityGuard(os.environ.get("JWT_SECRET", f"sf_dev_secret_{self.slug}_2026"))
         wh_secret = os.environ.get("STRIPE_WEBHOOK_SECRET", f"whsec_{self.slug}_dev")
         auth_limiter = SlidingWindowRateLimiter(max_requests=int(os.environ.get("SF_AUTH_RATE_LIMIT", "25")), window_seconds=60)
@@ -172,9 +205,9 @@ class SaaSApp:
 
                 if method == "GET" and path in ("/", "/app"):
                     if app_ref.ui_html_path and app_ref.ui_html_path.is_file():
-                        self._send(200, app_ref.ui_html_path.read_bytes(), "text/html; charset=utf-8", req_id)
+                        self._send(200, _inject_studio_link(app_ref.ui_html_path.read_bytes(), is_portal=False), "text/html; charset=utf-8", req_id)
                     else:
-                        self._send(200, (UI_DIR / "portal.html").read_bytes(), "text/html; charset=utf-8", req_id)
+                        self._send(200, _inject_studio_link((UI_DIR / "portal.html").read_bytes(), is_portal=True), "text/html; charset=utf-8", req_id)
                     return
 
                 if method == "GET" and path in ("/landing", "/deck", "/whitepaper"):
@@ -188,7 +221,22 @@ class SaaSApp:
                     return
 
                 if method == "GET" and path == "/portal":
-                    self._send(200, (UI_DIR / "portal.html").read_bytes(), "text/html; charset=utf-8", req_id)
+                    self._send(200, _inject_studio_link((UI_DIR / "portal.html").read_bytes(), is_portal=True), "text/html; charset=utf-8", req_id)
+                    return
+
+                if method == "GET" and path == "/studio-app":
+                    self._send(302, b"", "text/plain; charset=utf-8", req_id, {"Location": "/studio-app/"})
+                    return
+
+                if method == "GET" and path.startswith("/studio-app/"):
+                    studio_root = STUDIO_APP_DIR.resolve()
+                    rel = path[len("/studio-app/"):].lstrip("/") or "index.html"
+                    target = (studio_root / rel).resolve()
+                    if not studio_root.is_dir() or not target.is_relative_to(studio_root) or not target.is_file():
+                        self._json(404, {"ok": False, "error": "studio_asset_not_found", "path": path}, req_id)
+                        return
+                    ctype = _STUDIO_MIME_TYPES.get(target.suffix.lower(), "application/octet-stream")
+                    self._send(200, target.read_bytes(), ctype, req_id)
                     return
 
                 if method == "GET" and path == "/studio":
@@ -223,11 +271,18 @@ class SaaSApp:
 
                 if method == "GET" and path in ("/readyz", "/api/readyz"):
                     try:
-                        with store._lock:
-                            cnt = int(store._conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0])
-                        self._json(200, {"status": "ready", "db": "ok", "tables": cnt, "product": app_ref.slug, "version": app_ref.version}, req_id)
+                        if hasattr(store, "healthcheck"):
+                            hc = store.healthcheck()
+                            if int(hc.get("tables", 0)) < 8 or int(hc.get("rls_tables", 0)) < 8:
+                                self._json(503, {"status": "not_ready", "db": "rls_not_configured", **hc}, req_id)
+                                return
+                            self._json(200, {"status": "ready", "db": "ok", "backend": hc["backend"], "tables": hc["tables"], "rls_tables": hc["rls_tables"], "product": app_ref.slug, "version": app_ref.version}, req_id)
+                        else:
+                            with store._lock:
+                                cnt = int(store._conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0])
+                            self._json(200, {"status": "ready", "db": "ok", "backend": db_backend, "tables": cnt, "product": app_ref.slug, "version": app_ref.version}, req_id)
                     except Exception as exc:
-                        self._json(503, {"status": "not_ready", "db": "error", "error": str(exc)}, req_id)
+                        self._json(503, {"status": "not_ready", "db": "error", "backend": db_backend, "error": str(exc)}, req_id)
                     return
 
                 if method == "GET" and path == "/metrics":
@@ -337,8 +392,36 @@ class SaaSApp:
                     return
 
                 if method == "POST" and path == "/api/auth/token":
+                    req_tid = str(body.get("tenant_id") or f"{app_ref.slug}_demo").strip()
+                    allowed_demo_tenants = {
+                        f"{app_ref.slug}_demo",
+                        f"{app_ref.slug}_studio",
+                        "portal_live",
+                        "robosafe-gate_studio",
+                        "finaudit-desk_studio",
+                        "iot-telemetry-qc_studio",
+                        "medreg-check_studio",
+                        "biotrial-vault_studio",
+                    }
+                    if req_tid not in allowed_demo_tenants and os.environ.get("SF_ALLOW_UNSAFE_DEV_TOKENS") != "1":
+                        caller_claims = self._resolve_claims()
+                        if (
+                            not caller_claims
+                            or str(caller_claims.get("tenant_id", "")) != req_tid
+                            or not is_admin_role(str(caller_claims.get("role", "")))
+                        ):
+                            self._json(
+                                403,
+                                {
+                                    "ok": False,
+                                    "error": "forbidden",
+                                    "detail": "Unauthenticated token minting is restricted to demo tenants",
+                                },
+                                req_id,
+                            )
+                            return
                     try:
-                        issued = guard.issue_token(str(body.get("tenant_id", f"{app_ref.slug}_demo")), str(body.get("actor", f"founder@{app_ref.slug}.io")), str(body.get("role", "founder")), str(body.get("tier", "pro")))
+                        issued = guard.issue_token(req_tid, str(body.get("actor", f"founder@{app_ref.slug}.io")), str(body.get("role", "founder")), str(body.get("tier", "pro")))
                         self._json(201, {"ok": True, **issued}, req_id)
                     except ValueError as exc:
                         self._json(400, {"ok": False, "error": str(exc)}, req_id)
@@ -540,6 +623,10 @@ class SaaSApp:
                         self._json(400, {"ok": False, "error": str(exc)}, req_id)
                     return
 
+                if method == "GET" and path == "/api/approvals":
+                    self._json(200, approvals.list_requests(tenant_id=tid), req_id)
+                    return
+
                 if method == "POST" and path == "/api/approvals/vote":
                     try:
                         updated = approvals.cast_vote(
@@ -548,6 +635,7 @@ class SaaSApp:
                             decision=str(body.get("decision") or "approve"),
                             role=str(body.get("role") or "reviewer"),
                             comment=str(body.get("comment") or ""),
+                            tenant_id=tid,
                         )
                         self._json(200, {"ok": True, "request": updated}, req_id)
                     except PermissionError as exc:
@@ -556,32 +644,23 @@ class SaaSApp:
                         self._json(400, {"ok": False, "error": str(exc)}, req_id)
                     return
 
+                if method == "GET" and path.startswith("/api/approvals/") and path.endswith("/verify"):
+                    req_id_param = path[len("/api/approvals/") : -len("/verify")].strip("/")
+                    try:
+                        ver = approvals.verify_certificate(req_id_param, tenant_id=tid)
+                        self._json(200, ver, req_id)
+                    except KeyError:
+                        self._json(404, {"ok": False, "error": "approval_request_not_found"}, req_id)
+                    return
+
                 if method == "GET" and path.startswith("/api/approvals/") and path.endswith("/certificate.pdf"):
                     req_id_param = path[len("/api/approvals/") : -len("/certificate.pdf")].strip("/")
                     try:
-                        req_rec = approvals.get_request(req_id_param)
+                        req_rec = approvals.get_request(req_id_param, tenant_id=tid)
                     except KeyError:
                         self._json(404, {"ok": False, "error": "approval_request_not_found"}, req_id)
                         return
-                    verdict = "DUAL_SIGNED_APPROVED" if req_rec["status"] == "approved" else f"APPROVAL_{req_rec['status'].upper()}"
-                    kpis = [
-                        ("Application", app_ref.name),
-                        ("Request ID", req_rec["request_id"]),
-                        ("Tenant", req_rec["tenant_id"]),
-                        ("Requester", req_rec["requester"]),
-                        ("Status", req_rec["status"]),
-                        ("Approvals", f"{len([v for v in req_rec['votes'] if v['decision'] == 'approve'])} / {req_rec['required_approvers']}"),
-                    ]
-                    findings = [f"Specialist {v['approver']} ({v['role']}): {v['decision'].upper()}" for v in req_rec["votes"]] or ["No specialist votes recorded yet."]
-                    pdf = build_branded_pdf(
-                        title=f"{app_ref.name} — Four-Eyes Approval Certificate",
-                        subtitle="SignalForge Dual-Control Governance Engine",
-                        verdict=verdict,
-                        receipt_sha256=req_rec["certificate_sha256"] or req_rec["request_sha256"],
-                        kpi_rows=kpis,
-                        findings=findings,
-                        charter_note=app_ref.charter_note,
-                    )
+                    pdf = approvals.export_approval_pdf(req_id_param, issuer_name=app_ref.name, tenant_id=tid)
                     self._send(200, pdf, "application/pdf", req_id, {"Content-Disposition": f'attachment; filename="{app_ref.slug}_approval_certificate.pdf"'})
                     return
 

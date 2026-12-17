@@ -19,15 +19,30 @@ from signalforge.postgres_adapter import build_postgres_rls_policies_sql  # noqa
 
 
 def main() -> int:
-    # 1. Verify PostgreSQL 16 RLS parity covers sf_tenant_policies & sf_approval_requests
+    # 1. Verify PostgreSQL 16 RLS parity covers all tenant-scoped tables, FORCE RLS, sf_app_user & SECURITY DEFINER helpers
     rls_sql = build_postgres_rls_policies_sql()
     for tok in (
         "CREATE TABLE IF NOT EXISTS sf_tenant_policies",
         "CREATE TABLE IF NOT EXISTS sf_approval_requests",
+        "CREATE TABLE IF NOT EXISTS sf_approval_votes",
+        "CREATE TABLE IF NOT EXISTS sf_subscriptions",
+        "CREATE TABLE IF NOT EXISTS sf_password_resets",
+        "CREATE TABLE IF NOT EXISTS sf_webhook_deliveries",
+        "CREATE TABLE IF NOT EXISTS sf_org_invites",
         "ALTER TABLE sf_tenant_policies ENABLE ROW LEVEL SECURITY",
         "ALTER TABLE sf_approval_requests ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE sf_approval_votes FORCE ROW LEVEL SECURITY",
+        "ALTER TABLE sf_runs FORCE ROW LEVEL SECURITY",
+        "seq BIGSERIAL",
+        "prev_receipt_sha256",
+        "chain_sha256",
+        "sf_app_user",
+        "NOBYPASSRLS",
+        "sf_lookup_api_key",
+        "sf_lookup_org_invite",
         "'sf_tenant_policies'",
         "'sf_approval_requests'",
+        "'sf_approval_votes'",
     ):
         assert tok in rls_sql, f"Postgres RLS SQL missing: {tok}"
 

@@ -11,5 +11,7 @@ build/
 .coverage
 htmlcov/
 .env
+.env.production
+deploy/production-wsgi/.env.production
 
 frontend/node_modules/
