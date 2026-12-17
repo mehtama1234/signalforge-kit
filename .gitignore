@@ -1,5 +1,13 @@
 __pycache__/
-*.pyc
+*.py[cod]
 .data/
+data/
 *.sqlite3*
-
+.tmp_doctor_data/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+.env
