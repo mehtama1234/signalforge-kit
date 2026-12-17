@@ -1,0 +1,61 @@
+"""Capture DPR-2 Deep MedReg Check Screenshots (Cutaway + Oscilloscope + Bullet, and NestedBoundaries + CheckGrid)."""
+from __future__ import annotations
+
+import json
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, List
+
+STUDIO_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit\docs\studio-app")
+OUT_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\brain\73411254-2677-4f51-9c87-02722dc92738")
+
+
+def main() -> int:
+    from playwright.sync_api import sync_playwright
+
+    class _QuietHandler(SimpleHTTPRequestHandler):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, directory=str(STUDIO_DIR), **kwargs)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _QuietHandler)
+    port = srv.server_address[1]
+    base = f"http://127.0.0.1:{port}/"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                page = ctx.new_page()
+                p_errs: List[str] = []
+                page.on("pageerror", lambda e: p_errs.append(str(e)))
+                page.goto(base, wait_until="networkidle", timeout=15000)
+                page.get_by_role("button", name="MedReg", exact=True).click()
+                page.wait_for_timeout(200)
+                page.get_by_role("button", name="Test Too Hot (43.6 °C)").click()
+                page.wait_for_timeout(250)
+                page.evaluate("() => window.scrollTo(0, 390)")
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(OUT_DIR / "medreg_deep_cutaway_1440.png"), full_page=False)
+
+                page.evaluate("() => window.scrollTo(0, 1180)")
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(OUT_DIR / "medreg_deep_boundaries_grid_1440.png"), full_page=False)
+                ov = page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2")
+                ctx.close()
+                print(json.dumps({"ok": True, "page_errors": p_errs, "overflow": ov}, indent=2))
+            finally:
+                browser.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

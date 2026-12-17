@@ -11,14 +11,14 @@ import {
   StepChain,
   UnitSquares
 } from "@mehtama1234/signal-desk-ui";
-import { Bullet } from "@mehtama1234/signal-desk-ui/charts";
 import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
 import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
 import { studioApi } from "./api/client";
-import { BioTrialPipelineSvg, MedRegOscilloscopeSvg } from "./components/VerticalVisuals";
+import { BioTrialPipelineSvg } from "./components/VerticalVisuals";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
 import { FinAuditExperience } from "./verticals/FinAuditExperience";
 import { IotTelemetryExperience } from "./verticals/IotTelemetryExperience";
+import { MedRegExperience } from "./verticals/MedRegExperience";
 import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 
 interface SealedRun {
@@ -94,6 +94,7 @@ export function App() {
   const [finHasGap, setFinHasGap] = useState(false);
   const [iotQuarantined, setIotQuarantined] = useState(false);
   const [medThermal, setMedThermal] = useState(38.4);
+  const [medBlocked, setMedBlocked] = useState(false);
   const [medLimit, setMedLimit] = useState(41.0);
   const [bioRawPhiBlocked, setBioRawPhiBlocked] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
@@ -161,7 +162,7 @@ export function App() {
     if (active === "robosafe") return roboTorque > roboLimit || roboSpeed > 250 || roboEstopMs > 50;
     if (active === "finaudit") return finHasGap;
     if (active === "iot") return !iotQuarantined;
-    if (active === "medreg") return medThermal >= medLimit;
+    if (active === "medreg") return medBlocked || medThermal >= medLimit;
     if (active === "biotrial") return bioRawPhiBlocked;
     return false;
   }, [active, roboTorque, roboSpeed, roboEstopMs, roboLimit, finHasGap, iotQuarantined, medThermal, medLimit, bioRawPhiBlocked]);
@@ -461,48 +462,16 @@ export function App() {
                 )}
 
                 {activeStartup.id === "medreg" && (
-                  <div className="sfs-grid-2">
-                    <Card title="Rev 4.2 Bench Thermal & Leakage Gate" kicker="FDA 510(k) · ISO 13485">
-                      <MedRegOscilloscopeSvg thermal={medThermal} maxThermal={medLimit} />
-                      <p style={{ fontSize: 14, color: "var(--sd-muted)" }}>
-                        Measured REQ-002 peak: <strong>{medThermal.toFixed(1)} °C</strong> (Cutoff wall: {medLimit.toFixed(1)} °C).
-                      </p>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <Button
-                          variant="primary"
-                          onClick={() => {
-                            setMedThermal(38.4);
-                            sealCurrentRun("4/4 ISO 13485 bench requirements verified (peak 38.4 C < 41.0 C).", true, 0);
-                          }}
-                        >
-                          Run Clean Bench (38.4 °C)
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setMedThermal(43.6);
-                            sealCurrentRun("510(k) BINDER LOCKED: REQ-002 thermal 43.6 C >= 41.0 C cutoff.", false, 1);
-                          }}
-                        >
-                          Trigger Thermal Fault (43.6 °C)
-                        </Button>
-                      </div>
-                    </Card>
-                    <Card title="IEC 60601 Thermal Probes (°C)" kicker={`${medLimit.toFixed(1)} °C Hard Cutoff Wall`}>
-                      <Bullet
-                        title={`Bench Thermal Probes vs. ${medLimit.toFixed(1)} °C Cutoff`}
-                        unit="°C"
-                        rows={[
-                          { label: "Housing (Active)", value: medThermal, target: medLimit, targetStatus: "agreed", unit: "°C" },
-                          { label: "Battery Cell", value: 37.2, target: medLimit, targetStatus: "agreed", unit: "°C" },
-                          { label: "RF Telemetry Coil", value: 38.9, target: medLimit, targetStatus: "agreed", unit: "°C" }
-                        ]}
-                        bands={[Math.max(34, medLimit - 3), medLimit]}
-                        bandNames={["Nominal", "Margin", "Cutoff fault"]}
-                        max={48}
-                        better="lower"
-                      />
-                    </Card>
-                  </div>
+                  <MedRegExperience
+                    thermal={medThermal}
+                    maxThermal={medLimit}
+                    stampsCount={(stamps[activeStartup.id] || ["", ""]).filter(Boolean).length}
+                    onChangeState={({ thermal: th, blocked, summary, failedRows, csvText }) => {
+                      setMedThermal(th);
+                      setMedBlocked(blocked);
+                      void sealCurrentRun(summary, !blocked, failedRows, csvText);
+                    }}
+                  />
                 )}
 
                 {activeStartup.id === "biotrial" && (
