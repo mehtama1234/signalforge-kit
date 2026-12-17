@@ -20,8 +20,10 @@ import { studioApi } from "./api/client";
 import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
 import { ChainVisualizer } from "./components/ChainVisualizer";
 import { ExecutiveDeckModal } from "./components/ExecutiveDeckModal";
+import { GuidedTourBar } from "./components/GuidedTourBar";
 import { PilotSavingsCalculator } from "./components/PilotSavingsCalculator";
 import { StartupThumbnail } from "./components/ShowcaseThumbnails";
+import { VerticalScorecard } from "./components/VerticalScorecard";
 import { STARTUPS, type StartupConfig, type VerticalId } from "./data/startups";
 import { BioTrialExperience } from "./verticals/BioTrialExperience";
 import { FinAuditExperience } from "./verticals/FinAuditExperience";
@@ -107,6 +109,7 @@ export function App() {
   const [bioRawPhiBlocked, setBioRawPhiBlocked] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
   const [showDeck, setShowDeck] = useState(false);
+  const [tourStep, setTourStep] = useState<number | null>(null);
   const [csvDropMsg, setCsvDropMsg] = useState("");
 
   // Four-Eyes Dual-Control & Audit Log state
@@ -162,10 +165,15 @@ export function App() {
       if (e.key === "Escape") {
         setShowLegend(false);
         setShowDeck(false);
+        setTourStep(null);
         return;
       }
       if (e.key === "p" || e.key === "P") {
         setShowDeck((v) => !v);
+        return;
+      }
+      if (e.key === "t" || e.key === "T") {
+        setTourStep((v) => (v === null ? 0 : null));
         return;
       }
       if (e.key === "?") {
@@ -311,6 +319,9 @@ export function App() {
               {s.shortName}
             </button>
           ))}
+          <button type="button" className="sfs-pill-btn" onClick={() => setTourStep((v) => (v === null ? 0 : null))}>
+            {tourStep === null ? "Tour (4 steps)" : "End tour"}
+          </button>
           <button type="button" className="sfs-pill-btn" onClick={() => setShowDeck(true)}>
             Deck (10 slides)
           </button>
@@ -505,6 +516,15 @@ export function App() {
                   { from: 5, to: 14, label: "Run real files side by side", unit: "days" },
                   { from: 14, to: 21, label: "Specialist review & PDF", unit: "days" }
                 ]}
+              />
+            </Card>
+
+            <Card title="All five products side by side — click any row to test" kicker="Speed, manual hours cut, and offline readiness">
+              <VerticalScorecard
+                onSelect={(id) => {
+                  setActive(id);
+                  setSelfWarn("");
+                }}
               />
             </Card>
 
@@ -856,6 +876,7 @@ export function App() {
               <div>1–6 : Switch vertical</div>
               <div>d : Toggle Warm Dark</div>
               <div>p : Open 10-slide Deck</div>
+              <div>t : Start 4-step Tour</div>
               <div>? : Toggle this legend</div>
               <div>Esc : Close dialog</div>
             </div>
@@ -867,6 +888,15 @@ export function App() {
         open={showDeck}
         onClose={() => setShowDeck(false)}
         onJumpTo={(id) => {
+          setActive(id);
+          setSelfWarn("");
+        }}
+      />
+
+      <GuidedTourBar
+        step={tourStep}
+        onStep={setTourStep}
+        onNavigate={(id) => {
           setActive(id);
           setSelfWarn("");
         }}
