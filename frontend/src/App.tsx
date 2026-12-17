@@ -34,13 +34,14 @@ import { IotTelemetryExperience } from "./verticals/IotTelemetryExperience";
 import { MedRegExperience } from "./verticals/MedRegExperience";
 import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 import { LiveOpsPage } from "./pages/LiveOpsPage";
+import { LiveSandboxPage } from "./pages/LiveSandboxPage";
 import { PilotPricingPage } from "./pages/PilotPricingPage";
 import { SecurityTrustPage } from "./pages/SecurityTrustPage";
 import { ToolchainPage } from "./pages/ToolchainPage";
 import { WhitepaperPage } from "./pages/WhitepaperPage";
 
-type PageId = VerticalId | "toolchain" | "security" | "pricing" | "whitepaper" | "ops";
-const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "security", "pricing", "whitepaper", "ops"];
+type PageId = VerticalId | "toolchain" | "security" | "pricing" | "whitepaper" | "ops" | "sandbox";
+const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "sandbox", "security", "pricing", "whitepaper", "ops"];
 
 function readInitialPage(): PageId {
   const hash = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase() as PageId;
@@ -358,6 +359,9 @@ export function App() {
           <button type="button" className="sfs-pill-btn" aria-current={active === "toolchain" ? "page" : undefined} onClick={() => setActive("toolchain")}>
             Toolchain
           </button>
+          <button type="button" className="sfs-pill-btn" aria-current={active === "sandbox" ? "page" : undefined} onClick={() => setActive("sandbox")}>
+            CSV Sandbox
+          </button>
           <button type="button" className="sfs-pill-btn" aria-current={active === "security" ? "page" : undefined} onClick={() => setActive("security")}>
             Security
           </button>
@@ -405,7 +409,9 @@ export function App() {
                     ? "Whitepaper & Empirical Audit · 46 Zero-PyPI Modules · 29.5 ms p50 · 5 Verified Tracks"
                     : active === "ops"
                       ? "Live Ops Control Room · /healthz · /readyz · 8-Week Trends · HMAC-SHA256 Webhooks"
-                      : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
+                      : active === "sandbox"
+                        ? "Live CSV Rule Sandbox · Edit Any Row · Instant Exit 0 / 2 · JUnit XML & PDF"
+                        : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
         </span>
         <span>Solid ink = computer verified · Dashed hatch = waiting on specialist · Double rust rule = stopped</span>
       </div>
@@ -818,6 +824,12 @@ export function App() {
           />
         ) : active === "ops" ? (
           <LiveOpsPage onNavigate={(page) => setActive(page)} />
+        ) : active === "sandbox" ? (
+          <LiveSandboxPage
+            onDownloadPdf={(filename, title, verdict, lines) =>
+              downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
+            }
+          />
         ) : (
           activeStartup && (
             <>
@@ -1198,6 +1210,7 @@ export function App() {
               <strong style={{ fontSize: 11, letterSpacing: "0.06em", color: "var(--sd-muted)" }}>PLATFORM</strong>
               <button type="button" onClick={() => setActive("showcase")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Platform Showcase</button>
               <button type="button" onClick={() => setActive("toolchain")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Toolchain &amp; CLI Gate</button>
+              <button type="button" onClick={() => setActive("sandbox")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Live CSV Rule Sandbox</button>
               <button type="button" onClick={() => setActive("security")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Security &amp; RLS Proof</button>
               <button type="button" onClick={() => setActive("pricing")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Pilot &amp; Pricing</button>
               <button type="button" onClick={() => setActive("whitepaper")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Whitepaper &amp; Audit</button>
@@ -1292,6 +1305,7 @@ export function App() {
             { id: "medreg", group: "Workbench", title: "MedReg Check · Medical Wearables", subtitle: "Clickable patch cutaway, 41.0 °C heat cap & FDA boundaries", shortcut: "#medreg", run: () => setActive("medreg") },
             { id: "biotrial", group: "Workbench", title: "BioTrial Vault · Clinical Studies", subtitle: "Live browser-local name/DOB/SSN scrubber (0 bytes PHI)", shortcut: "#biotrial", run: () => setActive("biotrial") },
             { id: "toolchain", group: "Platform", title: "Toolchain & CLI Worktools", subtitle: "Interactive signalforge gate CLI, Exit 0/2 simulator & Python SDK", shortcut: "#toolchain", run: () => setActive("toolchain") },
+            { id: "sandbox", group: "Worktool", title: "Live CSV Rule Sandbox", subtitle: "Paste or edit any CSV live, check rows, export JUnit XML & PDF", shortcut: "#sandbox", run: () => setActive("sandbox") },
             { id: "security", group: "Platform", title: "Security & Isolation Proof", subtitle: "Live Postgres 16 RLS 403 wall & 6-control audit matrix", shortcut: "#security", run: () => setActive("security") },
             { id: "pricing", group: "Platform", title: "Pilot & Pricing", subtitle: "$0 Open Core, 21-Day Pilot & downloadable PDF Scope Builder", shortcut: "#pricing", run: () => setActive("pricing") },
             { id: "whitepaper", group: "Platform", title: "Whitepaper & Empirical Audit", subtitle: "29.5 ms burst latency BarCharts, 5-Track audit & monograph PDF", shortcut: "#whitepaper", run: () => setActive("whitepaper") },
