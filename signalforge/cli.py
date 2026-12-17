@@ -214,6 +214,40 @@ def _scaffold_render_yaml(slug: str) -> str:
 """
 
 
+def _scaffold_fly_toml(slug: str) -> str:
+    return f"""app = "{slug}"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8400
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/healthz"
+"""
+
+
+def _scaffold_railway_json(slug: str) -> str:
+    return json.dumps(
+        {
+            "$schema": "https://railway.app/railway.schema.json",
+            "build": {"builder": "DOCKERFILE", "dockerfilePath": "Dockerfile"},
+            "deploy": {"healthcheckPath": "/healthz", "restartPolicyType": "ON_FAILURE", "restartPolicyMaxRetries": 5},
+        },
+        indent=2,
+    ) + "\n"
+
+
 def _scaffold_gate_workflow(slug: str, template: str) -> str:
     return f"""name: SignalForge Fail-Closed Gate ({slug})
 on: [push, pull_request]
@@ -260,11 +294,29 @@ def cmd_init(args: argparse.Namespace) -> int:
     (out_dir / "test_app.py").write_text(_scaffold_test_app_py(slug, name, args.template), encoding="utf-8")
     (out_dir / "Dockerfile").write_text(_scaffold_dockerfile(slug), encoding="utf-8")
     (out_dir / "render.yaml").write_text(_scaffold_render_yaml(slug), encoding="utf-8")
+    (out_dir / "fly.toml").write_text(_scaffold_fly_toml(slug), encoding="utf-8")
+    (out_dir / "railway.json").write_text(_scaffold_railway_json(slug), encoding="utf-8")
     gh_wf = out_dir / ".github" / "workflows"
     gh_wf.mkdir(parents=True, exist_ok=True)
     (gh_wf / "signalforge-gate.yml").write_text(_scaffold_gate_workflow(slug, args.template), encoding="utf-8")
-    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "test_app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml", ".github/workflows/signalforge-gate.yml"]}, indent=2))
+    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "test_app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml", "fly.toml", "railway.json", ".github/workflows/signalforge-gate.yml"]}, indent=2))
     return 0
+
+
+def cmd_worker(args: argparse.Namespace) -> int:
+    from signalforge.outbox import EventOutbox
+
+    db_path = Path(args.db).resolve()
+    ob = EventOutbox(db_path)
+    try:
+        while True:
+            res = ob.process_batch(limit=int(args.limit))
+            print(json.dumps({"ok": True, "db": str(db_path), **res}, indent=2))
+            if args.once:
+                return 0
+            time.sleep(max(0.5, float(args.interval)))
+    finally:
+        ob.close()
 
 
 def cmd_gate(args: argparse.Namespace) -> int:
@@ -1136,6 +1188,13 @@ def main(argv: list[str] | None = None) -> int:
     p_gate.add_argument("--junit", default="", help="Optional path to write standard JUnit XML report")
     p_gate.add_argument("--pdf", default="", help="Optional path to write Branded PDF 1.4 certificate")
     p_gate.set_defaults(func=cmd_gate)
+
+    p_wrk = sub.add_parser("worker", help="Run durable async webhook/outbox delivery worker (exponential backoff + DLQ)")
+    p_wrk.add_argument("--db", required=True, help="Path to outbox .sqlite3 database")
+    p_wrk.add_argument("--once", action="store_true", help="Process one batch and exit (ideal for cron/CI)")
+    p_wrk.add_argument("--interval", type=float, default=5.0, help="Polling interval in seconds when running continuously")
+    p_wrk.add_argument("--limit", type=int, default=25, help="Max events per batch")
+    p_wrk.set_defaults(func=cmd_worker)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

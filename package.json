@@ -1,6 +1,6 @@
 {
   "name": "@signalforge/kit",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
   "type": "module",
   "main": "./signalforge/sdk.mjs",

@@ -42,6 +42,22 @@ jobs:
         run: python tests/test_auto_policy_breach_webhooks_and_guided_tour.py
       - name: Fail-Closed CI/CD Gate CLI (JUnit XML + PDF 1.4), Per-Startup Gate Workflows & CI/CD Snippets Drawer
         run: python tests/test_ci_gate_junit_and_snippets.py
+      - name: Postgres 16 RLS Parity (Policies & Approvals), Async Outbox Worker & Fly/Railway Cloud Configs
+        run: python tests/test_pg_rls_parity_worker_and_cloud_deploy.py
+  browser-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright Chromium
+        run: npm install --no-save playwright && npx playwright install chromium
+      - name: Run Live Headless Browser E2E Suite
+        run: node tests/e2e_browser.mjs
   postgres-rls:
     runs-on: ubuntu-latest
     services:

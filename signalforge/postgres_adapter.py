@@ -22,14 +22,40 @@ def build_rls_session_sql(tenant_id: str) -> str:
 
 
 def build_postgres_rls_policies_sql() -> str:
-    """Full idempotent PostgreSQL schema + RLS policies enforcing app.tenant_id isolation."""
+    """Full idempotent PostgreSQL schema + RLS policies enforcing app.tenant_id isolation (including policies & approvals)."""
     base = get_postgres_rls_sql().strip()
+    extra_tables = """
+CREATE TABLE IF NOT EXISTS sf_tenant_policies (
+    tenant_id TEXT PRIMARY KEY,
+    policy_json TEXT NOT NULL,
+    policy_sha256 TEXT NOT NULL,
+    updated_by TEXT NOT NULL DEFAULT '',
+    updated_at DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sf_approval_requests (
+    request_id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    action_type TEXT NOT NULL,
+    target_resource TEXT NOT NULL,
+    requester TEXT NOT NULL,
+    rationale TEXT NOT NULL DEFAULT '',
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    request_sha256 TEXT NOT NULL,
+    required_approvers INTEGER NOT NULL DEFAULT 2,
+    status TEXT NOT NULL DEFAULT 'pending',
+    certificate_sha256 TEXT NOT NULL DEFAULT '',
+    created_at DOUBLE PRECISION NOT NULL,
+    updated_at DOUBLE PRECISION NOT NULL
+);
+ALTER TABLE sf_tenant_policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sf_approval_requests ENABLE ROW LEVEL SECURITY;
+"""
     policies = """
 DO $$
 DECLARE
     tbl TEXT;
 BEGIN
-    FOREACH tbl IN ARRAY ARRAY['sf_api_keys', 'sf_runs', 'sf_usage', 'sf_webhooks'] LOOP
+    FOREACH tbl IN ARRAY ARRAY['sf_api_keys', 'sf_runs', 'sf_usage', 'sf_webhooks', 'sf_tenant_policies', 'sf_approval_requests'] LOOP
         EXECUTE format('DROP POLICY IF EXISTS tenant_isolation_%s ON %I', tbl, tbl);
         EXECUTE format(
             'CREATE POLICY tenant_isolation_%s ON %I USING (tenant_id = current_setting(''app.tenant_id'', true))',
@@ -38,7 +64,7 @@ BEGIN
     END LOOP;
 END $$;
 """
-    return base + "\n" + policies.strip() + "\n"
+    return base + "\n" + extra_tables.strip() + "\n" + policies.strip() + "\n"
 
 
 class PostgresRLSConnectionPlan:
