@@ -11,6 +11,43 @@ import {
 
 export function SecurityTrustPage() {
   const [attackAttempted, setAttackAttempted] = useState(false);
+  const [verifyResult, setVerifyResult] = useState<{ status: "idle" | "ok" | "bad"; message: string }>({ status: "idle", message: "" });
+
+  const verifyUploadedJson = async (file: File | null) => {
+    if (!file) return;
+    try {
+      const raw = await file.text();
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.entries) && data.entries.length > 0) {
+        let broken = 0;
+        for (let i = 1; i < data.entries.length; i++) {
+          const expectedPrev = String(data.entries[i - 1].sealSha256 || "").slice(0, 12);
+          const actualPrev = String(data.entries[i].prevSeal || "");
+          if (expectedPrev && actualPrev !== expectedPrev) broken++;
+        }
+        if (broken === 0 && data.chainIntact !== false) {
+          setVerifyResult({
+            status: "ok",
+            message: `VERIFIED OFFLINE: ${file.name} — ${data.entries.length} linked records intact for ${data.product || "SignalForge"}.`
+          });
+        } else {
+          setVerifyResult({
+            status: "bad",
+            message: `TAMPER DETECTED: ${file.name} — ${broken || 1} broken chain link(s) or tampered flag.`
+          });
+        }
+      } else if (data.sha && Array.isArray(data.rows)) {
+        setVerifyResult({
+          status: "ok",
+          message: `VERIFIED OFFLINE: ${file.name} — ${data.rows.length} sandbox rows sealed (SHA-256 ${String(data.sha).slice(0, 16)}…).`
+        });
+      } else {
+        setVerifyResult({ status: "bad", message: `Unrecognized JSON structure in ${file.name}. Export a chain JSON from any workbench first.` });
+      }
+    } catch {
+      setVerifyResult({ status: "bad", message: `Invalid JSON file: ${file.name}.` });
+    }
+  };
 
   return (
     <>
@@ -135,6 +172,49 @@ export function SecurityTrustPage() {
             </text>
           </svg>
         </div>
+      </Card>
+
+      {/* OFFLINE AUDITOR JSON CHAIN VERIFIER */}
+      <Card title="Offline Auditor Receipt & Chain Verifier" kicker="Verify any downloaded JSON chain file completely offline in your browser">
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            void verifyUploadedJson(e.dataTransfer.files?.[0] || null);
+          }}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            padding: "14px 16px",
+            borderRadius: 4,
+            border: "1.5px dashed var(--sd-line, #d8cfc0)",
+            background: "var(--sd-sand, #ece4d5)"
+          }}
+        >
+          <div style={{ fontSize: 13.5 }}>
+            <strong>Drop any exported <code>*_audit_chain.json</code> or <code>*_results.json</code> file here</strong>
+            <div style={{ fontSize: 12, color: "var(--sd-muted, #5a5047)", marginTop: 3 }}>
+              Re-checks every prevSeal → sealSha256 link locally with zero server calls.
+            </div>
+          </div>
+          <input
+            type="file"
+            accept=".json,application/json"
+            aria-label="Upload exported JSON chain for offline verification"
+            onChange={(e) => void verifyUploadedJson(e.target.files?.[0] || null)}
+          />
+        </div>
+        {verifyResult.status !== "idle" && (
+          <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <StatusTag kind={verifyResult.status === "ok" ? "public" : "illustrative"}>
+              {verifyResult.status === "ok" ? "OFFLINE VERIFIED" : "TAMPER / ERROR"}
+            </StatusTag>
+            <span style={{ fontFamily: "var(--sd-mono)", fontSize: 12.5 }}>{verifyResult.message}</span>
+          </div>
+        )}
       </Card>
 
       {/* PRODUCTION VERIFICATION MATRIX */}

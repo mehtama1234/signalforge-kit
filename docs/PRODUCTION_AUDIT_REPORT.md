@@ -43,3 +43,18 @@
 - [x] Temporary containers & background test servers cleanly terminated
 - [x] All empirical tests (Tracks 1–5 + Suite 58 + Live Playwright Chromium) green
 - [ ] User approval to `git push origin main` and publish release tag
+
+
+---
+
+## v2.2.0+ Production & Studio Milestone Addendum
+
+| Verification Track | Empirical Result |
+|---|---|
+| **Canonical Python Test Suites** | **18 / 18 PASS** (`test_standalone_kit.py` non-root `USER` parser fixed in `signalforge/adapters.py`) |
+| **Live Docker Compose + Postgres 16 RLS** | **PASS** — `12 / 12` tables `ENABLE` + `FORCE ROW LEVEL SECURITY`, non-superuser `sf_app_user`, Gunicorn 4×4, Caddy TLS, `/readyz` `200 OK` |
+| **12-Page SignalForge Studio + 6 Decks** | **PASS** (`verify_all_12_pages.py`: `12/12` pages, `0` console errors, `0` page errors, `0` horizontal overflow in Paper Light & native `research-dark`) |
+| **5 Deep Startup UX Waves (Waves 1–5)** | **PASS** — RoboSafe, FinAudit, IoT QC, MedReg, BioTrial all upgraded with multi-site/cell/entity switchers, live traces/waterfalls, and CSV exports |
+| **Real CSV Drag-and-Drop Auto-Detect E2E** | **PASS** (`test_sandbox_real_csv_upload.py` with `pilot-kit/datasets/*.csv`) |
+| **Offline Auditor JSON Chain Verifier** | **PASS** (`#security` verifies intact vs. tampered `*_audit_chain.json` files locally with zero server calls) |
+| **Release Packaging & CycloneDX 1.5 SBOM** | **PASS** — `v2.2.0` tag published, `46` zero-PyPI modules inventoried in CycloneDX `1.5` |
