@@ -36,12 +36,13 @@ import { RoboSafeExperience } from "./verticals/RoboSafeExperience";
 import { LiveOpsPage } from "./pages/LiveOpsPage";
 import { LiveSandboxPage } from "./pages/LiveSandboxPage";
 import { PilotPricingPage } from "./pages/PilotPricingPage";
+import { ProblemSolutionStoryPage } from "./pages/ProblemSolutionStoryPage";
 import { SecurityTrustPage } from "./pages/SecurityTrustPage";
 import { ToolchainPage } from "./pages/ToolchainPage";
 import { WhitepaperPage } from "./pages/WhitepaperPage";
 
-type PageId = VerticalId | "toolchain" | "security" | "pricing" | "whitepaper" | "ops" | "sandbox";
-const VALID_PAGES: PageId[] = ["showcase", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "sandbox", "security", "pricing", "whitepaper", "ops"];
+type PageId = VerticalId | "story" | "toolchain" | "security" | "pricing" | "whitepaper" | "ops" | "sandbox";
+const VALID_PAGES: PageId[] = ["showcase", "story", "robosafe", "finaudit", "iot", "medreg", "biotrial", "toolchain", "sandbox", "security", "pricing", "whitepaper", "ops"];
 
 function readInitialPage(): PageId {
   const hash = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase() as PageId;
@@ -344,6 +345,9 @@ export function App() {
           <button type="button" className="sfs-pill-btn" aria-current={active === "showcase" ? "page" : undefined} onClick={() => setActive("showcase")}>
             Showcase
           </button>
+          <button type="button" className="sfs-pill-btn" aria-current={active === "story" ? "page" : undefined} onClick={() => setActive("story")}>
+            Story
+          </button>
           {STARTUPS.map((s) => (
             <button
               key={s.id}
@@ -413,7 +417,9 @@ export function App() {
                       ? "Live Ops Control Room · /healthz · /readyz · 8-Week Trends · HMAC-SHA256 Webhooks"
                       : active === "sandbox"
                         ? "Live CSV Rule Sandbox · Edit Any Row · Instant Exit 0 / 2 · JUnit XML & PDF"
-                        : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
+                        : active === "story"
+                          ? "The Plain-English Story · Problem Space · Why It Is Hard · Business Model & Distribution"
+                          : "Step 1 of 4 · SignalForge Kit Platform Showcase (5 Verticals · Zero External Runtime Deps)"}
         </span>
         <span>{backendLabel} · Solid ink = verified · Dashed = waiting · Double rust = stopped</span>
       </div>
@@ -832,6 +838,13 @@ export function App() {
               downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
             }
           />
+        ) : active === "story" ? (
+          <ProblemSolutionStoryPage
+            onNavigate={(page) => setActive(page)}
+            onDownloadBriefPdf={(filename, title, verdict, lines) =>
+              downloadClientPdf(filename, title, verdict, quickSha256(lines.join("|")), lines)
+            }
+          />
         ) : (
           activeStartup && (
             <>
@@ -1211,6 +1224,7 @@ export function App() {
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <strong style={{ fontSize: 11, letterSpacing: "0.06em", color: "var(--sd-muted)" }}>PLATFORM</strong>
               <button type="button" onClick={() => setActive("showcase")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Platform Showcase</button>
+              <button type="button" onClick={() => setActive("story")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Problem, Solution &amp; Business Story</button>
               <button type="button" onClick={() => setActive("toolchain")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Toolchain &amp; CLI Gate</button>
               <button type="button" onClick={() => setActive("sandbox")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Live CSV Rule Sandbox</button>
               <button type="button" onClick={() => setActive("security")} style={{ border: 0, background: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--sd-ink)", fontSize: 13 }}>Security &amp; RLS Proof</button>
@@ -1301,6 +1315,7 @@ export function App() {
         actions={
           [
             { id: "showcase", group: "Platform", title: "Platform Showcase Hub", subtitle: "All 5 products, SankeyFlow, Waterfall, Calculator & Pilot Planner", shortcut: "#showcase", run: () => setActive("showcase") },
+            { id: "story", group: "Platform", title: "The Story: Problem, Solution & Growth", subtitle: "Plain-English guide to why it is hard, payback math, pricing & distribution", shortcut: "#story", run: () => setActive("story") },
             { id: "robosafe", group: "Workbench", title: "RoboSafe Gate · Factory Robots", subtitle: "Interactive 6-axis wrist cutaway & 150 N stop wall", shortcut: "#robosafe", run: () => setActive("robosafe") },
             { id: "finaudit", group: "Workbench", title: "FinAudit Desk · Company Books", subtitle: "$0.00 exact cent ledger match & 4-desk sign-off", shortcut: "#finaudit", run: () => setActive("finaudit") },
             { id: "iot", group: "Workbench", title: "IoT Telemetry QC · Room Sensors", subtitle: "6-sensor map, 2% drift quarantine & 24-hour HeatGrid", shortcut: "#iot", run: () => setActive("iot") },
