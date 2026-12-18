@@ -1,0 +1,7 @@
+joint,torque_n,speed_mms,estop_ms
+J1_Base,94.2,135,12
+J2_Shoulder,118.0,180,14
+J3_Elbow,107.4,172,13
+J4_Forearm,61.0,148,11
+J5_Wrist,57.2,160,12
+J6_Tool,42.0,118,10

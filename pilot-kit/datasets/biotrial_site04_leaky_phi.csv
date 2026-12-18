@@ -1,0 +1,4 @@
+patient_name,birth_date,contact_email,ssn,lab_score,result
+Jane Doe,1981-04-12,jane.doe@clinic.org,123-45-6789,96.4,pass
+Robert Chen,1974-09-03,rchen@mail.com,987-65-4321,94.1,pass
+Maria Silva,1989-11-22,msilva@clinic.org,555-01-9988,98.0,pass
