@@ -34,23 +34,19 @@ def main():
         page.wait_for_timeout(350)
         ov1 = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
 
-        # 1. Problem vs Solution Visual + Why It Is Hard
-        page.locator("text=The Problem Space vs. Our Solution Space").first.scroll_into_view_if_needed()
+        # 1. Per-Startup Business Playbook (RoboSafe + All-5 GTM Table)
+        card = page.locator("text=All 5 Startups — Problem, Value, Pricing & Distribution").first
+        card.scroll_into_view_if_needed()
         page.wait_for_timeout(250)
-        page.screenshot(path=str(OUT_DIR / "page_story_problem_solution_1440.png"), full_page=False)
+        page.screenshot(path=str(OUT_DIR / "page_story_robosafe_playbook_1440.png"), full_page=False)
 
-        # 2. Unique Value, Payback BarChart, How We Make Money & Distribution Channels
-        page.locator("text=Why should any buyer care").first.scroll_into_view_if_needed()
-        page.wait_for_timeout(250)
-        page.screenshot(path=str(OUT_DIR / "page_story_payback_channels_1440.png"), full_page=False)
-
-        # 3. Warm Dark Mode (`research-dark`) Distribution Flywheel
+        # 2. Switch to BioTrial Vault Playbook in Warm Dark Mode (`research-dark`)
+        page.get_by_role("main").get_by_role("button", name="BioTrial Vault", exact=True).click()
+        page.wait_for_timeout(200)
         page.get_by_role("button", name="Warm dark").click()
         page.wait_for_timeout(250)
-        page.locator("text=Distribution Channels").first.scroll_into_view_if_needed()
-        page.wait_for_timeout(250)
         ov2 = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-        page.screenshot(path=str(OUT_DIR / "page_story_dark_1440.png"), full_page=False)
+        page.screenshot(path=str(OUT_DIR / "page_story_biotrial_playbook_dark_1440.png"), full_page=False)
 
         browser.close()
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   BoundaryNote,
   Button,
@@ -14,6 +14,96 @@ interface Props {
   onNavigate: (page: "showcase" | "robosafe" | "finaudit" | "iot" | "medreg" | "biotrial" | "sandbox" | "pricing") => void;
   onDownloadBriefPdf: (filename: string, title: string, verdict: string, lines: string[]) => void;
 }
+
+type StartupPlaybookId = "robosafe" | "finaudit" | "iot" | "medreg" | "biotrial";
+
+interface StartupPlaybook {
+  id: StartupPlaybookId;
+  name: string;
+  tagline: string;
+  buyer: string;
+  problem: string;
+  whyHard: string;
+  uniqueValue: string;
+  whyCare: string;
+  monetization: string;
+  channels: string[];
+  failureCost: string;
+  pilotPrice: string;
+}
+
+const STARTUP_PLAYBOOKS: StartupPlaybook[] = [
+  {
+    id: "robosafe",
+    name: "RoboSafe Gate",
+    tagline: "Factory Robots · Force, Speed & E-Stop Gate",
+    buyer: "VP of Manufacturing, Robotics Safety Lead, Cell Integrator",
+    problem: "Factory teams update robot software every few weeks and still check giant 1000 Hz joint-torque spreadsheets by eye, approving updates in chat threads.",
+    whyHard: "A brief 40 ms wrist spike past 150 N or a slow emergency-stop relay hides inside 40,000 rows, and factory floors are often air-gapped with zero cloud access.",
+    uniqueValue: "Runs completely offline in 0.03 s, blocks CI promotion with Exit 2 on any joint breach, plots live old-vs-new waveforms, and requires two named floor stamps.",
+    whyCare: "One robot injury or line recall costs $195k+ and weeks of downtime; RoboSafe cuts firmware safety prep from 72 hours to 4 hours.",
+    monetization: "$0 local CLI for bench testing → $1,800/mo per factory cell line → $4,500/mo multi-plant license.",
+    channels: ["Open-source CI gate for ROS2/UR/FANUC engineers", "Robotics system integrators bundling RoboSafe into cell handoffs", "Factory safety consultants who audit cobot cells"],
+    failureCost: "$195,000+ recall / line halt",
+    pilotPrice: "$1,800 / mo"
+  },
+  {
+    id: "finaudit",
+    name: "FinAudit Desk",
+    tagline: "Company Books · Exact Penny Bank-vs-Ledger Close",
+    buyer: "Controller, VP of Finance, Fractional CFO, Audit Partner",
+    problem: "Accounting teams spend up to 240 hours per quarter chasing tiny rounding gaps, duplicate wires, and scattered email approvals across spreadsheets.",
+    whyHard: "Even a -$0.01 mismatch or duplicate wire ID invalidates a clean close, and external CPAs reject tools that cannot prove which exact file was reconciled.",
+    uniqueValue: "Exact integer-cent reconciliation (zero AI guessing), 4-desk sign-off ladder, server-side 403 block on self-approval, and a SHA-256 locked CPA workpaper packet.",
+    whyCare: "One delayed close or audit finding costs $140k+ in extra CPA fees and board delays; FinAudit cuts close prep by 93% (240 hrs → 18 hrs).",
+    monetization: "$0 local tie-out CLI → $1,800/mo single entity → $4,500/mo multi-subsidiary group (US/EU/HoldCo).",
+    channels: ["Regional CPA firms & fractional CFO networks", "Auditor PDF viral loop (external auditors ask other clients for the same packet)", "NetSuite / SAP close consultants"],
+    failureCost: "$140,000+ audit delay / fees",
+    pilotPrice: "$1,800 / mo"
+  },
+  {
+    id: "iot",
+    name: "IoT Telemetry QC",
+    tagline: "Cold Rooms & Facilities · Live Sensor Drift Quarantine",
+    buyer: "Cold-Chain Quality Manager, Facility Ops Lead, Cleanroom Director",
+    problem: "One drifting temperature sensor quietly spoils an entire day of cold-room or warehouse compliance reports before anyone notices.",
+    whyHard: "Backfilling missing or paused readings with fake zeros fails compliance audits, and taking an entire cold room offline for one bad sensor halts operations.",
+    uniqueValue: "Quarantines the exact drifting sensor in 20 ms while keeping healthy sensors live, renders paused hours with honest hatching, and runs on an offline edge box.",
+    whyCare: "One spoiled vaccine or food batch costs $65k+; IoT QC cuts sensor drift investigation from 8 hours to 12 minutes.",
+    monetization: "$0 edge check CLI → $1,800/mo per building/vault → $4,500/mo multi-facility fleet.",
+    channels: ["Cold-chain validation & GMP mapping consultants", "Building management system (BMS) & sensor hardware resellers", "Food & pharma QA compliance communities"],
+    failureCost: "$65,000+ spoiled cold batch",
+    pilotPrice: "$1,800 / mo"
+  },
+  {
+    id: "medreg",
+    name: "MedReg Check",
+    tagline: "Medical Wearables · Skin Heat, Leakage & Lab Trace Gate",
+    buyer: "VP of Quality & Regulatory (QA/RA), Medical Hardware Lead",
+    problem: "Wearable device teams spend 160+ hours manually cross-checking thermal, stray-current, and radio-drop lab CSVs into FDA 510(k) verification folders.",
+    whyHard: "Crossing 41.0 °C or 10 µA risks patient burns or shock, and software tools often fail QMS audits when they rely on 100+ unaudited third-party packages.",
+    uniqueValue: "Zero external PyPI packages (easy QMS validation), clickable device cutaway, pure-unit °C Bullet charts, and honest scope rings separating lab math from FDA review.",
+    whyCare: "One failed lab submission or 510(k) hold delays launch by 3–6 months ($200k+ burn); MedReg cuts folder assembly from 160 hrs to 15 hrs.",
+    monetization: "$0 lab bench CLI → $1,800/mo per hardware program → $4,500/mo multi-device QMS suite.",
+    channels: ["Accredited EMC & thermal medical testing labs", "Independent FDA 510(k) & ISO 13485 regulatory consultants", "Medical hardware incubators & design houses"],
+    failureCost: "$200,000+ filing delay",
+    pilotPrice: "$1,800 / mo"
+  },
+  {
+    id: "biotrial",
+    name: "BioTrial Vault",
+    tagline: "Clinical Studies · Zero-PHI Browser Scrubber & Study Vault",
+    buyer: "Clinical Operations Lead, Principal Investigator, CRO Data Manager",
+    problem: "Clinical coordinators manually delete patient names, birthdays, emails, and SSNs in Excel before emailing study CSVs to sponsors.",
+    whyHard: "Uploading raw files to a cloud scrubber already leaks private patient data in transit; one missed column creates an immediate HIPAA/GDPR privacy incident.",
+    uniqueValue: "Scrubs private fields locally inside the browser (0 raw bytes ever leave the clinic), enforces a second server privacy wall, and isolates every site via Postgres 16 RLS.",
+    whyCare: "One clinical privacy breach or site freeze costs $280k+; BioTrial cuts study export prep from 56 hours to 4 hours.",
+    monetization: "$0 local scrubber CLI → $1,800/mo per trial site → $4,500/mo multi-site sponsor / CRO license.",
+    channels: ["Contract Research Organizations (CROs) running multi-site trials", "Academic hospital clinical research offices", "IRB & clinical data privacy auditors"],
+    failureCost: "$280,000+ privacy incident",
+    pilotPrice: "$1,800 / mo"
+  }
+];
 
 const HARD_REASONS = [
   {
@@ -43,6 +133,27 @@ const HARD_REASONS = [
 ];
 
 export function ProblemSolutionStoryPage({ onNavigate, onDownloadBriefPdf }: Props) {
+  const [selectedStartupId, setSelectedStartupId] = useState<StartupPlaybookId>("robosafe");
+  const activePlaybook = STARTUP_PLAYBOOKS.find((p) => p.id === selectedStartupId) || STARTUP_PLAYBOOKS[0];
+
+  const downloadStartupBrief = (p: StartupPlaybook) => {
+    onDownloadBriefPdf(
+      `${p.id}_business_playbook.pdf`,
+      `${p.name} — Plain-English Problem, Solution & Go-To-Market Brief`,
+      "STARTUP_BUSINESS_PLAYBOOK",
+      [
+        `Startup: ${p.name} (${p.tagline})`,
+        `Target Buyer: ${p.buyer}`,
+        `Problem: ${p.problem}`,
+        `Why It Is Hard: ${p.whyHard}`,
+        `Unique Value: ${p.uniqueValue}`,
+        `Why Buyers Care: ${p.whyCare}`,
+        `How It Makes Money: ${p.monetization}`,
+        `Distribution Channels: ${p.channels.join(" | ")}`
+      ]
+    );
+  };
+
   const downloadBrief = () => {
     onDownloadBriefPdf(
       "signalforge_problem_solution_business_brief.pdf",
@@ -155,6 +266,127 @@ export function ProblemSolutionStoryPage({ onNavigate, onDownloadBriefPdf }: Pro
               </g>
             ))}
           </svg>
+        </div>
+      </Card>
+
+      {/* CHAPTER 1B: PER-STARTUP DEEP BUSINESS PLAYBOOK (ALL 5 STARTUPS) */}
+      <Card title="All 5 Startups — Problem, Value, Pricing & Distribution (Pick Any Startup)" kicker="Click any of the five startups below to read its complete plain-English business playbook">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+          {STARTUP_PLAYBOOKS.map((p) => {
+            const active = p.id === selectedStartupId;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelectedStartupId(p.id)}
+                aria-pressed={active}
+                style={{
+                  padding: "7px 13px",
+                  borderRadius: 99,
+                  border: active ? "1.5px solid var(--sd-rust, #9a4a22)" : "1px solid var(--sd-line, #d8cfc0)",
+                  background: active ? "var(--sd-ink, #2b2622)" : "var(--sd-card, #fbf7f0)",
+                  color: active ? "var(--sd-paper, #f3ede2)" : "var(--sd-ink, #2b2622)",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          style={{
+            padding: "18px 20px",
+            borderRadius: 6,
+            border: "1.5px solid var(--sd-ink, #2b2622)",
+            background: "var(--sd-sand, #ece4d5)",
+            marginBottom: 16
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 10 }}>
+            <div>
+              <h3 style={{ margin: "0 0 2px", fontFamily: "var(--sd-serif)", fontSize: 22 }}>{activePlaybook.name}</h3>
+              <div style={{ fontSize: 13, color: "var(--sd-muted, #5a5047)" }}>{activePlaybook.tagline} · Buyer: <strong>{activePlaybook.buyer}</strong></div>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <StatusTag kind="illustrative">{activePlaybook.failureCost}</StatusTag>
+              <StatusTag kind="public">{activePlaybook.pilotPrice}</StatusTag>
+            </div>
+          </div>
+
+          <div className="sfs-grid-2" style={{ gap: 14 }}>
+            <div style={{ background: "var(--sd-card, #fbf7f0)", padding: "12px 14px", borderRadius: 4, border: "1px solid var(--sd-line, #d8cfc0)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--sd-rust, #9a4a22)", marginBottom: 4 }}>1. THE PROBLEM IT SOLVES</div>
+              <p style={{ margin: "0 0 10px", fontSize: 13.5, lineHeight: 1.55 }}>{activePlaybook.problem}</p>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--sd-rust, #9a4a22)", marginBottom: 4 }}>2. WHY IT IS HARD</div>
+              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--sd-muted, #5a5047)" }}>{activePlaybook.whyHard}</p>
+            </div>
+
+            <div style={{ background: "var(--sd-card, #fbf7f0)", padding: "12px 14px", borderRadius: 4, border: "1px solid var(--sd-line, #d8cfc0)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--sd-ink, #2b2622)", marginBottom: 4 }}>3. UNIQUE VALUE PROPOSITION</div>
+              <p style={{ margin: "0 0 10px", fontSize: 13.5, lineHeight: 1.55 }}>{activePlaybook.uniqueValue}</p>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--sd-ink, #2b2622)", marginBottom: 4 }}>4. WHY ANYONE SHOULD CARE</div>
+              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--sd-muted, #5a5047)" }}>{activePlaybook.whyCare}</p>
+            </div>
+
+            <div style={{ background: "var(--sd-card, #fbf7f0)", padding: "12px 14px", borderRadius: 4, border: "1px solid var(--sd-line, #d8cfc0)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--sd-ink, #2b2622)", marginBottom: 4 }}>5. HOW IT MAKES MONEY</div>
+              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55 }}>{activePlaybook.monetization}</p>
+            </div>
+
+            <div style={{ background: "var(--sd-card, #fbf7f0)", padding: "12px 14px", borderRadius: 4, border: "1px solid var(--sd-line, #d8cfc0)" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--sd-ink, #2b2622)", marginBottom: 4 }}>6. DISTRIBUTION CHANNELS</div>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.6 }}>
+                {activePlaybook.channels.map((ch) => (
+                  <li key={ch}>{ch}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+            <Button size="sm" variant="primary" onClick={() => onNavigate(activePlaybook.id)}>
+              Open {activePlaybook.name} Live Desk →
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => downloadStartupBrief(activePlaybook)}>
+              Download {activePlaybook.name} 1-Page Brief (PDF)
+            </Button>
+          </div>
+        </div>
+
+        {/* ALL-5 SIDE-BY-SIDE GTM SUMMARY TABLE */}
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
+            <thead>
+              <tr style={{ borderBottom: "1.5px solid var(--sd-ink, #2b2622)", background: "var(--sd-sand, #ece4d5)" }}>
+                <th style={{ padding: "8px 10px" }}>Startup</th>
+                <th style={{ padding: "8px 10px" }}>Primary Buyer</th>
+                <th style={{ padding: "8px 10px" }}>Stakes (1 Mistake)</th>
+                <th style={{ padding: "8px 10px" }}>#1 Distribution Channel</th>
+              </tr>
+            </thead>
+            <tbody>
+              {STARTUP_PLAYBOOKS.map((p) => (
+                <tr
+                  key={p.id}
+                  onClick={() => setSelectedStartupId(p.id)}
+                  style={{
+                    borderBottom: "1px solid var(--sd-line, #d8cfc0)",
+                    cursor: "pointer",
+                    background: p.id === selectedStartupId ? "var(--sd-sand, #ece4d5)" : "transparent"
+                  }}
+                >
+                  <td style={{ padding: "8px 10px", fontWeight: 700, fontFamily: "var(--sd-serif)" }}>{p.name}</td>
+                  <td style={{ padding: "8px 10px" }}>{p.buyer.split(",")[0]}</td>
+                  <td style={{ padding: "8px 10px", fontFamily: "var(--sd-mono)", color: "var(--sd-rust, #9a4a22)" }}>{p.failureCost}</td>
+                  <td style={{ padding: "8px 10px" }}>{p.channels[0]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Card>
 
