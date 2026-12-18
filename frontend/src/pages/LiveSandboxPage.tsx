@@ -155,6 +155,27 @@ export function LiveSandboxPage({ onDownloadPdf }: Props) {
   const [sampleId, setSampleId] = useState("robosafe");
   const sample = useMemo(() => SAMPLES.find((s) => s.id === sampleId) || SAMPLES[0], [sampleId]);
   const [csvText, setCsvText] = useState(SAMPLES[0].failCsv);
+  const [uploadNotice, setUploadNotice] = useState("");
+
+  const detectVerticalFromHeader = (text: string): string | null => {
+    const first = (text.trim().split(/\r?\n/)[0] || "").toLowerCase();
+    if (first.includes("torque") || first.includes("estop")) return "robosafe";
+    if (first.includes("ledger") || first.includes("bank")) return "finaudit";
+    if (first.includes("drift") || first.includes("node_id")) return "iot";
+    if (first.includes("skin_temp") || first.includes("leakage")) return "medreg";
+    if (first.includes("patient") || first.includes("subject") || first.includes("ssn")) return "biotrial";
+    return null;
+  };
+
+  const handleUploadedFile = async (file: File | null) => {
+    if (!file) return;
+    const text = await file.text();
+    const detected = detectVerticalFromHeader(text);
+    if (detected) setSampleId(detected);
+    setCsvText(text);
+    const matched = SAMPLES.find((s) => s.id === (detected || sampleId));
+    setUploadNotice(`Loaded ${file.name} (${text.trim().split(/\r?\n/).length - 1} data rows) → auto-matched ${matched?.label || "active rule"}.`);
+  };
 
   const selectSample = (next: SamplePreset, failing: boolean) => {
     setSampleId(next.id);
@@ -269,6 +290,42 @@ export function LiveSandboxPage({ onDownloadPdf }: Props) {
           <Button size="sm" variant="secondary" onClick={() => setCsvText(sample.failCsv)}>
             Load failing file
           </Button>
+        </div>
+
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            void handleUploadedFile(e.dataTransfer.files?.[0] || null);
+          }}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 10,
+            padding: "10px 14px",
+            marginBottom: 14,
+            borderRadius: 4,
+            border: "1.5px dashed var(--sd-line, #d8cfc0)",
+            background: "var(--sd-sand, #ece4d5)",
+            fontSize: 13
+          }}
+        >
+          <span>
+            <strong>Drop any .csv file here</strong> — automatically detects RoboSafe, FinAudit, IoT QC, MedReg, or BioTrial rules.
+          </span>
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Upload real CSV file to sandbox"
+            onChange={(e) => void handleUploadedFile(e.target.files?.[0] || null)}
+          />
+          {uploadNotice && (
+            <div style={{ width: "100%", fontFamily: "var(--sd-mono)", fontSize: 11.5, color: "var(--sd-rust, #9a4a22)" }}>
+              {uploadNotice}
+            </div>
+          )}
         </div>
 
         <div className="sfs-grid-2">
