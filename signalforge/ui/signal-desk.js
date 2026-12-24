@@ -1,4 +1,4 @@
-/* SignalForge Kit — Zero-Build Sense-to-Silicon × Signal Desk UI Component Library */
+/* SignalForge Kit — Zero-Build Signal Desk UI Component Library */
 (function (global) {
   function resolveBase(explicitBase) {
     if (explicitBase !== undefined && explicitBase !== null) return String(explicitBase).replace(/\/$/, "");
