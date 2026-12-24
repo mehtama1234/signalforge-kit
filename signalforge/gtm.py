@@ -1,4 +1,4 @@
-"""signalforge.gtm — Sense-to-Silicon × Signal Desk Editorial Landing Page, 12-Slide Deck & Technical White Paper Generator.
+"""signalforge.gtm — Signal Desk Editorial Landing Page, 12-Slide Deck & Technical White Paper Generator.
 
 Zero third-party dependencies. Generates archival ink-and-paper HTML assets with Plain-Words <-> Technical-Codes toggle,
 Warm Dark Mode, SVG architectural cutaway plates, honest Multi-SME accountability states, and clean @media print parity.
@@ -35,7 +35,7 @@ def _editorial_appbar(name: str, active: str) -> str:
 
 
 def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> Dict[str, object]:
-    """Return bespoke Sense-to-Silicon visual schematic, station copy, and domain-calibrated chart data per startup."""
+    """Return bespoke visual schematic, station copy, and domain-calibrated chart data per startup."""
     key = f"{slug} {template}".lower()
     if any(k in key for k in ("robo", "iso-10218", "10218", "kinemat")):
         return {
@@ -559,7 +559,7 @@ def build_landing_html(
   </main>
 
   <footer class="sf-footer">
-    <p>{s_name} · Built on <code>SignalForge Kit</code> (Sense-to-Silicon × Signal Desk UI · Zero Green · Archival Print Ready)</p>
+    <p>{s_name} · Built on <code>SignalForge Kit</code> (Signal Desk UI · Zero Green · Archival Print Ready)</p>
   </footer>
   <script>
     function simGate(pct) {{
