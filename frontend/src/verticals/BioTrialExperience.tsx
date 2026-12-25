@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Button, Card, DotTimeline, StatusTag, Table, UnitSquares } from "@mehtama1234/signal-desk-ui";
+import { Button, Card, DotTimeline, StatusTag, Table, UnitSquares } from "house-ui";
 
 export interface BioTrialProps {
   blocked: boolean;

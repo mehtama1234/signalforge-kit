@@ -10,8 +10,8 @@
       "import": "./signalforge/sdk.mjs",
       "types": "./signalforge/sdk.d.ts"
     },
-    "./ui/signal-desk.css": "./signalforge/ui/signal-desk.css",
-    "./ui/signal-desk.js": "./signalforge/ui/signal-desk.js"
+    "./ui/house-ui.css": "./signalforge/ui/house-ui.css",
+    "./ui/house-ui.js": "./signalforge/ui/house-ui.js"
   },
   "files": [
     "signalforge/sdk.mjs",

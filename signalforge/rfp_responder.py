@@ -56,7 +56,7 @@ VERIFIED_CONTROL_KB: List[Dict[str, Any]] = [
         "keywords": ["ai", "agent", "mcp", "pii", "phi", "scrub", "redact", "guardrail", "budget"],
         "status": "SUPPORTED_VERIFIED",
         "answer": "AI Agent Governance Gateway enforcing tool allowlists, rolling budget caps, and recursive PII/PHI scrubbing (SSNs, emails, phones, patient fields) on every MCP call, plus client-side zero-PHI EDF/CSV scrubbing.",
-        "evidence_module": "signalforge/agent_guard.py + signalforge/ui/signal-desk.js",
+        "evidence_module": "signalforge/agent_guard.py + signalforge/ui/house-ui.js",
         "live_endpoint": "/agent-guard · POST /mcp",
     },
     {

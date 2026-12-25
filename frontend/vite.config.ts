@@ -13,10 +13,10 @@ export default defineConfig({
       output: {
         manualChunks: {
           "vendor-react": ["react", "react-dom"],
-          "signal-desk-core": ["@mehtama1234/signal-desk-ui"],
-          "signal-desk-charts": ["@mehtama1234/signal-desk-ui/charts"],
-          "signal-desk-finance": ["@mehtama1234/signal-desk-ui/finance"],
-          "signal-desk-story": ["@mehtama1234/signal-desk-ui/story"]
+          "house-core": ["house-ui"],
+          "house-charts": ["house-ui/charts"],
+          "house-finance": ["house-ui/finance"],
+          "house-story": ["house-ui/story"]
         }
       }
     }

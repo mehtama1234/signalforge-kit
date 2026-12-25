@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { Button, StatusTag } from "house-ui";
 import type { VerticalId } from "../data/startups";
 
 export type DeckId = "platform" | "robosafe" | "finaudit" | "iot" | "medreg" | "biotrial";

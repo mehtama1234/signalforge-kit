@@ -456,8 +456,8 @@ def build_landing_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} — Signal Desk Editorial Overview</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
 {_editorial_appbar(s_name, "landing")}
@@ -626,8 +626,8 @@ def build_deck_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} — 12-Slide Editorial Deck</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
   <style>@media print {{ .sf-slide {{ display:block !important; page-break-after:always; margin-bottom:24px; }} }}</style>
 </head>
 <body>
@@ -681,8 +681,8 @@ def build_whitepaper_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} — Archival Technical White Paper</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
 {_editorial_appbar(s_name, "whitepaper")}
@@ -1048,8 +1048,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} &mdash; Live Workbench</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
 {_editorial_appbar(s_name, "app")}

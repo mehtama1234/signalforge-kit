@@ -7,7 +7,7 @@ import {
   StatStrip,
   StatusTag,
   StepChain
-} from "@mehtama1234/signal-desk-ui";
+} from "house-ui";
 
 const VERTICALS = [
   { id: "robosafe", label: "RoboSafe · Robots", file: "wrist_test.csv", rule: "torque <= 150 N", failLine: "ROW 14: J2_torque=184.2 N > 150.0 N (EXIT 2 · RELEASE BLOCKED)" },

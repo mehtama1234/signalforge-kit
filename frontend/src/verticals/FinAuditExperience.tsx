@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Button, Card, StatusTag } from "@mehtama1234/signal-desk-ui";
-import { Waterfall } from "@mehtama1234/signal-desk-ui/charts";
+import { Button, Card, StatusTag } from "house-ui";
+import { Waterfall } from "house-ui/charts";
 import {
   AreaControls,
   CauseBar,
@@ -9,7 +9,7 @@ import {
   FigureRow,
   MatchTable,
   SignOffLadder
-} from "@mehtama1234/signal-desk-ui/finance";
+} from "house-ui/finance";
 
 export type FinScenario = "clean" | "penny_gap" | "duplicate_id" | "unmatched_wire";
 

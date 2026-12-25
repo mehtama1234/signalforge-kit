@@ -1,1 +1,1 @@
-import"./signal-desk-core-Di4EDZRA.js";
+import"./house-core-Di4EDZRA.js";

@@ -12,10 +12,10 @@ import {
   StepChain,
   TwoClocks,
   UnitSquares
-} from "@mehtama1234/signal-desk-ui";
-import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
-import { CalendarHeat, Dumbbell, SankeyFlow, SlopeChart, TwoByTwo, Waterfall } from "@mehtama1234/signal-desk-ui/charts";
-import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
+} from "house-ui";
+import { ScopeApproval } from "house-ui/finance";
+import { CalendarHeat, Dumbbell, SankeyFlow, SlopeChart, TwoByTwo, Waterfall } from "house-ui/charts";
+import { RevealPair } from "house-ui/story";
 import { studioApi } from "./api/client";
 import { ArchitectureBlueprint } from "./components/ArchitectureBlueprint";
 import { AuditorQuestionCards } from "./components/AuditorQuestionCards";
@@ -77,7 +77,7 @@ function downloadClientPdf(filename: string, title: string, verdict: string, sha
   const cmds = [
     "BT",
     `/F2 15 Tf 48 748 Td (${esc(title).slice(0, 82)}) Tj`,
-    `/F1 10 Tf 0 -18 Td (SignalForge Studio · Powered by @mehtama1234/signal-desk-ui) Tj`,
+    `/F1 10 Tf 0 -18 Td (SignalForge Studio · Powered by house-ui) Tj`,
     `/F2 12 Tf 0 -24 Td (Verdict: ${esc(verdict)}) Tj`,
     `/F1 9 Tf 0 -16 Td (SHA-256 Seal: ${esc(sha)}) Tj`,
     `0 -20 Td /F2 11 Tf (Audit Findings & Sign-Off) Tj /F1 9.5 Tf`,
@@ -1329,7 +1329,7 @@ export function App() {
             { id: "ops", group: "Platform", title: "Live Ops Control Room", subtitle: "8-week SparkTable across all 5 engines & HMAC-SHA256 webhook test", shortcut: "#ops", run: () => setActive("ops") },
             { id: "deck", group: "Quick Action", title: "Open 10-Slide Plain-English Deck", subtitle: "Keyboard-navigable executive deck with Print All Slides", shortcut: "p", run: () => setShowDeck(true) },
             { id: "tour", group: "Quick Action", title: "Start 4-Step Guided Tour", subtitle: "Walk through Cutaway → Fault Test → Tamper Check → 2-Person Stamps", shortcut: "t", run: () => setTourStep(0) },
-            { id: "theme", group: "Quick Action", title: darkMode ? "Switch to Paper Light Mode" : "Switch to Warm Dark Mode", subtitle: "Toggle native signal-desk-ui research-dark theme", shortcut: "d", run: toggleTheme }
+            { id: "theme", group: "Quick Action", title: darkMode ? "Switch to Paper Light Mode" : "Switch to Warm Dark Mode", subtitle: "Toggle native house-ui research-dark theme", shortcut: "d", run: toggleTheme }
           ] as PaletteAction[]
         }
       />

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Button, Card, CheckGrid, StatusTag, Table } from "@mehtama1234/signal-desk-ui";
-import { Bullet } from "@mehtama1234/signal-desk-ui/charts";
+import { Button, Card, CheckGrid, StatusTag, Table } from "house-ui";
+import { Bullet } from "house-ui/charts";
 
 export interface RoboSafeProps {
   torque: number;

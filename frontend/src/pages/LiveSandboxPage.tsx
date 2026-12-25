@@ -7,7 +7,7 @@ import {
   StatStrip,
   StatusTag,
   UnitSquares
-} from "@mehtama1234/signal-desk-ui";
+} from "house-ui";
 
 interface Props {
   onDownloadPdf: (filename: string, title: string, verdict: string, lines: string[]) => void;

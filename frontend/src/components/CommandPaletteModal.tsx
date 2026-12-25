@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { StatusTag } from "@mehtama1234/signal-desk-ui";
+import { StatusTag } from "house-ui";
 
 export interface PaletteAction {
   id: string;

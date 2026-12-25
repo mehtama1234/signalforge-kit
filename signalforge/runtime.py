@@ -257,12 +257,12 @@ class SaaSApp:
                     self._send(200, zbytes, "application/zip", req_id, {"Content-Disposition": f'attachment; filename="{fname}"'})
                     return
 
-                if method == "GET" and path == "/ui/signal-desk.css":
-                    self._send(200, (UI_DIR / "signal-desk.css").read_bytes(), "text/css; charset=utf-8", req_id)
+                if method == "GET" and path == "/ui/house-ui.css":
+                    self._send(200, (UI_DIR / "house-ui.css").read_bytes(), "text/css; charset=utf-8", req_id)
                     return
 
-                if method == "GET" and path == "/ui/signal-desk.js":
-                    self._send(200, (UI_DIR / "signal-desk.js").read_bytes(), "application/javascript; charset=utf-8", req_id)
+                if method == "GET" and path == "/ui/house-ui.js":
+                    self._send(200, (UI_DIR / "house-ui.js").read_bytes(), "application/javascript; charset=utf-8", req_id)
                     return
 
                 if method == "GET" and path in ("/healthz", "/api/healthz"):
@@ -304,7 +304,7 @@ class SaaSApp:
                 if method == "GET" and path == "/docs":
                     html = (
                         f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{app_ref.name} · OpenAPI 3.1</title>"
-                        "<link rel='stylesheet' href='/ui/signal-desk.css'></head><body><main class='sf-wrap'>"
+                        "<link rel='stylesheet' href='/ui/house-ui.css'></head><body><main class='sf-wrap'>"
                         f"<div class='sf-eyebrow'>SignalForge OpenAPI 3.1 Explorer</div><h1>{app_ref.name}</h1>"
                         "<p><a class='sf-btn' href='/'>← App</a> <a class='sf-btn' href='/portal'>Developer Console</a> <a class='sf-btn' href='/openapi.json'>Raw JSON</a></p>"
                         "<div id='list'>Loading...</div></main><script>fetch('/openapi.json').then(r=>r.json()).then(s=>{"

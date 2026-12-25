@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { StatStrip, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { StatStrip, StatusTag } from "house-ui";
 
 interface Preset {
   id: string;

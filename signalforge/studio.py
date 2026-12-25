@@ -90,7 +90,7 @@ if __name__ == "__main__":
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{clean_name} — Powered by SignalForge Kit</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <link rel="stylesheet" href="/ui/house-ui.css" />
 </head>
 <body>
   <div class="sf-wrap">
@@ -125,7 +125,7 @@ if __name__ == "__main__":
     <div class="sf-card"><h3>Signed Output</h3><pre class="sf-pre" id="out">Authenticating...</pre></div>
     <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> {charter}</div>
   </div>
-  <script src="/ui/signal-desk.js"></script>
+  <script src="/ui/house-ui.js"></script>
   <script>
     let tok = "";
     SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});

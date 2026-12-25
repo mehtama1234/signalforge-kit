@@ -6,8 +6,8 @@ import {
   OpeningBand,
   StatStrip,
   StatusTag
-} from "@mehtama1234/signal-desk-ui";
-import { SparkTable } from "@mehtama1234/signal-desk-ui/charts";
+} from "house-ui";
+import { SparkTable } from "house-ui/charts";
 
 interface Props {
   onNavigate: (page: "robosafe" | "finaudit" | "iot" | "medreg" | "biotrial" | "toolchain" | "security") => void;

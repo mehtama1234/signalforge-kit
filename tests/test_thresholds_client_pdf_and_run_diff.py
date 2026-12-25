@@ -73,10 +73,10 @@ def main() -> int:
             srv.shutdown()
             srv.server_close()
 
-    # 3. Verify client-side PDF 1.4 builder & JSON evidence bundle in signal-desk.js
-    sd_js = (REPO_ROOT / "signalforge" / "ui" / "signal-desk.js").read_text(encoding="utf-8")
+    # 3. Verify client-side PDF 1.4 builder & JSON evidence bundle in house-ui.js
+    sd_js = (REPO_ROOT / "signalforge" / "ui" / "house-ui.js").read_text(encoding="utf-8")
     for tok in ("function buildClientPdf", "%PDF-1.4", "function downloadJsonBundle", "buildClientPdf, downloadJsonBundle"):
-        assert tok in sd_js, f"signal-desk.js missing {tok}"
+        assert tok in sd_js, f"house-ui.js missing {tok}"
 
     # 4. Verify all 5 workbenches & exported GitHub Pages previews include threshold drawer, smart PDF & run diff inspector
     verticals = [

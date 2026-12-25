@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Button, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { Button, StatusTag } from "house-ui";
 import type { VerticalId } from "../data/startups";
 
 interface Props {

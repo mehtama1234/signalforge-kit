@@ -54,7 +54,7 @@ async function loadPlaywright() {
   try {
     return await import("playwright");
   } catch (_) {
-    const siblingPw = path.resolve(REPO_ROOT, "..", "signal-desk-ui", "node_modules", "playwright", "index.mjs");
+    const siblingPw = path.resolve(REPO_ROOT, "..", "house-ui", "node_modules", "playwright", "index.mjs");
     if (fs.existsSync(siblingPw)) {
       return await import(pathToFileURL(siblingPw).href);
     }

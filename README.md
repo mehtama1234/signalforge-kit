@@ -58,7 +58,7 @@ curl -s http://127.0.0.1:8080/readyz
 
 ## SignalForge Studio (`frontend/` → `docs/studio-app/`)
 
-Built on `@mehtama1234/signal-desk-ui` with bundled OFL fonts, Paper Light and native Warm Dark (`research-dark`) themes, `⌘K` Command Palette, 4-Step Guided Tour (`t`), and **6 printable plain-English pitch decks** (`p`):
+Built on `house-ui` with bundled OFL fonts, Paper Light and native Warm Dark (`research-dark`) themes, `⌘K` Command Palette, 4-Step Guided Tour (`t`), and **6 printable plain-English pitch decks** (`p`):
 
 - `#showcase` — Platform Cutaway, `SankeyFlow`, `Dumbbell`, `Waterfall`, Savings Calculator, `TwoClocks`, Scorecard, `TwoByTwo`, `CheckGrid`, `SlopeChart`, `CalendarHeat`, and 4 Auditor Q&A Proofs
 - `#robosafe`, `#finaudit`, `#iot`, `#medreg`, `#biotrial` — Bespoke interactive instruments, Live PDF Certificate Preview, Two-Person Sign-Off, and Visual Hash-Chain Tamper Simulator
