@@ -1,22 +1,22 @@
 /* SignalForge Kit — Signal Desk Editorial UI System (Zero-Build, Archival Paper, Zero Green) */
 :root {
   --sf-bg: #f3ede2;
-  --sf-paper: #f4ede1;
-  --sf-surface: #fbf8f2;
+  --sf-paper: #f3ede2;
+  --sf-surface: #fbf7f0;
   --sf-surface-2: #ece4d5;
-  --sf-ink: #211a16;
+  --sf-ink: #2b2622;
   --sf-muted: #5a5047;
-  --sf-accent: #9b4019;
-  --sf-accent-deep: #7a3112;
+  --sf-accent: #9a4a22;
+  --sf-accent-deep: #6e3214;
   --sf-espresso: #3a2e26;
   --sf-peach: #e3b98f;
-  --sf-danger: #7c2d23;
-  --sf-danger-soft: #f2e4e0;
-  --sf-border: #dccfba;
-  --sf-hatch-line: #7d7268;
-  --sf-serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --sf-read: "Source Serif 4", Georgia, serif;
-  --sf-sans: "Inter Tight", "IBM Plex Sans Condensed", system-ui, -apple-system, Segoe UI, sans-serif;
+  --sf-danger: #8b2e1f;
+  --sf-danger-soft: #f4e1d8;
+  --sf-border: #d9cdba;
+  --sf-hatch-line: #8f7d69;
+  --sf-serif: Fraunces, Georgia, 'Times New Roman', serif;
+  --sf-read: 'Source Serif 4', 'Source Serif Pro', Georgia, serif;
+  --sf-sans: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
   --sf-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sf-hit: 44px;
 }
@@ -25,18 +25,18 @@ html, body { overflow-x: clip; max-width: 100%; }
 .sf-table-wrap, .sf-plate { overflow-x: auto; }
 
 [data-theme="dark"] {
-  --sf-bg: #1c1815;
-  --sf-paper: #1c1815;
-  --sf-surface: #26211d;
-  --sf-surface-2: #322b25;
-  --sf-ink: #f4ede1;
-  --sf-muted: #c4b8a8;
-  --sf-accent: #d9784a;
-  --sf-accent-deep: #b85d33;
-  --sf-border: #4a4038;
-  --sf-danger: #e07a68;
-  --sf-danger-soft: #3a221e;
-  --sf-hatch-line: #9a8d80;
+  --sf-bg: #3b2f28;
+  --sf-paper: #3b2f28;
+  --sf-surface: #46382f;
+  --sf-surface-2: #30261f;
+  --sf-ink: #f3ece1;
+  --sf-muted: #dccfbe;
+  --sf-accent: #e3b98f;
+  --sf-accent-deep: #f0c9a0;
+  --sf-border: #5a4a3e;
+  --sf-danger: #f2a08d;
+  --sf-danger-soft: #4a2a22;
+  --sf-hatch-line: #7a6858;
 }
 [data-theme="dark"] .sf-appbar,
 [data-theme="dark"] .sf-appbar__brand,
@@ -337,6 +337,13 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
   .sf-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sf-node-grid { grid-template-columns: 1fr; }
   .sf-stepstrip { font-size: 11.5px; padding: 8px 12px; }
+}
+/* phone fit (scripts/move_to_kit.py) */
+@media (max-width: 640px) {
+  .sf-grid { grid-template-columns: minmax(0, 1fr); }
+  .sf-grid > *, .sf-card { min-width: 0; }
+  .sf-input { max-width: 100%; }
+  table.sf-table { display: block; max-width: 100%; overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
