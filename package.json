@@ -1,7 +1,7 @@
 {
   "name": "@signalforge/kit",
   "version": "2.1.0",
-  "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
+  "description": "Zero-dependency ESM JS/TS SDK and House Desk UI Kit for SignalForge SaaS apps.",
   "type": "module",
   "main": "./signalforge/sdk.mjs",
   "types": "./signalforge/sdk.d.ts",
@@ -10,8 +10,8 @@
       "import": "./signalforge/sdk.mjs",
       "types": "./signalforge/sdk.d.ts"
     },
-    "./ui/signal-desk.css": "./signalforge/ui/signal-desk.css",
-    "./ui/signal-desk.js": "./signalforge/ui/signal-desk.js"
+    "./ui/house-ui.css": "./signalforge/ui/house-ui.css",
+    "./ui/house-ui.js": "./signalforge/ui/house-ui.js"
   },
   "files": [
     "signalforge/sdk.mjs",

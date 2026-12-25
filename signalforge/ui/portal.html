@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SignalForge · Enterprise Developer Console</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <link rel="stylesheet" href="/ui/house-ui.css" />
 </head>
 <body>
   <div class="sf-wrap" role="main">
     <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge Kit · Signal Desk Enterprise Developer Console</div>
+      <div class="sf-eyebrow">SignalForge Kit · House Desk Enterprise Developer Console</div>
       <h1>API Keys, 21 CFR Part 11 Audit Ledger &amp; Webhooks</h1>
       <p class="sf-lead">Manage scoped SHA-256 API keys (<code>X-API-Key</code>), inspect tenant-isolated audit runs, cryptographically verify SHA-256 receipts, and emit HMAC-SHA256 signed webhook test deliveries across any SignalForge or NeuroForge service.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -77,13 +77,13 @@
 
     <div class="sf-card">
       <h3>Live JSON Telemetry &amp; Cryptographic Proofs</h3>
-      <pre class="sf-pre" id="consoleOut">Initializing Signal Desk Developer Console...</pre>
+      <pre class="sf-pre" id="consoleOut">Initializing House Desk Developer Console...</pre>
     </div>
 
     <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> This console verifies cryptographic SHA-256 audit receipts, scoped API keys, and HMAC-SHA256 webhook signatures across deterministic <em>in-silico</em> SaaS workflows.</div>
   </div>
 
-  <script src="/ui/signal-desk.js"></script>
+  <script src="/ui/house-ui.js"></script>
   <script>
     let tok = "";
     let currentBase = "";
@@ -93,9 +93,9 @@
     }
 
     async function bootstrapDemoToken() {
-      const r = await SignalDesk.apiFetch("/api/auth/token", {
+      const r = await HouseDesk.apiFetch("/api/auth/token", {
         method: "POST",
-        body: { tenant_id: "portal_live", actor: "dev@signalforge.io", role: "founder" },
+        body: { tenant_id: "portal_live", actor: "dev@signalforge.example.com", role: "founder" },
         base: currentBase,
       });
       if (r.ok && r.data.token) {
@@ -114,10 +114,10 @@
     async function refreshAll() {
       if (!tok) return;
       const [keys, runs, whs, usage] = await Promise.all([
-        SignalDesk.apiFetch("/api/keys", { token: tok, base: currentBase }),
-        SignalDesk.apiFetch("/api/runs/history", { token: tok, base: currentBase }),
-        SignalDesk.apiFetch("/api/webhooks", { token: tok, base: currentBase }),
-        SignalDesk.apiFetch("/api/usage", { token: tok, base: currentBase }),
+        HouseDesk.apiFetch("/api/keys", { token: tok, base: currentBase }),
+        HouseDesk.apiFetch("/api/runs/history", { token: tok, base: currentBase }),
+        HouseDesk.apiFetch("/api/webhooks", { token: tok, base: currentBase }),
+        HouseDesk.apiFetch("/api/usage", { token: tok, base: currentBase }),
       ]);
       const kList = (keys.data && keys.data.keys) || [];
       const rList = (runs.data && runs.data.runs) || [];
@@ -153,7 +153,7 @@
     }
 
     async function mintKey() {
-      const r = await SignalDesk.apiFetch("/api/keys", { method: "POST", body: { label: document.getElementById("keyLabel").value }, token: tok, base: currentBase });
+      const r = await HouseDesk.apiFetch("/api/keys", { method: "POST", body: { label: document.getElementById("keyLabel").value }, token: tok, base: currentBase });
       logOut(r.data);
       if (r.ok && r.data.key) {
         document.getElementById("newKeyBox").textContent = "Plaintext Key (save once): " + r.data.key.api_key;
@@ -162,28 +162,28 @@
     }
 
     async function revokeKey(id) {
-      const r = await SignalDesk.apiFetch("/api/keys/" + id, { method: "DELETE", token: tok, base: currentBase });
+      const r = await HouseDesk.apiFetch("/api/keys/" + id, { method: "DELETE", token: tok, base: currentBase });
       logOut(r.data);
       await refreshAll();
     }
 
     async function addWebhook() {
-      const r = await SignalDesk.apiFetch("/api/webhooks", { method: "POST", body: { url: document.getElementById("whUrl").value, events: ["run.completed"] }, token: tok, base: currentBase });
+      const r = await HouseDesk.apiFetch("/api/webhooks", { method: "POST", body: { url: document.getElementById("whUrl").value, events: ["run.completed"] }, token: tok, base: currentBase });
       logOut(r.data);
       await refreshAll();
     }
 
     async function testWh(id) {
-      const r = await SignalDesk.apiFetch("/api/webhooks/test", { method: "POST", body: { webhook_id: id, event_type: "run.completed" }, token: tok, base: currentBase });
+      const r = await HouseDesk.apiFetch("/api/webhooks/test", { method: "POST", body: { webhook_id: id, event_type: "run.completed" }, token: tok, base: currentBase });
       logOut(r.data);
     }
 
     async function verifyRun(runId) {
-      const r = await SignalDesk.apiFetch("/api/runs/" + runId + "/verify", { token: tok, base: currentBase });
+      const r = await HouseDesk.apiFetch("/api/runs/" + runId + "/verify", { token: tok, base: currentBase });
       logOut(r.data);
     }
 
-    SignalDesk.mountAuthBar("#authHost", {
+    HouseDesk.mountAuthBar("#authHost", {
       base: currentBase,
       onAuth: (t, _u, raw) => { if (t) { tok = t; refreshAll(); } logOut(raw); }
     });

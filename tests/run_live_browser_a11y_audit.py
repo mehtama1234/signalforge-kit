@@ -107,7 +107,7 @@ def main() -> int:
                     diff_ok = page.locator("#runDiffHost").is_visible()
 
                     page.locator("#seal1").click()
-                    page.fill("#signerName", "alex.kim@company.io")
+                    page.fill("#signerName", "reviewer@example.com")
                     page.locator("#seal2").click()
                     page.wait_for_function("() => document.getElementById('chkDual')?.textContent?.includes('3. Dual-Signed')", timeout=5000)
                     cert_btn_ok = page.locator("#dlCertBtn").is_visible()

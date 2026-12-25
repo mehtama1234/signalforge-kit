@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Button, Card, CheckGrid, StatusTag, Table } from "@mehtama1234/signal-desk-ui";
-import { Bullet } from "@mehtama1234/signal-desk-ui/charts";
+import { Button, Card, CheckGrid, StatusTag, Table } from "house-ui";
+import { Bullet } from "house-ui/charts";
 
 export interface RoboSafeProps {
   torque: number;
@@ -339,7 +339,7 @@ export function RoboSafeExperience({
         </Card>
       </div>
 
-      {/* 3. TWO PURE-UNIT SIGNAL-DESK-UI BULLET CHARTS */}
+      {/* 3. TWO PURE-UNIT HOUSE-DESK-UI BULLET CHARTS */}
       <div className="sfs-grid-2">
         <Card title="6-Joint Force Envelope (Newtons)" kicker={`Hard Stop Wall: ${maxTorque} N`}>
           <Bullet

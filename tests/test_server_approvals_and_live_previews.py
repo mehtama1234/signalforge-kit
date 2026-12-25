@@ -28,12 +28,12 @@ def main() -> int:
         t.start()
         try:
             cli = SignalForgeClient(f"http://127.0.0.1:{port}")
-            cli.register("founder@approval.io", "ApprovePass!2026")
+            cli.register("founder@approval.example.com", "ApprovePass!2026")
 
             req = cli.call(
                 "POST",
                 "/api/approvals/request",
-                {"action_type": "release_signoff", "target_resource": "robosafe-v2", "requester": "pipeline@approval.io", "required_approvers": 2},
+                {"action_type": "release_signoff", "target_resource": "robosafe-v2", "requester": "pipeline@approval.example.com", "required_approvers": 2},
             )
             assert req["ok"] is True
             req_id = req["request"]["request_id"]
@@ -41,18 +41,18 @@ def main() -> int:
             # Self-approval attempt by requester MUST fail closed with HTTP 403!
             self_blocked = False
             try:
-                cli.call("POST", "/api/approvals/vote", {"request_id": req_id, "approver": "pipeline@approval.io", "decision": "approve", "role": "SAFETY"})
+                cli.call("POST", "/api/approvals/vote", {"request_id": req_id, "approver": "pipeline@approval.example.com", "decision": "approve", "role": "SAFETY"})
             except RuntimeError as exc:
                 assert "HTTP 403" in str(exc) and "self_approval_forbidden" in str(exc)
                 self_blocked = True
             assert self_blocked
 
             # Specialist 1 votes -> still pending (1/2)
-            v1 = cli.call("POST", "/api/approvals/vote", {"request_id": req_id, "approver": "maya@approval.io", "decision": "approve", "role": "SAFETY ENGINEER"})
+            v1 = cli.call("POST", "/api/approvals/vote", {"request_id": req_id, "approver": "signer@approval.example.com", "decision": "approve", "role": "SAFETY ENGINEER"})
             assert v1["ok"] is True and v1["request"]["status"] == "pending"
 
             # Specialist 2 votes -> transitions to approved + mints certificate_sha256!
-            v2 = cli.call("POST", "/api/approvals/vote", {"request_id": req_id, "approver": "david@approval.io", "decision": "approve", "role": "PLANT LEAD"})
+            v2 = cli.call("POST", "/api/approvals/vote", {"request_id": req_id, "approver": "approver@approval.example.com", "decision": "approve", "role": "PLANT LEAD"})
             assert v2["ok"] is True and v2["request"]["status"] == "approved" and len(v2["request"]["certificate_sha256"]) == 64
 
             # Download branded %PDF-1.4 Four-Eyes Approval Certificate!

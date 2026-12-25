@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk · Feature Flags &amp; Kill-Switch Console</title>
+  <title>House Desk · Feature Flags &amp; Kill-Switch Console</title>
   <style>
     :root {
       --bg: #f3ede2;
@@ -40,7 +40,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <div class="eyebrow">Signal Desk · Progressive Rollouts &amp; Circuit Breakers</div>
+        <div class="eyebrow">House Desk · Progressive Rollouts &amp; Circuit Breakers</div>
         <h1>Feature Flags &amp; Emergency Kill-Switches</h1>
       </div>
       <div class="nav">
@@ -113,7 +113,7 @@
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           flag_key: document.getElementById('flagKey').value,
-          reason: 'Tripped from Signal Desk Ops Console'
+          reason: 'Tripped from House Desk Ops Console'
         })
       });
       document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);

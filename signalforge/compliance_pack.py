@@ -27,7 +27,7 @@ def generate_compliance_pack(app_name: str, app_slug: str, out_dir: Path) -> Dic
 | Security (CC6.2) | Credential Lifecycle | Instant API key revocation (`DELETE /api/keys/{{id}}`), 15-min single-use SHA-256 password reset tokens, login `429` rate limiting |
 | Security (CC6.6) | Boundary Protection | `10 MB` payload cap (`413`), non-root container UID `10001`, strict CORS & security headers (`nosniff`, `SAMEORIGIN`) |
 | Confidentiality (C1.1) | Multi-Tenant Isolation | Tenant-partitioned queries locally (SQLite WAL) + PostgreSQL Row-Level Security (`app.tenant_id`) in multi-replica cloud |
-| Privacy (P4.2) | Zero-PHI & Right to Erasure | Client-side browser EDF/CSV PHI scrubbing (`SignalDesk.scrubEdfHeader` / `scrubCsvPhi`) + `DELETE /api/tenant/purge` with cryptographic purge receipt |
+| Privacy (P4.2) | Zero-PHI & Right to Erasure | Client-side browser EDF/CSV PHI scrubbing (`HouseDesk.scrubEdfHeader` / `scrubCsvPhi`) + `DELETE /api/tenant/purge` with cryptographic purge receipt |
 | Processing Integrity (PI1.4) | Tamper-Evident Outputs | Canonical SHA-256 run receipts, on-demand verification (`GET /api/runs/{{id}}/verify`), and signed ZIP `MANIFEST_SHA256.json` |
 """
 

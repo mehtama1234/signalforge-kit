@@ -418,8 +418,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
             assert hz["status"] == "ok" and hz["product"] == app.slug
 
             # 1. PBKDF2 signup + login
-            client.register("qa@verify.io", "VerifyPass!2026")
-            client.login("qa@verify.io", "VerifyPass!2026")
+            client.register("qa@verify.example.com", "VerifyPass!2026")
+            client.login("qa@verify.example.com", "VerifyPass!2026")
 
             # 2. Mint API Key -> authenticate via X-API-Key
             k = client.create_api_key("Verify CI")
@@ -935,7 +935,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="Scaffold a production-ready Signal Desk SaaS app")
+    p_init = sub.add_parser("init", help="Scaffold a production-ready House Desk SaaS app")
     p_init.add_argument("slug", help="App slug (e.g., finaudit-desk)")
     p_init.add_argument("--name", default="", help="Human-readable app name")
     p_init.add_argument("--template", default="compliance", choices=["compliance", "telemetry", "finance"])
@@ -966,7 +966,7 @@ def main(argv: list[str] | None = None) -> int:
     p_mcp = sub.add_parser("mcp", help="Expose a SignalForge app as a stdio MCP JSON-RPC 2.0 server")
     p_mcp.add_argument("app_file", help="Path to app.py")
     p_mcp.add_argument("--tenant-id", default="mcp_local")
-    p_mcp.add_argument("--actor", default="agent@signalforge.io")
+    p_mcp.add_argument("--actor", default="agent@signalforge.example.com")
     p_mcp.set_defaults(func=cmd_mcp)
 
     p_pack = sub.add_parser("pack", help="List available plug-and-play vertical Domain Packs")

@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SignalForge App Studio — Visual SaaS Generator</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <link rel="stylesheet" href="/ui/house-ui.css" />
 </head>
 <body>
   <div class="sf-wrap">
     <div class="sf-hero">
       <div class="sf-eyebrow">SignalForge Kit · Visual App Studio</div>
       <h1>Build &amp; Export a Regulated SaaS App in 10 Seconds</h1>
-      <p class="sf-lead">Configure your vertical SaaS template, fail-closed threshold, pricing tiers, and Truth-in-Evidence Charter — preview the Signal Desk card live and download a complete production ZIP (<code>app.py</code>, <code>index.html</code>, <code>Dockerfile</code>, <code>render.yaml</code>, <code>openapi.json</code>, Python &amp; TS SDKs, MCP endpoint).</p>
+      <p class="sf-lead">Configure your vertical SaaS template, fail-closed threshold, pricing tiers, and Truth-in-Evidence Charter — preview the House Desk card live and download a complete production ZIP (<code>app.py</code>, <code>index.html</code>, <code>Dockerfile</code>, <code>render.yaml</code>, <code>openapi.json</code>, Python &amp; TS SDKs, MCP endpoint).</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="sf-btn" href="/">← Fleet Hub</a>
         <a class="sf-btn" href="/portal">Enterprise Developer Console</a>
@@ -57,7 +57,7 @@
       </div>
 
       <div class="sf-card">
-        <h3>2. Live Signal Desk Preview</h3>
+        <h3>2. Live House Desk Preview</h3>
         <div style="border:1px solid var(--sf-border);border-radius:8px;padding:16px;background:var(--sf-bg);margin-top:10px;">
           <div class="sf-eyebrow" id="pv-eyebrow">SignalForge SaaS · Finance Workspace</div>
           <h2 id="pv-name" style="margin-top:4px;">FinAudit Desk</h2>
@@ -89,7 +89,7 @@
       document.getElementById("pv-name").textContent = name;
       document.getElementById("pv-meta").textContent = `Slug: ${slug} · Fail-Closed Floor: ${floor}% · Pro $${pro}/mo · Ent $${ent}/mo`;
       document.getElementById("pv-charter").textContent = ch;
-      document.getElementById("pv-tree").textContent = `${slug}/\n  ├── app.py           (SaaSApp + PBKDF2 + X-API-Key + /mcp + PDF/ZIP)\n  ├── index.html       (Signal Desk Live App)\n  ├── landing.html     (Signal Desk Marketing Landing Page)\n  ├── deck.html        (12-Slide Interactive Investor Pitch Deck)\n  ├── whitepaper.html  (Technical White Paper & Architecture Spec)\n  ├── Dockerfile       (Non-root UID 10001)\n  ├── render.yaml      (1-Click Render Blueprint)\n  ├── openapi.json     (OpenAPI 3.1 Spec)\n  ├── README.md\n  └── sdk/\n      ├── client.py    (Zero-dep Python SDK)\n      ├── client.mjs   (Zero-dep ESM JS SDK)\n      └── client.d.ts  (TypeScript Definitions)`;
+      document.getElementById("pv-tree").textContent = `${slug}/\n  ├── app.py           (SaaSApp + PBKDF2 + X-API-Key + /mcp + PDF/ZIP)\n  ├── index.html       (House Desk Live App)\n  ├── landing.html     (House Desk Marketing Landing Page)\n  ├── deck.html        (12-Slide Interactive Investor Pitch Deck)\n  ├── whitepaper.html  (Technical White Paper & Architecture Spec)\n  ├── Dockerfile       (Non-root UID 10001)\n  ├── render.yaml      (1-Click Render Blueprint)\n  ├── openapi.json     (OpenAPI 3.1 Spec)\n  ├── README.md\n  └── sdk/\n      ├── client.py    (Zero-dep Python SDK)\n      ├── client.mjs   (Zero-dep ESM JS SDK)\n      └── client.d.ts  (TypeScript Definitions)`;
     }
     async function downloadZip() {
       const payload = {

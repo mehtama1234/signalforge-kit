@@ -29,7 +29,7 @@ CERTIFIED_COMPLIANCE_PACKS: Dict[str, Dict[str, Any]] = {
             {"id": "HIPAA-308a7", "title": "Contingency Plan & Verified Hot WAL Backup/Restore", "signalforge_module": "backup.py"},
             {"id": "HIPAA-312a1", "title": "Access Control, Unique User ID & RBAC/SSO", "signalforge_module": "core.py + sso.py"},
             {"id": "HIPAA-312b", "title": "Audit Controls & Legal-Hold Retention", "signalforge_module": "retention.py + core.py"},
-            {"id": "HIPAA-PHI", "title": "Zero-PHI Client & Agent Scrubber", "signalforge_module": "agent_guard.py + signal-desk.js"},
+            {"id": "HIPAA-PHI", "title": "Zero-PHI Client & Agent Scrubber", "signalforge_module": "agent_guard.py + house-ui.js"},
         ],
     },
     "eu-dora": {

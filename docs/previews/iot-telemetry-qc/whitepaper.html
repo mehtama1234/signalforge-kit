@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>IoT Telemetry QC (Edge Sensors) — Archival Technical White Paper</title>
   <style>
-/* SignalForge Kit — Signal Desk Editorial UI System (Zero-Build, Archival Paper, Zero Green) */
+/* SignalForge Kit — House Desk Editorial UI System (Zero-Build, Archival Paper, Zero Green) */
 :root {
   --sf-bg: #f3ede2;
   --sf-paper: #f3ede2;
@@ -363,7 +363,7 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
 
 </style>
   <script>
-/* SignalForge Kit — Zero-Build Signal Desk UI Component Library */
+/* SignalForge Kit — Zero-Build House Desk UI Component Library */
 (function (global) {
   function resolveBase(explicitBase) {
     if (explicitBase !== undefined && explicitBase !== null) return String(explicitBase).replace(/\/$/, "");
@@ -401,13 +401,13 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
     URL.revokeObjectURL(url);
   }
 
-  function mountAuthBar(container, { defaultEmail = "dev@signalforge.io", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
+  function mountAuthBar(container, { defaultEmail = "dev@signalforge.example.com", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
     const el = typeof container === "string" ? document.querySelector(container) : container;
     if (!el) return;
     el.innerHTML = `
       <div class="sf-authbar">
         <strong>Account:</strong>
-        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@company.io" />
+        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@example.com" />
         <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
         <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
         <button class="sf-btn" data-sf-signin>Sign In</button>
@@ -514,7 +514,7 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
         wrap.innerHTML = `
           <div class="sf-modal" role="dialog" aria-label="Keyboard shortcuts and visual legend">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="sf-eyebrow">Signal Desk &middot; Quick Guide</span>
+              <span class="sf-eyebrow">House Desk &middot; Quick Guide</span>
               <button type="button" class="sf-btn sf-btn-sm" onclick="document.getElementById('sfHelpModal').remove()">Close (Esc)</button>
             </div>
             <h3>Visual Legend &amp; Shortcuts</h3>
@@ -620,14 +620,14 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  global.SignalDesk = { resolveBase, apiFetch, downloadFile, buildClientPdf, downloadJsonBundle, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
+  global.HouseDesk = { resolveBase, apiFetch, downloadFile, buildClientPdf, downloadJsonBundle, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
 })(window);
 
 </script>
 </head>
 <body>
   <header class="sf-appbar">
-    <a class="sf-appbar__brand" href="landing.html">IoT Telemetry QC (Edge Sensors) <span>&middot; Signal Desk</span></a>
+    <a class="sf-appbar__brand" href="landing.html">IoT Telemetry QC (Edge Sensors) <span>&middot; House Desk</span></a>
     <nav class="sf-appbar__nav" aria-label="Primary">
       <a href="landing.html">1. Overview</a>
       <a href="index.html">2. Live App</a>

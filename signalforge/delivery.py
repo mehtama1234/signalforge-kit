@@ -156,7 +156,7 @@ def deliver_signed_webhook(
 def send_transactional_email(to_email: str, subject: str, text_body: str) -> Dict[str, Any]:
     """Send email via Resend REST API if RESEND_API_KEY is configured; otherwise return deterministic local outbox receipt."""
     api_key = (os.environ.get("RESEND_API_KEY") or "").strip()
-    from_addr = (os.environ.get("SIGNALFORGE_FROM_EMAIL") or "noreply@signalforge.dev").strip()
+    from_addr = (os.environ.get("SIGNALFORGE_FROM_EMAIL") or "noreply@signalforge.example.com").strip()
     if api_key.startswith("re_"):
         body = json.dumps({"from": from_addr, "to": [to_email], "subject": subject, "text": text_body}).encode("utf-8")
         req = urllib.request.Request(

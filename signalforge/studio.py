@@ -1,4 +1,4 @@
-"""signalforge.studio — In-Memory Production SaaS App ZIP Generator for the Signal Desk App Studio."""
+"""signalforge.studio — In-Memory Production SaaS App ZIP Generator for the House Desk App Studio."""
 from __future__ import annotations
 
 import io
@@ -90,7 +90,7 @@ if __name__ == "__main__":
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{clean_name} — Powered by SignalForge Kit</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <link rel="stylesheet" href="/ui/house-ui.css" />
 </head>
 <body>
   <div class="sf-wrap">
@@ -111,8 +111,8 @@ if __name__ == "__main__":
         <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
         <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
         <div style="margin-top:10px;">
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','{clean_slug}_report.pdf',{{token:tok}})">Download PDF 1.4</button>
-          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','{clean_slug}_dossier.zip',{{token:tok}})">Download SHA-256 ZIP</button>
+          <button class="sf-btn" onclick="HouseDesk.downloadFile('/api/export.pdf','{clean_slug}_report.pdf',{{token:tok}})">Download PDF 1.4</button>
+          <button class="sf-btn" onclick="HouseDesk.downloadFile('/api/export.zip','{clean_slug}_dossier.zip',{{token:tok}})">Download SHA-256 ZIP</button>
         </div>
       </div>
       <div class="sf-card">
@@ -125,25 +125,25 @@ if __name__ == "__main__":
     <div class="sf-card"><h3>Signed Output</h3><pre class="sf-pre" id="out">Authenticating...</pre></div>
     <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> {charter}</div>
   </div>
-  <script src="/ui/signal-desk.js"></script>
+  <script src="/ui/house-ui.js"></script>
   <script>
     let tok = "";
-    SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});
+    HouseDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); }} }});
     async function init() {{
-      const r = await SignalDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{clean_slug}_demo", actor: "dev@{clean_slug}.io", role: "founder" }} }});
+      const r = await HouseDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{clean_slug}_demo", actor: "dev@{clean_slug}.io", role: "founder" }} }});
       tok = r.data.token || ""; await uploadSample();
     }}
     async function uploadSelected() {{
       const f = document.getElementById("csvFile").files[0]; if (!f) return;
-      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
+      const r = await HouseDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: await f.text() }}, token: tok }});
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }}
     async function uploadSample() {{
-      const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: "id,status\\nR1,pass\\nR2,pass\\nR3,pass\\nR4,pass" }}, token: tok }});
+      const r = await HouseDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: "id,status\\nR1,pass\\nR2,pass\\nR3,pass\\nR4,pass" }}, token: tok }});
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }}
     async function checkout(plan_id) {{
-      const r = await SignalDesk.apiFetch("/api/billing/checkout", {{ method: "POST", body: {{ plan_id }} }});
+      const r = await HouseDesk.apiFetch("/api/billing/checkout", {{ method: "POST", body: {{ plan_id }} }});
       document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
     }}
     init();

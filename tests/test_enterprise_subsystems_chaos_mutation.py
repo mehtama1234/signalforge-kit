@@ -73,10 +73,10 @@ const cli = new SignalForgeClient(base);
 const hz = await cli.healthz();
 if (hz.status !== "ok") throw new Error("healthz_failed");
 
-const reg = await cli.register("node@sdk.io", "NodePass!2026");
+const reg = await cli.register("node@sdk.example.com", "NodePass!2026");
 if (!reg.token) throw new Error("register_no_token");
 
-const log = await cli.login("node@sdk.io", "NodePass!2026");
+const log = await cli.login("node@sdk.example.com", "NodePass!2026");
 if (!log.token) throw new Error("login_no_token");
 
 const keyRes = await cli.createApiKey("Node CI Key");
@@ -128,11 +128,11 @@ def test_keyring_rotation_and_revocation_chaos() -> Dict[str, Any]:
         kr = KeyRing(Path(tmp) / "keys.sqlite3")
         try:
             k1 = kr.ensure_active_key("jwt")
-            t1 = kr.sign_jwt({"sub": "u1@corp.io", "tenant_id": "t1"})
+            t1 = kr.sign_jwt({"sub": "u1@corp.example.com", "tenant_id": "t1"})
             k2 = kr.rotate_key("jwt")
-            t2 = kr.sign_jwt({"sub": "u2@corp.io", "tenant_id": "t1"})
+            t2 = kr.sign_jwt({"sub": "u2@corp.example.com", "tenant_id": "t1"})
             k3 = kr.rotate_key("jwt")
-            t3 = kr.sign_jwt({"sub": "u3@corp.io", "tenant_id": "t1"})
+            t3 = kr.sign_jwt({"sub": "u3@corp.example.com", "tenant_id": "t1"})
 
             # Zero-downtime: all 3 tokens verify before revocation
             assert kr.verify_jwt(t1) is not None
@@ -206,7 +206,7 @@ def test_legal_hold_and_retention_mutation() -> Dict[str, Any]:
         tmp_path = Path(tmp)
         db = tmp_path / "ret.sqlite3"
         store = TenantStore(db)
-        store.record_run("t_hold", "qa@corp.io", "audit", {"n": 1}, {"passed": True}, True)
+        store.record_run("t_hold", "qa@corp.example.com", "audit", {"n": 1}, {"passed": True}, True)
         # Backdate run by 400 days so it is eligible for retention purge
         conn = sqlite3.connect(str(db))
         conn.execute("UPDATE sf_runs SET created_at = ? WHERE tenant_id = 't_hold'", (time.time() - 400 * 86400,))
@@ -215,7 +215,7 @@ def test_legal_hold_and_retention_mutation() -> Dict[str, Any]:
         store._conn.close()
 
         # Enable Legal Hold -> retention sweep MUST raise PermissionError (fail-closed!)
-        set_legal_hold(db, "t_hold", True, "FDA Inspection Pending", "legal@corp.io")
+        set_legal_hold(db, "t_hold", True, "FDA Inspection Pending", "legal@corp.example.com")
         assert get_legal_hold(db, "t_hold")["legal_hold_active"] is True
         hold_blocked = False
         try:
@@ -226,7 +226,7 @@ def test_legal_hold_and_retention_mutation() -> Dict[str, Any]:
         assert hold_blocked, "Legal hold failed to block retention sweep!"
 
         # Release Legal Hold -> sweep archives to verified cold ZIP & purges cleanly
-        set_legal_hold(db, "t_hold", False, "Inspection Closed", "legal@corp.io")
+        set_legal_hold(db, "t_hold", False, "Inspection Closed", "legal@corp.example.com")
         sweep_res = run_retention_sweep(db, "t_hold", max_age_days=90, archive_dir=tmp_path / "archives")
         assert sweep_res["pruned_count"] == 1
         arc_zip = Path(sweep_res["archive_zip"])
@@ -272,12 +272,12 @@ def test_agent_guard_mutations() -> Dict[str, Any]:
             r_ok = guard.authorize_and_record(
                 "agent-prod-1",
                 "audit_csv",
-                {"note": "Contact jane@med.io SSN 123-45-6789"},
+                {"note": "Contact patient@example.com SSN 123-45-6789"},
                 estimated_cost_cents=15,
             )
             assert r_ok["allowed"] is True
             assert r_ok["pii_redactions"] >= 2
-            assert "jane@med.io" not in json.dumps(r_ok["scrubbed_arguments"])
+            assert "patient@example.com" not in json.dumps(r_ok["scrubbed_arguments"])
             assert "123-45-6789" not in json.dumps(r_ok["scrubbed_arguments"])
 
             # Mutant C: Over-budget call (15 + 15 = 30 > 25 cents) MUST be blocked!

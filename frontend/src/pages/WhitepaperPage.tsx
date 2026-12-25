@@ -6,8 +6,8 @@ import {
   OpeningBand,
   StatStrip,
   StatusTag
-} from "@mehtama1234/signal-desk-ui";
-import { BarChart } from "@mehtama1234/signal-desk-ui/charts";
+} from "house-ui";
+import { BarChart } from "house-ui/charts";
 
 interface Props {
   onNavigate: (page: "showcase" | "robosafe" | "finaudit" | "iot" | "medreg" | "biotrial" | "toolchain" | "security" | "pricing") => void;

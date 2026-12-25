@@ -83,7 +83,7 @@ def generate_enterprise_proposal(
 
 
 def export_proposal_pdf(proposal: Dict[str, Any], issuer_name: str = "SignalForge Enterprise Solutions") -> bytes:
-    """Render a Signal Desk branded PDF 1.4 Executive ROI & Design-Partner Proposal."""
+    """Render a House Desk branded PDF 1.4 Executive ROI & Design-Partner Proposal."""
     fin = proposal["financials"]
     kpi_rows = [
         ("Prospect Organization", str(proposal["org_name"])),

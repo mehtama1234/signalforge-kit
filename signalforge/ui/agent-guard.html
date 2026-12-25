@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk · AI Agent Governance Gateway</title>
+  <title>House Desk · AI Agent Governance Gateway</title>
   <style>
     :root {
       --bg: #f3ede2;
@@ -40,7 +40,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <div class="eyebrow">Signal Desk · AI Agent Governance &amp; MCP Guardrails</div>
+        <div class="eyebrow">House Desk · AI Agent Governance &amp; MCP Guardrails</div>
         <h1>Agent Tool Allowlists, Budgets &amp; PII Scrubber</h1>
       </div>
       <div class="nav">
@@ -72,7 +72,7 @@
         <label>Tool Name</label>
         <input id="toolName" value="holdings_status_summary" />
         <label>Arguments JSON (test PII/PHI scrubbing)</label>
-        <textarea id="argsJson" rows="3">{"contact": "jane.doe@hospital.org", "ssn": "123-45-6789", "device": "RC4"}</textarea>
+        <textarea id="argsJson" rows="3">{"contact": "test.patient@example.com", "ssn": "123-45-6789", "device": "RC4"}</textarea>
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="checkCall()">Evaluate &amp; Scrub Call</button>
           <button class="btn" onclick="loadSummary()">Refresh Summary</button>
