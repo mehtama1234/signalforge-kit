@@ -4,8 +4,8 @@ import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(r"C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit\docs\studio-app")
-DATASETS = Path(r"C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit\pilot-kit\datasets")
+ROOT = Path(__file__).resolve().parents[1] / "docs" / "studio-app"
+DATASETS = Path(__file__).resolve().parents[1] / "pilot-kit" / "datasets"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):

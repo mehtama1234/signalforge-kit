@@ -1,5 +1,6 @@
 """Capture DPR-2 Deep IoT Telemetry QC Screenshots (State Machine + Topology + Bullet, and 24-Hour HeatGrid + Roster)."""
 from __future__ import annotations
+import os
 
 import json
 import threading
@@ -7,8 +8,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, List
 
-STUDIO_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit\docs\studio-app")
-OUT_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\brain\73411254-2677-4f51-9c87-02722dc92738")
+STUDIO_DIR = Path(__file__).resolve().parents[1] / "docs" / "studio-app"
+OUT_DIR = Path(os.environ.get("SF_ARTIFACT_DIR", Path(__file__).resolve().parents[1] / "artifacts" / "screenshots"))
 
 
 def main() -> int:

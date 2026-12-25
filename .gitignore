@@ -15,3 +15,6 @@ htmlcov/
 deploy/production-wsgi/.env.production
 
 frontend/node_modules/
+
+# Local screenshots written by tests/
+artifacts/
