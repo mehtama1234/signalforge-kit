@@ -1,0 +1,5 @@
+Vendored from the house kit (the shared kit/ folder, main branch), commit 3e4d55f.
+Trimmed copy for a public repo: scenes/, gallery.html, tools/, demo/ and tests/ are left out,
+because they carry other projects' text. scenes.board() therefore has no board drawings here;
+the scene builders in scenes.py still work.
+Local changes: see LOCAL-CHANGES.md.
