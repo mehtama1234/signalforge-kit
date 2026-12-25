@@ -1,11 +1,12 @@
+import os
 import http.server
 import socketserver
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(r"C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit\docs\studio-app")
-OUT_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\brain\73411254-2677-4f51-9c87-02722dc92738")
+ROOT = Path(__file__).resolve().parents[1] / "docs" / "studio-app"
+OUT_DIR = Path(os.environ.get("SF_ARTIFACT_DIR", Path(__file__).resolve().parents[1] / "artifacts" / "screenshots"))
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
