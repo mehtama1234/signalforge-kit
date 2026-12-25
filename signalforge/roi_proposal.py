@@ -37,7 +37,7 @@ def generate_enterprise_proposal(
     eng_cnt = max(1, int(engineers_saved))
     rate = max(50, int(hourly_eng_rate_usd))
 
-    # Modeled baseline: 600 hrs/engineer/yr spent rebuilding auth, audit logs, billing, key rotation, DR, and compliance packs
+    # Assumed baseline: 600 hrs/engineer/yr spent rebuilding auth, audit logs, billing, key rotation, DR, and compliance packs
     platform_build_hours = eng_cnt * 600
     compliance_hours = sum(FRAMEWORK_PREP_HOURS.get(fw, 240) for fw in selected_fw)
     total_hours_saved = platform_build_hours + compliance_hours
@@ -62,7 +62,7 @@ def generate_enterprise_proposal(
             "blended_hourly_rate_usd": rate,
             "modeled_platform_hours_saved": platform_build_hours,
             "modeled_compliance_hours_saved": compliance_hours,
-            "truth_in_evidence": "Modeled engineering & audit-prep savings based on standard regulated SaaS build baselines; actual customer savings vary.",
+            "truth_in_evidence": "Planning estimate: engineering & audit-prep savings based on standard regulated SaaS build baselines; actual customer savings vary.",
         },
         "financials": {
             "total_hours_saved_yr1": total_hours_saved,
@@ -89,7 +89,7 @@ def export_proposal_pdf(proposal: Dict[str, Any], issuer_name: str = "SignalForg
         ("Prospect Organization", str(proposal["org_name"])),
         ("Industry & Plan", f"{proposal['industry']} · {str(proposal['plan_id']).upper()}"),
         ("Frameworks Covered", ", ".join(proposal.get("frameworks", []))),
-        ("Modeled Yr-1 Hours Saved", f"{fin['total_hours_saved_yr1']:,} hrs"),
+        ("Yr-1 Hours Saved · Planning estimate", f"{fin['total_hours_saved_yr1']:,} hrs"),
         ("Annual Subscription", f"${fin['annual_subscription_usd']:,} / yr"),
         ("Net Yr-1 Savings / ROI", f"${fin['net_year1_savings_usd']:,} ({fin['roi_multiple_x']}x · {fin['payback_months']} mo payback)"),
     ]
@@ -97,7 +97,7 @@ def export_proposal_pdf(proposal: Dict[str, Any], issuer_name: str = "SignalForg
     return build_branded_pdf(
         title=f"{issuer_name} — Executive ROI Proposal",
         subtitle=f"Prepared for {proposal['org_name']} ({proposal['generated_at_utc']})",
-        verdict=f"MODELED ROI: {fin['roi_multiple_x']}x · PAYBACK {fin['payback_months']} MO",
+        verdict=f"ROI (PLANNING ESTIMATE): {fin['roi_multiple_x']}x · PAYBACK {fin['payback_months']} MO",
         receipt_sha256=str(proposal["proposal_sha256"]),
         kpi_rows=kpi_rows,
         findings=findings,

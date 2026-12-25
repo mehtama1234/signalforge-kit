@@ -23,7 +23,7 @@
   </header>
 
   <div class="sf-stepstrip">
-    <span>Interactive business case &middot; Modeled baseline (not a guarantee)</span>
+    <span>Interactive business case &middot; Planning estimate (not a guarantee)</span>
     <span>Drag sliders to see live cost &amp; time comparison</span>
   </div>
 
@@ -41,7 +41,7 @@
 
     <div class="sf-kpi-bar">
       <div class="sf-kpi">
-        <div class="sf-kpi-lbl">Modeled 12-Mo Savings</div>
+        <div class="sf-kpi-lbl">12-Mo Savings · Planning estimate</div>
         <div class="sf-kpi-val sf-kpi-val--focal" id="kpiSavings">$522,012</div>
       </div>
       <div class="sf-kpi">
@@ -101,7 +101,7 @@
         </svg>
         <figcaption class="sf-plate__cap">
           <span class="sf-plate__tag">PLATE I</span>
-          <span>Illustrative model assuming $182,000 fully loaded annual cost per engineer. Actual team costs vary.</span>
+          <span>Planning estimate, assuming $182,000 fully loaded annual cost per engineer. Actual team costs vary.</span>
         </figcaption>
       </figure>
     </div>
@@ -158,7 +158,7 @@
           annual_plan_usd: annualPlan,
           payback_months: parseFloat(paybackMo)
         }, {
-          badgeText: "MODELED CASE READY",
+          badgeText: "PLANNING ESTIMATE READY",
           summary: "Reallocating " + eng + " engineer(s) saves an estimated " + fmtUsd(savings) + "/year with " + paybackMo + "-month payback."
         });
       }

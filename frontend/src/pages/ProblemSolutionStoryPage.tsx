@@ -428,7 +428,7 @@ export function ProblemSolutionStoryPage({ onNavigate, onDownloadBriefPdf }: Pro
 
         <Card title="4. Why should any buyer care? (The payback math)" kicker="Cost of one missed mistake vs. one full year of SignalForge ($k)">
           <BarChart
-            title="Illustrative cost of a single failure vs. annual pilot ($ thousands)"
+            title="Assumed cost of a single failure vs. annual pilot ($ thousands)"
             unit="$k"
             max={300}
             ticks={[0, 75, 150, 225, 300]}
