@@ -182,9 +182,9 @@ def tier3_sdk_e2e_contract() -> Dict[str, Any]:
             cli = SignalForgeClient(f"http://127.0.0.1:{port}")
             assert cli.healthz().get("status") == "ok"
 
-            reg = cli.register("lead@industrial.io", "StrongPass!2026", role="founder")
+            reg = cli.register("lead@industrial.example.com", "StrongPass!2026", role="founder")
             assert reg.get("token")
-            login = cli.login("lead@industrial.io", "StrongPass!2026")
+            login = cli.login("lead@industrial.example.com", "StrongPass!2026")
             assert login.get("token")
 
             # API key creation + authenticated API-key call
@@ -254,7 +254,7 @@ def tier4_adversarial_mutation_suite() -> Dict[str, Any]:
         t.start()
         try:
             cli_a = SignalForgeClient(f"http://127.0.0.1:{port}")
-            cli_a.register("tenant_a@corp.io", "TenantAPass!2026")
+            cli_a.register("tenant_a@corp.example.com", "TenantAPass!2026")
             cli_a.call("POST", "/api/audit/upload", {"csv_text": "id,val,status\nA1,99,pass\nA2,97,pass"})
             zip_bytes = cli_a.download_bytes("/api/export.zip")
 
@@ -274,7 +274,7 @@ def tier4_adversarial_mutation_suite() -> Dict[str, Any]:
 
             # MUTANT 6 (while server live): Cross-Tenant Isolation -> Tenant B sees 0 of Tenant A's runs
             cli_b = SignalForgeClient(f"http://127.0.0.1:{port}")
-            cli_b.register("tenant_b@rival.io", "TenantBPass!2026")
+            cli_b.register("tenant_b@rival.example.com", "TenantBPass!2026")
             assert len(cli_b.run_history().get("runs", [])) == 0
             killed += 1
         finally:
@@ -283,8 +283,8 @@ def tier4_adversarial_mutation_suite() -> Dict[str, Any]:
 
         # MUTANT 2: Direct SQLite 1-char tamper in sf_runs.result_json -> verify_audit_chain MUST fail closed
         store = TenantStore(tmp_path / "mut2.sqlite3")
-        store.record_run("t_chain", "alice@corp.io", "wf", {"a": 1}, {"score": 99}, True)
-        store.record_run("t_chain", "alice@corp.io", "wf", {"a": 2}, {"score": 98}, True)
+        store.record_run("t_chain", "founder@corp.example.com", "wf", {"a": 1}, {"score": 99}, True)
+        store.record_run("t_chain", "founder@corp.example.com", "wf", {"a": 2}, {"score": 98}, True)
         assert store.verify_audit_chain("t_chain")["chain_valid"] is True
         conn = sqlite3.connect(str(tmp_path / "mut2.sqlite3"))
         conn.execute("UPDATE sf_runs SET result_json = '{\"score\":100}' WHERE tenant_id = 't_chain'")
@@ -295,7 +295,7 @@ def tier4_adversarial_mutation_suite() -> Dict[str, Any]:
 
         # MUTANT 3: Flip 1 char in HS256 JWT signature -> SecurityGuard.verify_token MUST reject
         auth = SecurityGuard("super-secret-industrial-key-2026")
-        tok = auth.issue_token("t1", "alice@corp.io", role="founder")["token"]
+        tok = auth.issue_token("t1", "founder@corp.example.com", role="founder")["token"]
         assert auth.verify_token(tok) is not None
         bad_last = "A" if tok[-1] != "A" else "B"
         assert auth.verify_token(tok[:-1] + bad_last) is None
@@ -313,10 +313,10 @@ def tier4_adversarial_mutation_suite() -> Dict[str, Any]:
         # MUTANT 5: Four-Eyes Self-Approval Bypass -> MUST raise PermissionError("self_approval_forbidden")
         gate = ApprovalGateStore(tmp_path / "approvals.sqlite3")
         try:
-            req = gate.request_approval("t1", "release_firmware", "robo-v2", "alice@corp.io", required_approvers=2)
+            req = gate.request_approval("t1", "release_firmware", "robo-v2", "founder@corp.example.com", required_approvers=2)
             self_blocked = False
             try:
-                gate.cast_vote(req["request_id"], "alice@corp.io", "approve")
+                gate.cast_vote(req["request_id"], "founder@corp.example.com", "approve")
             except PermissionError as exc:
                 assert "self_approval_forbidden" in str(exc)
                 self_blocked = True
@@ -392,7 +392,7 @@ def tier5_concurrency_fuzz_and_chaos_dr() -> Dict[str, Any]:
                 ("POST", "/api/audit/upload", b"", {"Content-Type": "application/json"}),
                 ("POST", "/api/audit/upload", json.dumps({"csv_text": "id,status\n'; DROP TABLE sf_runs; --,pass"}).encode(), {"Content-Type": "application/json", "Authorization": f"Bearer {tenants[0][2]}"}),
                 ("GET", "/../../etc/passwd", None, {}),
-                ("POST", "/api/auth/login", json.dumps({"email": "x\x00@y.io", "password": "a"}).encode(), {"Content-Type": "application/json"}),
+                ("POST", "/api/auth/login", json.dumps({"email": "x\x00@y.example.com", "password": "a"}).encode(), {"Content-Type": "application/json"}),
             ]
             for method, path, body, hdrs in fuzz_cases:
                 conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)

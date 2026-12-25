@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Card } from "@mehtama1234/signal-desk-ui";
+import { Button, Card } from "house-ui";
 import type { VerticalId } from "../data/startups";
 
 interface Props {

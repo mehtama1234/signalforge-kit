@@ -35,7 +35,7 @@ def main() -> int:
         assert r_fail["domain"] == expected_domain and r_fail["passed"] is False, f"{slug} fail-closed missed: {r_fail}"
 
     # Verify BioTrial server-side PHI email block specifically
-    r_phi = evaluate_domain_csv("biotrial-vault", "compliance", "subject_id,note,status\nS1,jane.doe@clinic.org,pass")
+    r_phi = evaluate_domain_csv("biotrial-vault", "compliance", "subject_id,note,status\nS1,test.patient@example.com,pass")
     assert r_phi["passed"] is False and r_phi.get("phi_blocked") is True
 
     # Verify FinAudit duplicate entry_id block specifically

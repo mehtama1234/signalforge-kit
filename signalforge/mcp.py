@@ -87,7 +87,7 @@ def handle_mcp_jsonrpc(
     return 200, {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unsupported MCP method: {method}"}}
 
 
-def serve_mcp_stdio(app: Any, store: TenantStore, tenant_id: str = "mcp_local", actor: str = "agent@signalforge.io") -> None:
+def serve_mcp_stdio(app: Any, store: TenantStore, tenant_id: str = "mcp_local", actor: str = "agent@signalforge.example.com") -> None:
     """Run line-delimited JSON-RPC 2.0 MCP server over stdin/stdout."""
     claims = {"tenant_id": tenant_id, "sub": actor, "role": "founder", "tier": "pro"}
     for line in sys.stdin:

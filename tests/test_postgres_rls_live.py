@@ -54,7 +54,7 @@ def _verify_auth_token_restriction() -> None:
                 conn.request(
                     "POST",
                     "/api/auth/token",
-                    body=json.dumps({"tenant_id": "tenant_a", "actor": "attacker@evil.io", "role": "founder"}),
+                    body=json.dumps({"tenant_id": "tenant_a", "actor": "attacker@evil.example.com", "role": "founder"}),
                     headers={"Content-Type": "application/json"},
                 )
                 r1 = conn.getresponse()
@@ -65,7 +65,7 @@ def _verify_auth_token_restriction() -> None:
                 conn.request(
                     "POST",
                     "/api/auth/token",
-                    body=json.dumps({"tenant_id": "rls-auth-guard_demo", "actor": "dev@demo.io", "role": "founder"}),
+                    body=json.dumps({"tenant_id": "rls-auth-guard_demo", "actor": "dev@demo.example.com", "role": "founder"}),
                     headers={"Content-Type": "application/json"},
                 )
                 r2 = conn.getresponse()
@@ -76,7 +76,7 @@ def _verify_auth_token_restriction() -> None:
                 conn.request(
                     "POST",
                     "/api/auth/token",
-                    body=json.dumps({"tenant_id": "tenant_a", "actor": "escalate@evil.io", "role": "founder"}),
+                    body=json.dumps({"tenant_id": "tenant_a", "actor": "escalate@evil.example.com", "role": "founder"}),
                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {b2['token']}"},
                 )
                 r3 = conn.getresponse()
@@ -120,8 +120,8 @@ def main() -> int:
             cur.execute("DELETE FROM sf_runs WHERE tenant_id IN ('tenant_alpha', 'tenant_beta');")
             cur.execute(
                 "INSERT INTO sf_runs (run_id, tenant_id, actor, workflow, arguments_json, result_json, passed, receipt_sha256, prev_receipt_sha256, chain_sha256, created_at) "
-                "VALUES ('r_a1', 'tenant_alpha', 'a@alpha.io', 'audit', '{}', '{}', true, 'sha_a', 'GENESIS', 'chain_a', 1.0), "
-                "       ('r_b1', 'tenant_beta',  'b@beta.io',  'audit', '{}', '{}', true, 'sha_b', 'GENESIS', 'chain_b', 2.0);"
+                "VALUES ('r_a1', 'tenant_alpha', 'a@alpha.example.com', 'audit', '{}', '{}', true, 'sha_a', 'GENESIS', 'chain_a', 1.0), "
+                "       ('r_b1', 'tenant_beta',  'b@beta.example.com',  'audit', '{}', '{}', true, 'sha_b', 'GENESIS', 'chain_b', 2.0);"
             )
 
     # Connect as non-superuser sf_app_user -> prove SQL-engine-level cross-tenant isolation!

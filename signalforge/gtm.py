@@ -1,4 +1,4 @@
-"""signalforge.gtm — Signal Desk Editorial Landing Page, 12-Slide Deck & Technical White Paper Generator.
+"""signalforge.gtm — House Desk Editorial Landing Page, 12-Slide Deck & Technical White Paper Generator.
 
 Zero third-party dependencies. Generates archival ink-and-paper HTML assets with Plain-Words <-> Technical-Codes toggle,
 Warm Dark Mode, SVG architectural cutaway plates, honest Multi-SME accountability states, and clean @media print parity.
@@ -19,7 +19,7 @@ def _editorial_appbar(name: str, active: str) -> str:
         return f'<a href="{href}"{cur}>{label}</a>'
 
     return f"""  <header class="sf-appbar">
-    <a class="sf-appbar__brand" href="/landing">{name} <span>&middot; Signal Desk</span></a>
+    <a class="sf-appbar__brand" href="/landing">{name} <span>&middot; House Desk</span></a>
     <nav class="sf-appbar__nav" aria-label="Primary">
       {_link("/landing", "1. Overview", "landing")}
       {_link("/", "2. Live App", "app")}
@@ -234,7 +234,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
         <!-- Left: Local browser scrub -->
         <rect x="24" y="44" width="268" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
         <text x="40" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">ON YOUR COMPUTER (BEFORE UPLOAD)</text>
-        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Jane Doe &rarr;</text>
+        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Test Patient &rarr;</text>
         <rect x="40" y="110" width="212" height="26" rx="3" fill="#211a16" />
         <text x="52" y="128" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#fbf8f2">SUBJ-0482 [NAME REMOVED]</text>
         <text x="40" y="164" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Real names never touch the server.</text>
@@ -455,9 +455,9 @@ def build_landing_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{s_name} — Signal Desk Editorial Overview</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <title>{s_name} — House Desk Editorial Overview</title>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
 {_editorial_appbar(s_name, "landing")}
@@ -559,7 +559,7 @@ def build_landing_html(
   </main>
 
   <footer class="sf-footer">
-    <p>{s_name} · Built on <code>SignalForge Kit</code> (Signal Desk UI · Zero Green · Archival Print Ready)</p>
+    <p>{s_name} · Built on <code>SignalForge Kit</code> (House Desk UI · Zero Green · Archival Print Ready)</p>
   </footer>
   <script>
     function simGate(pct) {{
@@ -626,8 +626,8 @@ def build_deck_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} — 12-Slide Editorial Deck</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
   <style>@media print {{ .sf-slide {{ display:block !important; page-break-after:always; margin-bottom:24px; }} }}</style>
 </head>
 <body>
@@ -681,8 +681,8 @@ def build_whitepaper_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} — Archival Technical White Paper</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
 {_editorial_appbar(s_name, "whitepaper")}
@@ -840,12 +840,12 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         badge.className = "sf-state-conflict";
         badge.textContent = "E-STOP TRIGGERED · FIRMWARE BLOCKED";
         document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · SAFETY WALL BREACHED";
-        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: false, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "E-STOP" }, { badgeText: "STOPPED · 150 N SAFETY WALL BREACHED", summary: "Peak joint torque (" + tq + " N) or speed (" + sp + " mm/s) exceeded cell limits. Firmware release blocked." });
+        if (window.HouseDesk) HouseDesk.renderReceipt("#receiptHost", { passed: false, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "E-STOP" }, { badgeText: "STOPPED · 150 N SAFETY WALL BREACHED", summary: "Peak joint torque (" + tq + " N) or speed (" + sp + " mm/s) exceeded cell limits. Firmware release blocked." });
       } else {
         badge.className = "sf-state-verified";
         badge.textContent = "SAFE ENVELOPE · READY FOR SAFETY ENG";
         document.getElementById("roboSummary").textContent = "Peak " + tq + " N · Speed " + sp + " mm/s · 0 breaches";
-        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: true, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "SAFE" }, { badgeText: "VERIFIED · WITHIN 150 N ENVELOPE", summary: "Peak joint torque (" + tq + " N) and speed (" + sp + " mm/s) are inside safe cell limits." });
+        if (window.HouseDesk) HouseDesk.renderReceipt("#receiptHost", { passed: true, peak_torque_n: tq, tcp_speed_mms: sp, verdict: "SAFE" }, { badgeText: "VERIFIED · WITHIN 150 N ENVELOPE", summary: "Peak joint torque (" + tq + " N) and speed (" + sp + " mm/s) are inside safe cell limits." });
       }
     }
     async function submitRoboRun() {
@@ -1008,9 +1008,9 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         <div class="sf-eyebrow">1. Raw File (Stays on Your Laptop)</div>
         <h2>Paste Subject Rows</h2>
         <textarea id="rawPhi" rows="5" class="sf-input" style="width:100%;font-family:var(--sf-mono);font-size:12.5px;" oninput="scrubPhi()">subject_name,dob,lab_score,status
-Jane Doe,1981-04-12,96.4,pass
-Robert Chen,1974-09-03,94.1,pass
-Maria Silva,1989-11-22,98.0,pass</textarea>
+Test Patient,1981-04-12,96.4,pass
+Sample Patient,1974-09-03,94.1,pass
+Demo Patient,1989-11-22,98.0,pass</textarea>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="sf-btn sf-btn-primary" onclick="uploadScrubbed()">Upload Scrubbed Rows &rarr;</button>
           <button type="button" class="sf-btn sf-btn-danger" onclick="testRawPhiBlock()">Test Zero-PHI Reject</button>
@@ -1048,8 +1048,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{s_name} &mdash; Live Workbench</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
 {_editorial_appbar(s_name, "app")}
@@ -1122,7 +1122,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
         <label style="font-size:13px;font-weight:600;color:var(--sf-muted);">Active Signer:</label>
-        <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
+        <input id="signerName" class="sf-input" style="max-width:260px;" value="signer@example.com" placeholder="name@example.com" />
         <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
       </div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
@@ -1241,9 +1241,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         if (out) out.textContent = "Webhook URL must start with http:// or https://";
         return;
       }}
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/webhooks", {{ method: "POST", body: {{ url: url, events: ["run.blocked", "run.completed"] }}, token: tok }});
+          const r = await HouseDesk.apiFetch("/api/webhooks", {{ method: "POST", body: {{ url: url, events: ["run.blocked", "run.completed"] }}, token: tok }});
           if (r && r.ok && r.data && r.data.webhook) {{
             registeredWebhookId = r.data.webhook.webhook_id;
             if (out) out.textContent = "Registered " + registeredWebhookId + " -> " + url + " (Auto-fires on STOP breaches)";
@@ -1257,9 +1257,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     async function sendTestAlertWebhook() {{
       const out = document.getElementById("webhookOutput");
       if (!registeredWebhookId) await registerAlertWebhook();
-      if (tok && !staticPreviewMode && window.SignalDesk && !registeredWebhookId.startsWith("whk_preview_")) {{
+      if (tok && !staticPreviewMode && window.HouseDesk && !registeredWebhookId.startsWith("whk_preview_")) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/webhooks/test", {{ method: "POST", body: {{ webhook_id: registeredWebhookId, event_type: "run.blocked", payload: {{ app: "{s_slug}", test: true }} }}, token: tok }});
+          const r = await HouseDesk.apiFetch("/api/webhooks/test", {{ method: "POST", body: {{ webhook_id: registeredWebhookId, event_type: "run.blocked", payload: {{ app: "{s_slug}", test: true }} }}, token: tok }});
           if (r && r.ok && r.data) {{
             if (out) out.textContent = "Signed Test Alert OK · X-SignalForge-Signature: " + String(r.data.signature_header || "").slice(0, 32) + "...";
             return;
@@ -1411,9 +1411,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     async function submitDomainCsv(csvText, label) {{
       lastCsvSubmitted = csvText;
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csvText, thresholds: activeThresholds }}, token: tok }});
+          const r = await HouseDesk.apiFetch("/api/audit/upload", {{ method: "POST", body: {{ csv_text: csvText, thresholds: activeThresholds }}, token: tok }});
           if (r && r.ok && r.data && r.data.receipt_sha256) {{
             showReceipt(r.data);
             refreshServerLedger();
@@ -1433,9 +1433,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }});
       activeThresholds = updated;
       const stEl = document.getElementById("policyStatus");
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/policy/thresholds", {{ method: "POST", body: {{ thresholds: updated }}, token: tok }});
+          const r = await HouseDesk.apiFetch("/api/policy/thresholds", {{ method: "POST", body: {{ thresholds: updated }}, token: tok }});
           if (r && r.ok && r.data) {{
             activePolicySha = r.data.policy_sha256 || "";
             if (stEl) stEl.textContent = "Server Policy Saved · SHA-256: " + activePolicySha.slice(0, 14) + "...";
@@ -1466,13 +1466,13 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     function downloadSmartPdf() {{
       markProofStep("pdf", "chkPdf", "4. PDF Exported");
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
-        SignalDesk.downloadFile("/api/export.pdf", "{s_slug}_report.pdf", {{ token: tok }});
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
+        HouseDesk.downloadFile("/api/export.pdf", "{s_slug}_report.pdf", {{ token: tok }});
         return;
       }}
       const latest = runLog[0] || {{ run_id: "demo", passed: true, full_sha: "preview", findings: ["Interactive browser preview report."] }};
-      if (window.SignalDesk && SignalDesk.buildClientPdf) {{
-        SignalDesk.buildClientPdf(
+      if (window.HouseDesk && HouseDesk.buildClientPdf) {{
+        HouseDesk.buildClientPdf(
           "{s_slug}_report.pdf",
           "{s_name} — Signed Verification Report",
           "SignalForge Client-Side PDF 1.4 · Run " + latest.run_id,
@@ -1483,12 +1483,12 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }}
     }}
     function downloadSmartZip() {{
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
-        SignalDesk.downloadFile("/api/export.zip", "{s_slug}_dossier.zip", {{ token: tok }});
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
+        HouseDesk.downloadFile("/api/export.zip", "{s_slug}_dossier.zip", {{ token: tok }});
         return;
       }}
-      if (window.SignalDesk && SignalDesk.downloadJsonBundle) {{
-        SignalDesk.downloadJsonBundle("{s_slug}_evidence_ledger.json", {{
+      if (window.HouseDesk && HouseDesk.downloadJsonBundle) {{
+        HouseDesk.downloadJsonBundle("{s_slug}_evidence_ledger.json", {{
           app: "{s_slug}",
           domain: DOMAIN_KEY,
           policy_thresholds: activeThresholds,
@@ -1527,11 +1527,11 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       if (tok) {{
         try {{
           if (!approvalReqId) {{
-            const rq = await SignalDesk.apiFetch("/api/approvals/request", {{ method: "POST", body: {{ action_type: "release_signoff", target_resource: "{s_slug}", requester: "pipeline@{s_slug}.io", required_approvers: 2 }}, token: tok }});
+            const rq = await HouseDesk.apiFetch("/api/approvals/request", {{ method: "POST", body: {{ action_type: "release_signoff", target_resource: "{s_slug}", requester: "pipeline@{s_slug}.io", required_approvers: 2 }}, token: tok }});
             if (rq.ok && rq.data && rq.data.request) approvalReqId = rq.data.request.request_id;
           }}
           if (approvalReqId) {{
-            const vr = await SignalDesk.apiFetch("/api/approvals/vote", {{ method: "POST", body: {{ request_id: approvalReqId, approver: who, decision: "approve", role: slot === 1 ? "{role1}" : "{role2}" }}, token: tok }});
+            const vr = await HouseDesk.apiFetch("/api/approvals/vote", {{ method: "POST", body: {{ request_id: approvalReqId, approver: who, decision: "approve", role: slot === 1 ? "{role1}" : "{role2}" }}, token: tok }});
             if (!vr.ok) {{ warn.textContent = "Server rejected vote: " + ((vr.data && vr.data.error) || vr.status); return; }}
           }}
         }} catch (_e) {{}}
@@ -1554,11 +1554,11 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     function downloadApprovalCert() {{
       markProofStep("pdf", "chkPdf", "4. PDF Exported");
-      if (tok && !staticPreviewMode && approvalReqId && window.SignalDesk) {{
-        SignalDesk.downloadFile("/api/approvals/" + approvalReqId + "/certificate.pdf", "{s_slug}_approval_certificate.pdf", {{ token: tok }});
-      }} else if (window.SignalDesk && SignalDesk.buildClientPdf) {{
+      if (tok && !staticPreviewMode && approvalReqId && window.HouseDesk) {{
+        HouseDesk.downloadFile("/api/approvals/" + approvalReqId + "/certificate.pdf", "{s_slug}_approval_certificate.pdf", {{ token: tok }});
+      }} else if (window.HouseDesk && HouseDesk.buildClientPdf) {{
         const latest = runLog[0] || {{ full_sha: "webcrypto-preview" }};
-        SignalDesk.buildClientPdf(
+        HouseDesk.buildClientPdf(
           "{s_slug}_approval_certificate.pdf",
           "{s_name} — Four-Eyes Approval Certificate",
           "Dual-Control Specialist Sign-Off · Release Authorized",
@@ -1606,9 +1606,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     async function verifyRunHash(runId) {{
       const pill = document.getElementById("chainStatusPill");
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/runs/" + encodeURIComponent(runId) + "/verify", {{ method: "GET", token: tok }});
+          const r = await HouseDesk.apiFetch("/api/runs/" + encodeURIComponent(runId) + "/verify", {{ method: "GET", token: tok }});
           if (r && r.ok && r.data && (r.data.integrity_valid || r.data.verified)) {{
             if (pill) {{ pill.style.display = "inline-flex"; pill.className = "sf-state-verified"; pill.textContent = "HASH VERIFIED · " + runId; }}
             return;
@@ -1624,9 +1624,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     async function verifyFullChain() {{
       const pill = document.getElementById("chainStatusPill");
-      if (tok && !staticPreviewMode && window.SignalDesk) {{
+      if (tok && !staticPreviewMode && window.HouseDesk) {{
         try {{
-          const r = await SignalDesk.apiFetch("/api/runs/verify-chain", {{ method: "GET", token: tok }});
+          const r = await HouseDesk.apiFetch("/api/runs/verify-chain", {{ method: "GET", token: tok }});
           if (r && r.ok && r.data) {{
             const isValid = r.data.chain_valid !== undefined ? Boolean(r.data.chain_valid) : Boolean(r.data.valid);
             const cnt = r.data.entries_verified || r.data.checked_runs || runLog.length;
@@ -1646,9 +1646,9 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       }}
     }}
     async function refreshServerLedger() {{
-      if (!tok || staticPreviewMode || !window.SignalDesk) return;
+      if (!tok || staticPreviewMode || !window.HouseDesk) return;
       try {{
-        const r = await SignalDesk.apiFetch("/api/runs/history", {{ method: "GET", token: tok }});
+        const r = await HouseDesk.apiFetch("/api/runs/history", {{ method: "GET", token: tok }});
         if (r && r.ok && r.data && Array.isArray(r.data.runs) && r.data.runs.length) {{
           runLog.length = 0;
           r.data.runs.slice(0, 12).forEach(item => {{
@@ -1716,7 +1716,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         </div>`).join("");
     }}
     function showReceipt(data, opts) {{
-      if (window.SignalDesk && SignalDesk.renderReceipt) SignalDesk.renderReceipt("#receiptHost", data, opts || {{}});
+      if (window.HouseDesk && HouseDesk.renderReceipt) HouseDesk.renderReceipt("#receiptHost", data, opts || {{}});
       const d = data && typeof data === "object" ? data : {{}};
       if (d.passed === false) markProofStep("breach", "chkBreach", "1. Breach Caught");
       renderDomainFindings(d);
@@ -1734,8 +1734,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
     }}
     window.addEventListener("DOMContentLoaded", () => {{
       refreshCiSnippets();
-      if (window.SignalDesk) {{
-        SignalDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) {{ tok = t; staticPreviewMode = false; refreshServerLedger(); }} showReceipt(raw); }} }});
+      if (window.HouseDesk) {{
+        HouseDesk.mountAuthBar("#authHost", {{ onAuth: (t, _u, raw) => {{ if (t) {{ tok = t; staticPreviewMode = false; refreshServerLedger(); }} showReceipt(raw); }} }});
         showReceipt({{ passed: true, run_id: "demo-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }}, {{ summary: "Workspace ready. Use any interactive control above or upload a CSV to seal a live receipt." }});
         init();
       }}
@@ -1746,7 +1746,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
         return;
       }}
       try {{
-        const r = await SignalDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{s_slug}_demo", actor: "dev@{s_slug}.io", role: "founder" }} }});
+        const r = await HouseDesk.apiFetch("/api/auth/token", {{ method: "POST", body: {{ tenant_id: "{s_slug}_demo", actor: "dev@{s_slug}.io", role: "founder" }} }});
         tok = (r.data && r.data.token) || "";
         if (tok) refreshServerLedger();
         else enablePreviewBanner();

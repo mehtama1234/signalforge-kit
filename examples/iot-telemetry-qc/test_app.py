@@ -30,7 +30,7 @@ def main() -> int:
         t.start()
         try:
             cli = SignalForgeClient(f"http://127.0.0.1:{port}")
-            cli.register("qa@iot-telemetry-qc.io", "DomainPass!2026")
+            cli.register("qa@iot-telemetry-qc.example.com", "DomainPass!2026")
             r_ok = cli.call("POST", "/api/audit/upload", {"csv_text": pass_csv})
             assert r_ok["ok"] is True and r_ok["passed"] is True, f"Expected pass for iot-telemetry-qc: {r_ok}"
             r_fail = cli.call("POST", "/api/audit/upload", {"csv_text": fail_csv})

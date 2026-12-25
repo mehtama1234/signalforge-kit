@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: page_errors.append(str(e)))
 
-            for route, label in [("/", "Signal Desk Workbench"), ("/studio", "Visual App Studio"), ("/portal", "Enterprise Portal")]:
+            for route, label in [("/", "House Desk Workbench"), ("/studio", "Visual App Studio"), ("/portal", "Enterprise Portal")]:
                 resp = page.goto(f"{BASE}{route}", wait_until="networkidle")
                 assert resp is not None and resp.status == 200, f"{route} returned {resp.status if resp else None}"
                 assert len(page.locator("body").inner_text().strip()) > 60

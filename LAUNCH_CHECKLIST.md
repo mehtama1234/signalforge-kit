@@ -13,4 +13,4 @@ twine upload dist/*
 ```
 
 ## 3. Enable GitHub Pages
-- Repository Settings -> Pages -> Source: `main` branch, `/docs` folder -> live Signal Desk docs site!
+- Repository Settings -> Pages -> Source: `main` branch, `/docs` folder -> live House Desk docs site!

@@ -303,5 +303,5 @@ def get_domain_sample_csvs(slug: str, template: str = "") -> Tuple[str, str]:
         )
     return (
         "subject_id,dob,lab_score,status\nSUBJ-0481,[REDACTED],96.4,pass\nSUBJ-0482,[REDACTED],94.1,pass",
-        "subject_name,dob,lab_score,status\nJane Doe,1981-04-12,96.4,pass\nRobert Chen,1974-09-03,94.1,pass",
+        "subject_name,dob,lab_score,status\nTest Patient,1981-04-12,96.4,pass\nSample Patient,1974-09-03,94.1,pass",
     )

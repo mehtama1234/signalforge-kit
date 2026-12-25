@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Button, Card, StatusTag, Table } from "@mehtama1234/signal-desk-ui";
-import { Bullet, HeatGrid } from "@mehtama1234/signal-desk-ui/charts";
+import { Button, Card, StatusTag, Table } from "house-ui";
+import { Bullet, HeatGrid } from "house-ui/charts";
 
 export type IotScenario = "drifting" | "quarantined" | "cold_excursion" | "rolled_back";
 

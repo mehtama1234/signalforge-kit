@@ -36,7 +36,7 @@ def build_branded_pdf(
     findings: Sequence[str],
     charter_note: str,
 ) -> bytes:
-    """Build a valid single-page PDF 1.4 report with Signal Desk archival styling (zero external dependencies)."""
+    """Build a valid single-page PDF 1.4 report with House Desk archival styling (zero external dependencies)."""
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     cmds: List[str] = [
         "0.953 0.929 0.886 rg 0 0 612 792 re f",

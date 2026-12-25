@@ -56,7 +56,7 @@ def run_ephemeral_sandbox_scenario(org_name: str = "Aurora MedTech EU", region: 
         ag = AgentPolicyGuard(root / "fleet_agent_guard.sqlite3")
         try:
             ag.set_policy("sandbox_copilot", tenant_id=tid, allowed_tools=["sbom_audit"], max_cost_cents_per_window=200)
-            g_ok = ag.authorize_and_record("sandbox_copilot", "sbom_audit", arguments={"patient_name": "Jane Doe", "ssn": "123-45-6789"}, estimated_cost_cents=25)
+            g_ok = ag.authorize_and_record("sandbox_copilot", "sbom_audit", arguments={"patient_name": "Test Patient", "ssn": "123-45-6789"}, estimated_cost_cents=25)
             g_blk = ag.authorize_and_record("sandbox_copilot", "purge_tenant", arguments={}, estimated_cost_cents=5)
         finally:
             ag.close()

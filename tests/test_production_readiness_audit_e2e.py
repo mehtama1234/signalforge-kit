@@ -77,9 +77,9 @@ def main() -> int:
             assert b"signalforge_http_requests_total" in mt_b
 
             org_a = SignalForgeClient(f"http://127.0.0.1:{p1}")
-            org_a.register("admin@org-a.io", "OrgAPass!2026")
+            org_a.register("admin@org-a.example.com", "OrgAPass!2026")
             org_b = SignalForgeClient(f"http://127.0.0.1:{p1}")
-            org_b.register("admin@org-b.io", "OrgBPass!2026")
+            org_b.register("admin@org-b.example.com", "OrgBPass!2026")
 
             pass_csv, _ = get_domain_sample_csvs("robosafe-gate", "telemetry")
             run_a = org_a.call("POST", "/api/audit/upload", {"csv_text": pass_csv})
@@ -90,7 +90,7 @@ def main() -> int:
             assert pol_a["thresholds"]["max_torque_n"] == 120.0
 
             # Invite viewer in Org A for RBAC proof
-            inv = org_a.call("POST", "/api/org/invites", {"email": "viewer@org-a.io", "role": "viewer"})
+            inv = org_a.call("POST", "/api/org/invites", {"email": "viewer@org-a.example.com", "role": "viewer"})
             inv_tok = inv["invite"]["invite_token"]
             org_a.call("POST", "/api/org/invites/accept", {"invite_token": inv_tok, "password": "ViewerPass!2026"})
         finally:
@@ -103,7 +103,7 @@ def main() -> int:
         threading.Thread(target=srv2.serve_forever, daemon=True).start()
         try:
             org_a2 = SignalForgeClient(f"http://127.0.0.1:{p2}")
-            org_a2.login("admin@org-a.io", "OrgAPass!2026")
+            org_a2.login("admin@org-a.example.com", "OrgAPass!2026")
             hist_a = org_a2.call("GET", "/api/runs/history")
             assert hist_a["count"] == 1 and hist_a["runs"][0]["run_id"] == run_a_id
             chain_a = org_a2.call("GET", "/api/runs/verify-chain")
@@ -113,7 +113,7 @@ def main() -> int:
 
             # Multi-tenant isolation: Org B cannot see Org A's runs or policy
             org_b2 = SignalForgeClient(f"http://127.0.0.1:{p2}")
-            org_b2.login("admin@org-b.io", "OrgBPass!2026")
+            org_b2.login("admin@org-b.example.com", "OrgBPass!2026")
             hist_b = org_b2.call("GET", "/api/runs/history")
             assert hist_b["count"] == 0
             pol_b = org_b2.call("GET", "/api/policy/thresholds")
@@ -128,11 +128,11 @@ def main() -> int:
 
             # RBAC: viewer can read runs (200) but gets 403 on admin endpoints
             viewer = SignalForgeClient(f"http://127.0.0.1:{p2}")
-            viewer.login("viewer@org-a.io", "ViewerPass!2026")
+            viewer.login("viewer@org-a.example.com", "ViewerPass!2026")
             assert viewer.call("GET", "/api/runs/history")["count"] == 1
             for method, ep, body in (
                 ("POST", "/api/keys", {"label": "illegal"}),
-                ("POST", "/api/org/invites", {"email": "x@org-a.io", "role": "admin"}),
+                ("POST", "/api/org/invites", {"email": "x@org-a.example.com", "role": "admin"}),
                 ("DELETE", "/api/tenant/purge", None),
             ):
                 got_403 = False

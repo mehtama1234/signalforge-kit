@@ -95,11 +95,11 @@ def test_oidc_rs256_jwks_mutations() -> Dict[str, Any]:
     now = 1_800_000_000.0
     tok = _sign_rs256_jwt(
         {"alg": "RS256", "typ": "JWT", "kid": "okta-prod-2026"},
-        {"sub": "ciso@enterprise.io", "iss": "https://login.okta.example", "aud": "signalforge-prod", "exp": int(now + 3600)},
+        {"sub": "ciso@enterprise.example.com", "iss": "https://login.okta.example", "aud": "signalforge-prod", "exp": int(now + 3600)},
         rsa,
     )
     res = verify_rs256_jwt_with_jwks(tok, jwks, expected_issuer="https://login.okta.example", expected_audience="signalforge-prod", now_ts=now)
-    assert res["ok"] is True and res["claims"]["sub"] == "ciso@enterprise.io"
+    assert res["ok"] is True and res["claims"]["sub"] == "ciso@enterprise.example.com"
 
     # Mutant 1: Flip 1 char in RS256 signature -> MUST fail closed!
     bad_tok = tok[:-1] + ("A" if tok[-1] != "A" else "B")

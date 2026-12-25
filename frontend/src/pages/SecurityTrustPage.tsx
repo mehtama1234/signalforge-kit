@@ -7,7 +7,7 @@ import {
   OpeningBand,
   StatStrip,
   StatusTag
-} from "@mehtama1234/signal-desk-ui";
+} from "house-ui";
 
 export function SecurityTrustPage() {
   const [attackAttempted, setAttackAttempted] = useState(false);

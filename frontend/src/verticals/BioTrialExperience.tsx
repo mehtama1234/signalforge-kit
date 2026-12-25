@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Button, Card, DotTimeline, StatusTag, Table, UnitSquares } from "@mehtama1234/signal-desk-ui";
+import { Button, Card, DotTimeline, StatusTag, Table, UnitSquares } from "house-ui";
 
 export interface BioTrialProps {
   blocked: boolean;
@@ -8,14 +8,14 @@ export interface BioTrialProps {
 }
 
 const DEFAULT_RAW = `patient_name,birth_date,lab_score,result
-Jane Doe,1981-04-12,96.4,pass
-Robert Chen,1974-09-03,94.1,pass
-Maria Silva,1989-11-22,98.0,pass`;
+Test Patient,1981-04-12,96.4,pass
+Sample Patient,1974-09-03,94.1,pass
+Demo Patient,1989-11-22,98.0,pass`;
 
 const LEAKY_RAW = `patient_name,birth_date,contact_email,ssn,lab_score,result
-Jane Doe,1981-04-12,jane.doe@clinic.org,123-45-6789,96.4,pass
-Robert Chen,1974-09-03,rchen@mail.com,987-65-4321,94.1,pass
-Maria Silva,1989-11-22,msilva@clinic.org,555-01-9988,98.0,pass`;
+Test Patient,1981-04-12,test.patient@example.com,123-45-6789,96.4,pass
+Sample Patient,1974-09-03,sample.patient@example.com,987-65-4321,94.1,pass
+Demo Patient,1989-11-22,demo.patient@example.com,555-01-9988,98.0,pass`;
 
 const STUDY_SITES = [
   { id: "site04", name: "Heart Study · Site 04 (Boston)", prefix: "BOS", enrolled: 16 },

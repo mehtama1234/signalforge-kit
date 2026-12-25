@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk &middot; 7-Step Live Proof</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <title>House Desk &middot; 7-Step Live Proof</title>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
   <header class="sf-appbar">
-    <a class="sf-appbar__brand" href="/sandbox">Signal Desk <span>&middot; 7-Step Proof</span></a>
+    <a class="sf-appbar__brand" href="/sandbox">House Desk <span>&middot; 7-Step Proof</span></a>
     <nav class="sf-appbar__nav" aria-label="Primary">
       <a href="/experience">1. Guided Tour</a>
       <a href="/control-plane">2. All 25 Tools</a>
@@ -84,7 +84,7 @@
   </main>
 
   <footer class="sf-footer">
-    <p>Signal Desk &middot; 7-Step Live Proof Sandbox &middot; Zero production mutation &middot; Press <code>?</code> for shortcuts.</p>
+    <p>House Desk &middot; 7-Step Live Proof Sandbox &middot; Zero production mutation &middot; Press <code>?</code> for shortcuts.</p>
   </footer>
 
   <script>
@@ -147,16 +147,16 @@
       document.getElementById("tbody").innerHTML = (d.stages || []).map(s =>
         `<tr><td>${s.stage}</td><td><strong>${s.name}</strong></td><td><span class="${s.passed ? 'sf-state-verified' : 'sf-state-conflict'}">${s.passed ? 'PASSED' : 'STOPPED'}</span></td><td><code>${s.detail}</code></td></tr>`
       ).join("");
-      if (window.SignalDesk) {
-        SignalDesk.renderReceipt("#receiptHost", { passed: ok, run_id: "sandbox-7step", receipt_sha256: d.receipt_sha256 || d.scenario_sha256 || "7c2e94a10f8b4b09", ...d }, {
+      if (window.HouseDesk) {
+        HouseDesk.renderReceipt("#receiptHost", { passed: ok, run_id: "sandbox-7step", receipt_sha256: d.receipt_sha256 || d.scenario_sha256 || "7c2e94a10f8b4b09", ...d }, {
           summary: ok ? "All 7 enterprise safety steps passed in " + d.elapsed_ms + " ms inside an isolated sandbox." : "One or more sandbox checks stopped."
         });
       }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (window.SignalDesk) {
-        SignalDesk.renderReceipt("#receiptHost", { passed: true, run_id: "sandbox-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }, {
+      if (window.HouseDesk) {
+        HouseDesk.renderReceipt("#receiptHost", { passed: true, run_id: "sandbox-ready", receipt_sha256: "a4f9e2c17b84d01e81c2b094" }, {
           badgeText: "SANDBOX READY",
           summary: "Click \"Run Full 7-Step Proof\" above to execute all 7 checks and seal a live receipt."
         });

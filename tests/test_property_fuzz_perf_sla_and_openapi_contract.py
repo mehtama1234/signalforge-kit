@@ -132,7 +132,7 @@ def test_http_perf_sla_and_openapi_security() -> Dict[str, Any]:
 
             # Register & benchmark 120 live HTTP requests
             cli = SignalForgeClient(f"http://127.0.0.1:{port}")
-            cli.register("bench@sla.io", "BenchPass!2026")
+            cli.register("bench@sla.example.com", "BenchPass!2026")
             latencies_ms: List[float] = []
             t_all = time.perf_counter()
             for i in range(120):

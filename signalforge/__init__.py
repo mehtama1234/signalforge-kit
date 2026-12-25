@@ -1,4 +1,4 @@
-"""SignalForge Kit — Zero-Dependency, Modular, Scalable Regulated SaaS Framework & Signal Desk UI Kit."""
+"""SignalForge Kit — Zero-Dependency, Modular, Scalable Regulated SaaS Framework & House Desk UI Kit."""
 from __future__ import annotations
 
 from signalforge.agent_guard import AgentPolicyGuard, scrub_pii_value

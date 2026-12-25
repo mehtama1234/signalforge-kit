@@ -1,9 +1,9 @@
-"""Bring the Signal Desk UI onto the house kit (docs/kit). Repeatable; run it after any export.
+"""Bring the House Desk UI onto the house kit (docs/kit). Repeatable; run it after any export.
 
-    python3 scripts/move_to_kit.py            update signal-desk.css and every inline copy of it
+    python3 scripts/move_to_kit.py            update house-ui.css and every inline copy of it
     python3 scripts/move_to_kit.py --check    change nothing; exit 1 if a file is out of date
 
-Every page here styles itself with signalforge/ui/signal-desk.css: linked as /ui/signal-desk.css when served,
+Every page here styles itself with signalforge/ui/house-ui.css: linked as /ui/house-ui.css when served,
 and copied inline into the static previews under docs/previews/. This script edits the stylesheet and each copy
 the same way:
   1. The --sf-* colour and font tokens in the light :root block and the [data-theme="dark"] block take the
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT_TOKENS = ROOT / "docs" / "kit" / "tokens.css"
-SIGNATURE = "/* SignalForge Kit — Signal Desk Editorial UI System"
+SIGNATURE = "/* SignalForge Kit — House Desk Editorial UI System"
 
 # --sf-* name -> kit name with the same meaning
 COLOURS = {
@@ -112,7 +112,7 @@ def main() -> int:
             stale.append(p.relative_to(ROOT).as_posix())
             if not a.check:
                 p.write_text(n, encoding="utf-8")
-    print(f"Signal Desk stylesheet and inline copies found: {len(files)}")
+    print(f"House Desk stylesheet and inline copies found: {len(files)}")
     if a.check:
         if stale:
             print(f"[FAIL] {len(stale)} file(s) out of date, run scripts/move_to_kit.py:")

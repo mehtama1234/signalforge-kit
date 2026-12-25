@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Desk &middot; Time-Saved &amp; Cost Calculator</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
-  <script defer src="/ui/signal-desk.js"></script>
+  <title>House Desk &middot; Time-Saved &amp; Cost Calculator</title>
+  <link rel="stylesheet" href="/ui/house-ui.css" />
+  <script defer src="/ui/house-ui.js"></script>
 </head>
 <body>
   <header class="sf-appbar">
-    <a class="sf-appbar__brand" href="/proposal">Signal Desk <span>&middot; ROI Calculator</span></a>
+    <a class="sf-appbar__brand" href="/proposal">House Desk <span>&middot; ROI Calculator</span></a>
     <nav class="sf-appbar__nav" aria-label="Primary">
       <a href="/experience">1. Guided Tour</a>
       <a href="/control-plane">2. All 25 Tools</a>
@@ -31,7 +31,7 @@
     <section class="sf-hero">
       <div class="sf-eyebrow" data-plain="Plain-English Cost &amp; Time Calculator" data-tech="Commercial ROI &amp; SOW Proposal Engine">Plain-English Cost &amp; Time Calculator</div>
       <h1>See how many months and dollars your team saves <em>before you buy.</em></h1>
-      <p class="sf-lead">Compare building login, edit-proof logbooks, review handouts, and billing from scratch against starting with Signal Desk on day one. Print a clean PDF proposal in one click.</p>
+      <p class="sf-lead">Compare building login, edit-proof logbooks, review handouts, and billing from scratch against starting with House Desk on day one. Print a clean PDF proposal in one click.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
         <button type="button" class="sf-btn sf-btn-primary" onclick="downloadPdf()">Download Branded PDF Proposal</button>
         <button type="button" class="sf-btn" onclick="genProp()">Seal Signed Business Case</button>
@@ -88,14 +88,14 @@
       <!-- PLATE I: Live-Updating Cost Comparison Bar Chart -->
       <figure class="sf-plate" style="margin:0;">
         <svg viewBox="0 0 460 212" width="100%" role="img" aria-label="Live annual cost comparison bar chart" style="display:block;">
-          <text x="8" y="22" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">12-Month Cost: Build vs. Signal Desk</text>
+          <text x="8" y="22" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="600" fill="#211a16">12-Month Cost: Build vs. House Desk</text>
           <line x1="8" y1="38" x2="8" y2="174" stroke="#211a16" stroke-width="1.4" />
 
           <text x="16" y="60" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#211a16">Building in-house (<tspan id="svgEng">3</tspan> engineers @ $182k/yr)</text>
           <rect id="barBuild" x="16" y="68" width="420" height="28" rx="2" fill="#ece4d5" stroke="#211a16" stroke-width="1.2" />
           <text id="lblBuild" x="24" y="87" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="#211a16">$546,000 / yr</text>
 
-          <text x="16" y="126" font-family="Inter Tight,sans-serif" font-size="13.5" font-weight="600" fill="#9b4019">Starting with Signal Desk</text>
+          <text x="16" y="126" font-family="Inter Tight,sans-serif" font-size="13.5" font-weight="600" fill="#9b4019">Starting with House Desk</text>
           <rect id="barSf" x="16" y="134" width="24" height="28" rx="2" fill="#9b4019" stroke="#9b4019" stroke-width="1.2" />
           <text id="lblSf" x="48" y="153" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="#9b4019">$23,988 / yr</text>
         </svg>
@@ -113,7 +113,7 @@
   </main>
 
   <footer class="sf-footer">
-    <p>Signal Desk &middot; Time-Saved &amp; Cost Calculator &middot; Printable PDF 1.4 business case &middot; Press <code>?</code> for shortcuts.</p>
+    <p>House Desk &middot; Time-Saved &amp; Cost Calculator &middot; Printable PDF 1.4 business case &middot; Press <code>?</code> for shortcuts.</p>
   </footer>
 
   <script>
@@ -149,8 +149,8 @@
       document.getElementById("lblSf").setAttribute("x", String(16 + sfW + 10));
       document.getElementById("lblSf").textContent = fmtUsd(annualPlan) + " / yr";
 
-      if (window.SignalDesk) {
-        SignalDesk.renderReceipt("#receiptHost", {
+      if (window.HouseDesk) {
+        HouseDesk.renderReceipt("#receiptHost", {
           passed: true,
           run_id: "roi-model",
           receipt_sha256: "b2d4f8c19e03a72f5104c9e2",
@@ -168,7 +168,7 @@
       try {
         const r = await fetch("/api/proposal/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()) });
         const d = await r.json();
-        if (window.SignalDesk) SignalDesk.renderReceipt("#receiptHost", { passed: true, ...d }, { badgeText: "SIGNED BUSINESS CASE" });
+        if (window.HouseDesk) HouseDesk.renderReceipt("#receiptHost", { passed: true, ...d }, { badgeText: "SIGNED BUSINESS CASE" });
       } catch (_e) {
         recalc();
       }

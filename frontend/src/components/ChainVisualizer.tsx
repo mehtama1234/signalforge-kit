@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { Button, StatusTag } from "house-ui";
 
 export interface ChainRun {
   runId: string;

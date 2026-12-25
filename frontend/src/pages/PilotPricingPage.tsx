@@ -6,7 +6,7 @@ import {
   OpeningBand,
   StatStrip,
   StatusTag
-} from "@mehtama1234/signal-desk-ui";
+} from "house-ui";
 
 interface Props {
   onDownloadScopePdf: (filename: string, title: string, verdict: string, lines: string[]) => void;
