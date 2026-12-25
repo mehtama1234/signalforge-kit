@@ -214,7 +214,7 @@ export function PilotSavingsCalculator() {
       </svg>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        <StatusTag kind="illustrative">Estimate from your sliders</StatusTag>
+        <StatusTag kind="illustrative">Planning estimate from your sliders</StatusTag>
         <span style={{ fontSize: 12, color: "var(--sd-muted, #5a5047)" }}>
           Every site is different — test with one real file in Week 1 to measure your own exact speedup.
         </span>

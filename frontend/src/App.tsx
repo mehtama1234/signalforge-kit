@@ -516,7 +516,7 @@ export function App() {
                   title: "Four stages, two views",
                   intro: "Click any stage or flow band to read the exact count. Switch views to compare all five products against high-risk hardware checks alone.",
                   tagText: "Sample 100-file run",
-                  tagNote: "Illustrative batch mix across all 5 products",
+                  tagNote: "Assumed batch mix across all 5 products",
                   note: "Bad files never reach the auditor folder — they stop at stage 2 until fixed and re-tested."
                 }}
                 scopes={[

@@ -83,7 +83,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
             "s2_tag": "02 &middot; ENVELOPE", "s2_t": "Force &amp; speed tested", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "cell firmware stops.", "s2_f": "Stops unsafe code",
             "s3_tag": "03 &middot; RECORDER", "s3_t": "Black-box sealed", "s3_d1": "Locks run trace &amp;", "s3_d2": "prints safety file.", "s3_f": "Catches any edit",
             "s4_tag": "04 &middot; SIGN", "s4_t": "Safety eng signs", "s4_d1": "Cell safety lead", "s4_d2": "stamps final ok.", "s4_f": "Not Yet Stamped",
-            "chart_title": "Hours to certify a robot cell after a firmware update (modeled baseline)",
+            "chart_title": "Hours to certify a robot cell after a firmware update (Planning estimate)",
             "r1_lbl": "Manual cell re-test &amp; binders", "r1_w": 540, "r1_val": "72 hrs",
             "r2_lbl": "Ad-hoc Python log scripts", "r2_w": 180, "r2_val": "24 hrs",
             "r3_lbl": "RoboSafe + safety eng sign-off", "r3_a": 14, "r3_h": 34, "r3_val": "4 hrs total (0.5 auto + 3.5 human)",
@@ -135,7 +135,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
             "s2_tag": "02 &middot; MATCH", "s2_t": "Every penny checked", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "close stops here.", "s2_f": "Catches any gap",
             "s3_tag": "03 &middot; BINDER", "s3_t": "Workpaper sealed", "s3_d1": "Locks journal chain", "s3_d2": "&amp; prints PDF binder.", "s3_f": "Edit-proof logbook",
             "s4_tag": "04 &middot; SIGN", "s4_t": "CPA &amp; CFO sign", "s4_d1": "Controller &amp; auditor", "s4_d2": "stamp separately.", "s4_f": "Not Yet Stamped",
-            "chart_title": "Hours spent preparing quarter-end audit workpapers (modeled baseline)",
+            "chart_title": "Hours spent preparing quarter-end audit workpapers (Planning estimate)",
             "r1_lbl": "Manual spreadsheet tie-outs", "r1_w": 540, "r1_val": "240 hrs",
             "r2_lbl": "Macros &amp; ad-hoc SQL queries", "r2_w": 216, "r2_val": "96 hrs",
             "r3_lbl": "FinAudit + CPA review time", "r3_a": 14, "r3_h": 36, "r3_val": "18 hrs total (4 auto + 14 CPA)",
@@ -181,7 +181,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
             "s2_tag": "02 &middot; DRIFT", "s2_t": "Every sensor tested", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "batch stops here.", "s2_f": "Quarantines drift",
             "s3_tag": "03 &middot; LOGBOOK", "s3_t": "Calibration sealed", "s3_d1": "Locks strip-chart &amp;", "s3_d2": "prints QA report.", "s3_f": "Catches any edit",
             "s4_tag": "04 &middot; SIGN", "s4_t": "Field eng signs", "s4_d1": "Reliability &amp; QA", "s4_d2": "stamp release.", "s4_f": "Not Yet Stamped",
-            "chart_title": "Minutes to isolate a bad sensor firmware batch (modeled baseline)",
+            "chart_title": "Minutes to isolate a bad sensor firmware batch (Planning estimate)",
             "r1_lbl": "Manual CSV log hunting", "r1_w": 540, "r1_val": "480 min",
             "r2_lbl": "Custom grep &amp; notebook scripts", "r2_w": 158, "r2_val": "140 min",
             "r3_lbl": "Telemetry QC + engineer sign-off", "r3_a": 10, "r3_h": 24, "r3_val": "12 min total (2 auto + 10 human)",
@@ -218,7 +218,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
             "s2_tag": "02 &middot; BENCH", "s2_t": "Every test verified", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "filing stops here.", "s2_f": "Pass or Stop",
             "s3_tag": "03 &middot; DHF", "s3_t": "History file sealed", "s3_d1": "Locks trace matrix &amp;", "s3_d2": "prints review binder.", "s3_f": "Catches any edit",
             "s4_tag": "04 &middot; SIGN", "s4_t": "QA &amp; MD sign off", "s4_d1": "Quality &amp; clinical", "s4_d2": "leads stamp release.", "s4_f": "Not Yet Stamped",
-            "chart_title": "Weeks to assemble a clean Design History / 510(k) packet (modeled baseline)",
+            "chart_title": "Weeks to assemble a clean Design History / 510(k) packet (Planning estimate)",
             "r1_lbl": "Manual Word &amp; Excel binders", "r1_w": 540, "r1_val": "16 wks",
             "r2_lbl": "Scattered scripts &amp; shared drives", "r2_w": 236, "r2_val": "7 wks",
             "r3_lbl": "MedReg + QA/clinical sign-off", "r3_a": 12, "r3_h": 42, "r3_val": "1.5 wks total (0.2 auto + 1.3 human)",
@@ -261,7 +261,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
         "s2_tag": "02 &middot; CHECK", "s2_t": "Every row tested", "s2_d1": f"Must beat {pass_floor_pct:.0f}% or", "s2_d2": "file stops right here.", "s2_f": "Pass or Stop",
         "s3_tag": "03 &middot; LOGBOOK", "s3_t": "Permanent seal", "s3_d1": "Locks proof &amp; builds", "s3_d2": "printable handout.", "s3_f": "Catches any edit",
         "s4_tag": "04 &middot; SIGN", "s4_t": "PI &amp; QA sign off", "s4_d1": "Quality &amp; clinical", "s4_d2": "stamp separately.", "s4_f": "Not Yet Stamped",
-        "chart_title": "Days to lock a trial database before formal review (modeled baseline)",
+        "chart_title": "Days to lock a trial database before formal review (Planning estimate)",
         "r1_lbl": "Manual spreadsheets &amp; email", "r1_w": 540, "r1_val": "28 days",
         "r2_lbl": "In-house scripts (no logbook)", "r2_w": 212, "r2_val": "11 days",
         "r3_lbl": "BioTrial + human sign-off", "r3_a": 18, "r3_h": 40, "r3_val": "2 days total (0.5 auto + 1.5 human)",
@@ -398,7 +398,7 @@ def _time_comparison_chart_svg(plate_tag: str = "PLATE III", slug: str = "", tem
       </svg>
       <figcaption class="sf-plate__cap">
         <span class="sf-plate__tag">{plate_tag}</span>
-        <span>Solid rust shows computer checking time; hatched bar shows human review time that never disappears. Modeled baseline, not a guarantee.</span>
+        <span>Solid rust shows computer checking time; hatched bar shows human review time that never disappears. Planning estimate, not a guarantee.</span>
       </figcaption>
     </figure>"""
 
