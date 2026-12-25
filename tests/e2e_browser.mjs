@@ -154,7 +154,7 @@ async function main() {
 
     // 3. Four-Eyes Dual-Control Sign-Off (two distinct named specialists)
     await page.locator("#seal1").click();
-    await page.fill("#signerName", "alex.kim@company.io");
+    await page.fill("#signerName", "reviewer@example.com");
     await page.locator("#seal2").click();
     await page.waitForFunction(() => document.getElementById("chkDual")?.textContent?.includes("3. Dual-Signed"), { timeout: 5000 });
     const dlVisible = await page.locator("#dlCertBtn").isVisible();

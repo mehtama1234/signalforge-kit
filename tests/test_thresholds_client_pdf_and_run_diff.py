@@ -53,9 +53,9 @@ def main() -> int:
         th.start()
         try:
             c_a = SignalForgeClient(base)
-            c_a.register("engA@cobot-a.io", "CobotPass!2026")
+            c_a.register("engA@cobot-a.example.com", "CobotPass!2026")
             c_b = SignalForgeClient(base)
-            c_b.register("engB@cobot-b.io", "CobotPass!2026")
+            c_b.register("engB@cobot-b.example.com", "CobotPass!2026")
 
             g0 = c_a.call("GET", "/api/policy/thresholds")
             assert g0["ok"] is True and g0["thresholds"]["max_torque_n"] == 150.0 and g0["customized"] is False

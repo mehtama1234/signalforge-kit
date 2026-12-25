@@ -401,13 +401,13 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
     URL.revokeObjectURL(url);
   }
 
-  function mountAuthBar(container, { defaultEmail = "dev@signalforge.io", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
+  function mountAuthBar(container, { defaultEmail = "dev@signalforge.example.com", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
     const el = typeof container === "string" ? document.querySelector(container) : container;
     if (!el) return;
     el.innerHTML = `
       <div class="sf-authbar">
         <strong>Account:</strong>
-        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@company.io" />
+        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@example.com" />
         <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
         <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
         <button class="sf-btn" data-sf-signin>Sign In</button>
@@ -670,7 +670,7 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
         <!-- Left: Local browser scrub -->
         <rect x="24" y="44" width="268" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
         <text x="40" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">ON YOUR COMPUTER (BEFORE UPLOAD)</text>
-        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Jane Doe &rarr;</text>
+        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Test Patient &rarr;</text>
         <rect x="40" y="110" width="212" height="26" rx="3" fill="#211a16" />
         <text x="52" y="128" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#fbf8f2">SUBJ-0482 [NAME REMOVED]</text>
         <text x="40" y="164" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Real names never touch the server.</text>

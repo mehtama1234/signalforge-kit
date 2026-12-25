@@ -401,13 +401,13 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
     URL.revokeObjectURL(url);
   }
 
-  function mountAuthBar(container, { defaultEmail = "dev@signalforge.io", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
+  function mountAuthBar(container, { defaultEmail = "dev@signalforge.example.com", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
     const el = typeof container === "string" ? document.querySelector(container) : container;
     if (!el) return;
     el.innerHTML = `
       <div class="sf-authbar">
         <strong>Account:</strong>
-        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@company.io" />
+        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@example.com" />
         <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
         <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
         <button class="sf-btn" data-sf-signin>Sign In</button>
@@ -730,7 +730,7 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
         <label style="font-size:13px;font-weight:600;color:var(--sf-muted);">Active Signer:</label>
-        <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
+        <input id="signerName" class="sf-input" style="max-width:260px;" value="signer@example.com" placeholder="name@example.com" />
         <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
       </div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
@@ -1070,7 +1070,7 @@ TX-4020,6411025,6411024`;
       const pyEl = document.getElementById("pyCmdPre");
       if (ciEl) ciEl.textContent = "signalforge gate --slug finaudit-desk --template finance --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
       if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '" + curlPayload + "'";
-      if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@finaudit-desk.io', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
+      if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@finaudit-desk.example.com', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
     }
     async function copySnippet(preId, btn) {
       const el = document.getElementById(preId);
@@ -1141,7 +1141,7 @@ TX-4020,6411025,6411024`;
       if (tok) {
         try {
           if (!approvalReqId) {
-            const rq = await SignalDesk.apiFetch("/api/approvals/request", { method: "POST", body: { action_type: "release_signoff", target_resource: "finaudit-desk", requester: "pipeline@finaudit-desk.io", required_approvers: 2 }, token: tok });
+            const rq = await SignalDesk.apiFetch("/api/approvals/request", { method: "POST", body: { action_type: "release_signoff", target_resource: "finaudit-desk", requester: "pipeline@finaudit-desk.example.com", required_approvers: 2 }, token: tok });
             if (rq.ok && rq.data && rq.data.request) approvalReqId = rq.data.request.request_id;
           }
           if (approvalReqId) {
@@ -1360,7 +1360,7 @@ TX-4020,6411025,6411024`;
         return;
       }
       try {
-        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "finaudit-desk_demo", actor: "dev@finaudit-desk.io", role: "founder" } });
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "finaudit-desk_demo", actor: "dev@finaudit-desk.example.com", role: "founder" } });
         tok = (r.data && r.data.token) || "";
         if (tok) refreshServerLedger();
         else enablePreviewBanner();

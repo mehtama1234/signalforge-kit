@@ -69,7 +69,7 @@ def test_mcp_jsonrpc_chaos() -> Dict[str, Any]:
             return 200, {"ok": True, "run_id": rec["run_id"]}
 
         store = TenantStore(Path(tmp) / "mcp.sqlite3")
-        claims = {"tenant_id": "t_mcp", "sub": "agent@mcp.io", "role": "founder"}
+        claims = {"tenant_id": "t_mcp", "sub": "agent@mcp.example.com", "role": "founder"}
 
         st, r_init = handle_mcp_jsonrpc(app, {"jsonrpc": "2.0", "id": 1, "method": "initialize"}, claims, store)
         assert st == 200 and r_init["result"]["serverInfo"]["name"] == "signalforge-mcp-chaos"

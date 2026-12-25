@@ -62,9 +62,9 @@
         <div class="sf-eyebrow">1. Raw File (Stays on Your Laptop)</div>
         <h2>Paste Subject Rows</h2>
         <textarea id="rawPhi" rows="5" class="sf-input" style="width:100%;font-family:var(--sf-mono);font-size:12.5px;" oninput="scrubPhi()">subject_name,dob,lab_score,status
-Jane Doe,1981-04-12,96.4,pass
-Robert Chen,1974-09-03,94.1,pass
-Maria Silva,1989-11-22,98.0,pass</textarea>
+Test Patient,1981-04-12,96.4,pass
+Sample Patient,1974-09-03,94.1,pass
+Demo Patient,1989-11-22,98.0,pass</textarea>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="sf-btn sf-btn-primary" onclick="uploadScrubbed()">Upload Scrubbed Rows &rarr;</button>
           <button type="button" class="sf-btn sf-btn-danger" onclick="testRawPhiBlock()">Test Zero-PHI Reject</button>
@@ -109,7 +109,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
         <label style="font-size:13px;font-weight:600;color:var(--sf-muted);">Active Signer:</label>
-        <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
+        <input id="signerName" class="sf-input" style="max-width:260px;" value="signer@example.com" placeholder="name@example.com" />
         <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
       </div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
@@ -261,8 +261,8 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
 SUBJ-0481,[REDACTED],96.4,pass
 SUBJ-0482,[REDACTED],94.1,pass`;
     const SAMPLE_FAIL_CSV = `subject_name,dob,lab_score,status
-Jane Doe,1981-04-12,96.4,pass
-Robert Chen,1974-09-03,94.1,pass`;
+Test Patient,1981-04-12,96.4,pass
+Sample Patient,1974-09-03,94.1,pass`;
     const runLog = [];
     const stampedBy = { 1: "", 2: "" };
     function enablePreviewBanner() {
@@ -447,7 +447,7 @@ Robert Chen,1974-09-03,94.1,pass`;
       const pyEl = document.getElementById("pyCmdPre");
       if (ciEl) ciEl.textContent = "signalforge gate --slug biotrial-vault --template compliance --csv batch.csv --thresholds '" + thrStr + "' --junit gate_junit.xml --pdf gate_cert.pdf";
       if (cuEl) cuEl.textContent = "curl -sS -X POST http://127.0.0.1:8400/api/audit/upload -H 'Authorization: Bearer $SF_TOKEN' -H 'Content-Type: application/json' -d '" + curlPayload + "'";
-      if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@biotrial-vault.io', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
+      if (pyEl) pyEl.textContent = "from signalforge import SignalForgeClient\ncli = SignalForgeClient('http://127.0.0.1:8400')\ncli.login('ops@biotrial-vault.example.com', '$SF_PASS')\ncli.call('POST', '/api/policy/thresholds', {'thresholds': " + thrStr + "})\nres = cli.call('POST', '/api/audit/upload', {'csv_text': open('batch.csv').read()})";
     }
     async function copySnippet(preId, btn) {
       const el = document.getElementById(preId);
@@ -518,7 +518,7 @@ Robert Chen,1974-09-03,94.1,pass`;
       if (tok) {
         try {
           if (!approvalReqId) {
-            const rq = await SignalDesk.apiFetch("/api/approvals/request", { method: "POST", body: { action_type: "release_signoff", target_resource: "biotrial-vault", requester: "pipeline@biotrial-vault.io", required_approvers: 2 }, token: tok });
+            const rq = await SignalDesk.apiFetch("/api/approvals/request", { method: "POST", body: { action_type: "release_signoff", target_resource: "biotrial-vault", requester: "pipeline@biotrial-vault.example.com", required_approvers: 2 }, token: tok });
             if (rq.ok && rq.data && rq.data.request) approvalReqId = rq.data.request.request_id;
           }
           if (approvalReqId) {
@@ -737,7 +737,7 @@ Robert Chen,1974-09-03,94.1,pass`;
         return;
       }
       try {
-        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "biotrial-vault_demo", actor: "dev@biotrial-vault.io", role: "founder" } });
+        const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "biotrial-vault_demo", actor: "dev@biotrial-vault.example.com", role: "founder" } });
         tok = (r.data && r.data.token) || "";
         if (tok) refreshServerLedger();
         else enablePreviewBanner();

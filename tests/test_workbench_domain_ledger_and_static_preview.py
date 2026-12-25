@@ -72,7 +72,7 @@ def main() -> int:
         th.start()
         try:
             cli = SignalForgeClient(base)
-            reg = cli.register("cpa@finaudit.io", "LedgerPass!2026")
+            reg = cli.register("cpa@finaudit.example.com", "LedgerPass!2026")
             auth = {"Authorization": f"Bearer {reg['token']}"}
 
             pass_csv, fail_csv = get_domain_sample_csvs("finaudit-desk", "finance")

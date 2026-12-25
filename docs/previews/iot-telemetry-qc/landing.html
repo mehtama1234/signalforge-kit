@@ -401,13 +401,13 @@ details.sf-drawer[open] > summary { margin-bottom: 12px; padding-bottom: 10px; b
     URL.revokeObjectURL(url);
   }
 
-  function mountAuthBar(container, { defaultEmail = "dev@signalforge.io", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
+  function mountAuthBar(container, { defaultEmail = "dev@signalforge.example.com", defaultPassword = "SignalForge!2026", base = undefined, onAuth = () => {} } = {}) {
     const el = typeof container === "string" ? document.querySelector(container) : container;
     if (!el) return;
     el.innerHTML = `
       <div class="sf-authbar">
         <strong>Account:</strong>
-        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@company.io" />
+        <input class="sf-input" data-sf-email type="email" value="${defaultEmail}" placeholder="you@example.com" />
         <input class="sf-input" data-sf-pwd type="password" value="${defaultPassword}" placeholder="password (min 8 chars)" />
         <button class="sf-btn sf-btn-primary" data-sf-signup>Sign Up</button>
         <button class="sf-btn" data-sf-signin>Sign In</button>

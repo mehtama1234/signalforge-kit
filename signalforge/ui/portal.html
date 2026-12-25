@@ -95,7 +95,7 @@
     async function bootstrapDemoToken() {
       const r = await SignalDesk.apiFetch("/api/auth/token", {
         method: "POST",
-        body: { tenant_id: "portal_live", actor: "dev@signalforge.io", role: "founder" },
+        body: { tenant_id: "portal_live", actor: "dev@signalforge.example.com", role: "founder" },
         base: currentBase,
       });
       if (r.ok && r.data.token) {

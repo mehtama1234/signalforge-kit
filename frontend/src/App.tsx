@@ -140,7 +140,7 @@ export function App() {
   const [csvDropMsg, setCsvDropMsg] = useState("");
 
   // Four-Eyes Dual-Control & Audit Log state
-  const [signerInput, setSignerInput] = useState("maya.patel@company.io");
+  const [signerInput, setSignerInput] = useState("signer@example.com");
   const [stamps, setStamps] = useState<Record<string, [string, string]>>({});
   const [selfWarn, setSelfWarn] = useState("");
   const [chainMsg, setChainMsg] = useState("");

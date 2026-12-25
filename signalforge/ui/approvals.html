@@ -61,7 +61,7 @@
         <label>Target Resource</label>
         <input id="targetRes" value="org_enterprise_pilot" />
         <label>Requester Email</label>
-        <input id="requester" value="ops_engineer@acme.io" />
+        <input id="requester" value="ops_engineer@acme.example.com" />
         <div style="margin-top:12px;">
           <button class="btn btn-primary" onclick="createReq()">Submit Change Request</button>
         </div>
@@ -72,7 +72,7 @@
         <label>Request ID</label>
         <input id="reqId" placeholder="apr_..." />
         <label>Approver Email (must differ from requester)</label>
-        <input id="approver" value="qa_director@acme.io" />
+        <input id="approver" value="qa_director@acme.example.com" />
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="vote('approve')">Approve</button>
           <button class="btn" onclick="vote('reject')">Reject</button>

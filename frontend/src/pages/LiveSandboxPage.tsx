@@ -121,7 +121,7 @@ SUBJ-0420,SITE-A,50,enrolled
 SUBJ-0421,SITE-B,75,enrolled`,
     failCsv: `subject_id,site,dose_mg,status
 SUBJ-0419,SITE-A,50,enrolled
-alice.chen@clinic.org,SITE-A,50,enrolled
+site.coordinator@example.com,SITE-A,50,enrolled
 123-45-6789,SITE-B,75,enrolled`,
     checkRow: (c) => {
       const vals = Object.values(c).join(" ");

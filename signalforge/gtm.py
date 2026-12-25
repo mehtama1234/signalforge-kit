@@ -234,7 +234,7 @@ def _startup_visual_profile(slug: str, template: str, pass_floor_pct: float) -> 
         <!-- Left: Local browser scrub -->
         <rect x="24" y="44" width="268" height="150" rx="4" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" />
         <text x="40" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#5a5047">ON YOUR COMPUTER (BEFORE UPLOAD)</text>
-        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Jane Doe &rarr;</text>
+        <text x="40" y="100" font-family="JetBrains Mono,monospace" font-size="13" fill="#5a5047">Subject: Test Patient &rarr;</text>
         <rect x="40" y="110" width="212" height="26" rx="3" fill="#211a16" />
         <text x="52" y="128" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#fbf8f2">SUBJ-0482 [NAME REMOVED]</text>
         <text x="40" y="164" font-family="Inter Tight,sans-serif" font-size="13.5" fill="#5a5047">Real names never touch the server.</text>
@@ -1008,9 +1008,9 @@ def build_workbench_html(slug: str, name: str, template: str = "compliance") -> 
         <div class="sf-eyebrow">1. Raw File (Stays on Your Laptop)</div>
         <h2>Paste Subject Rows</h2>
         <textarea id="rawPhi" rows="5" class="sf-input" style="width:100%;font-family:var(--sf-mono);font-size:12.5px;" oninput="scrubPhi()">subject_name,dob,lab_score,status
-Jane Doe,1981-04-12,96.4,pass
-Robert Chen,1974-09-03,94.1,pass
-Maria Silva,1989-11-22,98.0,pass</textarea>
+Test Patient,1981-04-12,96.4,pass
+Sample Patient,1974-09-03,94.1,pass
+Demo Patient,1989-11-22,98.0,pass</textarea>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="sf-btn sf-btn-primary" onclick="uploadScrubbed()">Upload Scrubbed Rows &rarr;</button>
           <button type="button" class="sf-btn sf-btn-danger" onclick="testRawPhiBlock()">Test Zero-PHI Reject</button>
@@ -1122,7 +1122,7 @@ Maria Silva,1989-11-22,98.0,pass</textarea>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
         <label style="font-size:13px;font-weight:600;color:var(--sf-muted);">Active Signer:</label>
-        <input id="signerName" class="sf-input" style="max-width:260px;" value="maya.patel@company.io" placeholder="name@company.io" />
+        <input id="signerName" class="sf-input" style="max-width:260px;" value="signer@example.com" placeholder="name@example.com" />
         <span id="dualWarn" class="sf-mono" style="font-size:12px;color:var(--sf-accent);"></span>
       </div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">

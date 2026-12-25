@@ -70,7 +70,7 @@ def test_wsgi_adapter_observability_and_dos_cap() -> Dict[str, Any]:
             assert "x-request-id" in hdrs
 
             # Register via WSGI
-            reg_body = json.dumps({"email": "wsgi@prod.io", "password": "WsgiPass!2026"}).encode("utf-8")
+            reg_body = json.dumps({"email": "wsgi@prod.example.com", "password": "WsgiPass!2026"}).encode("utf-8")
             st_r, _hr, raw_r = _wsgi_call(wsgi_app, "POST", "/api/auth/register", reg_body, {"Content-Type": "application/json"})
             assert st_r.startswith("201") and json.loads(raw_r.decode("utf-8")).get("token")
 

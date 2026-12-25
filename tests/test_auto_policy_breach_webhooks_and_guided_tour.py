@@ -63,7 +63,7 @@ def main() -> int:
             threading.Thread(target=srv.serve_forever, daemon=True).start()
             try:
                 cli = SignalForgeClient(f"http://127.0.0.1:{port}")
-                cli.register("ops@robosafe-auto.io", "AutoAlert!2026")
+                cli.register("ops@robosafe-auto.example.com", "AutoAlert!2026")
 
                 # Register local webhook receiver
                 wh = cli.call("POST", "/api/webhooks", {"url": f"http://127.0.0.1:{hook_port}/alerts", "events": ["run.blocked"]})
